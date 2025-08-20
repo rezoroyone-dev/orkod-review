@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 	"github.com/rakyll/statik/fs"
 )
 
@@ -37,12 +37,12 @@ func ReadFile(filePath string) ([]byte, error) {
 	return contents, nil
 }
 
-//GetStaticFS returns the static File system
+// GetStaticFS returns the static File system
 func GetStaticFS() http.FileSystem {
 	return statikFS
 }
 
-//Test is a test function
+// Test is a test function
 func Test(filePath string) {
 	// fileContents, err := ReadFile("/data/sicknessNature/sicknessNatures_en.json")
 	fileContents, err := ReadFile(filePath)
@@ -52,9 +52,9 @@ func Test(filePath string) {
 	fmt.Println(string(fileContents))
 }
 
-//StaticHandler is a .....
-func StaticHandler(c *gin.Context) {
-	p := c.Param("filepath")
+// StaticHandler is a .....
+func StaticHandler(c *fiber.Ctx) error {
+	p := c.Params("filepath")
 	if p == "/" || p == "/app/" {
 		p = "/app"
 	}
@@ -70,12 +70,7 @@ func StaticHandler(c *gin.Context) {
 
 	data, err := ReadFile(p)
 	if err != nil {
-		c.AbortWithStatusJSON(http.StatusNotFound, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
-	_, err = c.Writer.Write(data)
-	if err != nil {
-		fmt.Println(err)
-	}
-	return
+	return c.Send(data)
 }

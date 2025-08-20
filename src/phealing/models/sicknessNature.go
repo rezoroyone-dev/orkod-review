@@ -5,18 +5,14 @@ import (
 	"PranicServer/logger"
 	"PranicServer/resources"
 	"encoding/json"
-	"fmt"
-	"net/http"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 )
 
 // SicknessNature is the database table
 type SicknessNature struct {
 	// gorm.Model
 	ID uint32 `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
-	// Description string       `json:"description" gorm:"not null"`
-	// Items       []Diagnostic `json:"items" `
 }
 
 // Diagnostic is the sickness nature
@@ -41,12 +37,11 @@ type JSONSicknessNature struct {
 }
 
 // GetSicknessNatures returns the list of sickness natures by language
-func GetSicknessNatures(c *gin.Context) {
+func GetSicknessNatures(c *fiber.Ctx) error {
 	var err error
 	db := database.GetConnection()
 	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
 	type QueryInfo struct {
@@ -54,17 +49,17 @@ func GetSicknessNatures(c *gin.Context) {
 	}
 	var queryInfo QueryInfo
 
-	err = c.BindJSON(&queryInfo)
-	logger.CatchJSONError(http.StatusBadRequest, c, err, "Failed to parse language from client")
+	err = c.BodyParser(&queryInfo)
+	logger.CatchJSONError(c, err, "Failed to parse language from client")
 	if c.IsAborted() {
-		return
+		return nil
 	}
 	sicknessNatures, err := GetSicknessNaturesByLang(queryInfo.Lang)
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Unable to collect Sickness Nature data in server")
+	logger.CatchJSONError(c, err, "Unable to collect Sickness Nature data in server")
 	if c.IsAborted() {
-		return
+		return nil
 	}
-	c.JSON(200, sicknessNatures)
+	return c.JSON(sicknessNatures)
 }
 
 //GetSicknessNaturesByLang returns the sickness nature by language
@@ -119,7 +114,7 @@ func GetSicknessNature(id uint32, lang string) (JSONSicknessNature, error) {
 }
 
 // GetProtocolPDF returns the pdf file contents for a specific language and pdf file name
-func GetProtocolPDF(c *gin.Context) {
+func GetProtocolPDF(c *fiber.Ctx) error {
 	var err error
 
 	type QueryInfo struct {
@@ -128,86 +123,20 @@ func GetProtocolPDF(c *gin.Context) {
 	}
 	var queryInfo QueryInfo
 
-	err = c.BindJSON(&queryInfo)
-	logger.CatchJSONError(http.StatusBadRequest, c, err, "Failed to parse protocol request from client")
+	err = c.BodyParser(&queryInfo)
+	logger.CatchJSONError(c, err, "Failed to parse protocol request from client")
 	if c.IsAborted() {
-		return
+		return nil
 	}
 
-	// sicknessNatures, err := GetSicknessNaturesByLang(queryInfo.Lang)
-	// logger.CatchJSONError(http.StatusInternalServerError, c, err, "Unable to collect Sickness Nature data in server")
-	// if c.IsAborted() {
-	// 	return
-	// }
-
-	// contentType := c.Request.Header.Get("Content-Type")
-	w := c.Writer
-	// r := c.Request
-	path := c.Param("filepath")
-	// var pathPrefix = "./mediaFiles"
-	// if !strings.HasPrefix(path, pathPrefix) {
-	// 	path = pathPrefix + path
-	// }
-	fmt.Println(path)
-
 	var filePath = "/data/sicknessNature/protocols/" + queryInfo.Lang + "/" + queryInfo.FileName
-	// filePath = "assets/data/sicknessNature/protocols/" + queryInfo.Lang + "/" + queryInfo.FileName
 
 	var pdfFileContents []byte
 	pdfFileContents, err = resources.ReadFile(filePath)
-	// pdfFileContents, err = ioutil.ReadFile(filePath)
 	if err != nil {
-		c.AbortWithStatusJSON(http.StatusNotFound, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	w.Write(pdfFileContents)
-
-	/*
-		response := c.Request.Response
-		reader := response.Body
-		contentLength := response.ContentLength
-		contentType := response.Header.Get("Content-Type")
-
-		extraHeaders := map[string]string{
-			"Content-Disposition": `attachment; filename="test.pdf"`,
-		}
-
-		c.DataFromReader(http.StatusOK, contentLength, contentType, reader, extraHeaders)
-	*/
-	// for serving video/audio files to clients/browsers
-	// http.ServeFile(w, r, path)
-
-	// c.JSON(200, sicknessNatures)
+	c.Set("Content-Type", "application/pdf")
+	return c.Send(pdfFileContents)
 }
-
-/*
-
-// ServeMultimediaFiles .... . . .
-func ServeMultimediaFiles(c *gin.Context) {
-	//Checking the session authorization cookie
-	cookie, err := c.Cookie("Authorization")
-	if err != nil {
-		cookie = "NotSet"
-		//   c.SetCookie("Authorization", "test", 3600, "/", "localhost", false, true)
-	}
-
-	isOK, _, err := IsValidAuthentication(cookie)
-	if err != nil || !isOK {
-		c.AbortWithStatusJSON(http.StatusUnauthorized, err)
-		return
-	}
-
-	// contentType := c.Request.Header.Get("Content-Type")
-	w := c.Writer
-	r := c.Request
-	path := c.Param("filepath")
-	var pathPrefix = "./mediaFiles"
-	if !strings.HasPrefix(path, pathPrefix) {
-		path = pathPrefix + path
-	}
-	fmt.Println(path)
-	// for serving video/audio files to clients/browsers
-	http.ServeFile(w, r, path)
-}
-*/

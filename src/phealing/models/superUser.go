@@ -3,7 +3,6 @@ package models
 import (
 	"PranicServer/database"
 	"PranicServer/license"
-	"PranicServer/logger"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -12,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 	"github.com/jinzhu/gorm"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -26,20 +26,20 @@ type SuperUser struct {
 	LastName  string `json:"lastName"  gorm:"column:last_name;unique_index:uq_firstName_lastName;not null"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (SuperUser) TableName() string {
 	return "super_users"
 }
 
 // DeleteSuperUser ....
-func DeleteSuperUser(c *gin.Context) {
+func DeleteSuperUser(c *fiber.Ctx) {
 	db := database.GetConnection()
 	if db == nil {
 		c.JSON(500, "ERROR: Can not acess database, please try again later")
 		return
 	}
 	// defer db.Close()
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 	var superUser SuperUser
 	d := db.Where("id = ?", id).Delete(&superUser)
 	fmt.Println(d)
@@ -47,34 +47,35 @@ func DeleteSuperUser(c *gin.Context) {
 }
 
 // UpdateSuperUser ....
-func UpdateSuperUser(c *gin.Context) {
+func UpdateSuperUser(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
-	// defer db.Close()
 	var superUser SuperUser
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 
 	if err := db.Where("id = ?", id).First(&superUser).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(http.StatusBadRequest, err)
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	err := c.BindJSON(&superUser)
-	logger.CatchJSONError(http.StatusBadRequest, c, err, "Unable to bind incoming user information")
-	if c.IsAborted() {
-		return
+	if err := c.BodyParser(&superUser); err != nil {
+		log.Println(err)
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Unable to bind incoming user information: " + err.Error(),
+		})
 	}
 
 	// Generate "hash" to store from user password
 	hash, err := bcrypt.GenerateFromPassword([]byte(superUser.PassWord), bcrypt.DefaultCost)
 	if err != nil {
 		log.Println(err)
-		c.JSON(500, "ERROR: Failed to create a secured password")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Failed to create a secured password",
+		})
 	}
 
 	superUser.PassWord = string(hash)
@@ -82,18 +83,16 @@ func UpdateSuperUser(c *gin.Context) {
 	err = db.Save(&superUser).Error
 	if err != nil {
 		log.Println(err)
-		c.AbortWithError(http.StatusInternalServerError, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	// setting a blank password as client already knows the password
 	superUser.PassWord = ""
-	c.JSON(200, superUser)
-
+	return c.JSON(superUser)
 }
 
 // CreateSuperUser ....
-func CreateSuperUser(c *gin.Context) {
+func CreateSuperUser(c *fiber.Ctx) {
 	db := database.GetConnection()
 	if db == nil {
 		c.JSON(500, "ERROR: Can not acess database, please try again later")
@@ -123,7 +122,7 @@ func CreateSuperUser(c *gin.Context) {
 }
 
 // GetSuperUser  ... get superUser by ID as a POST request parameter
-func GetSuperUser(c *gin.Context) {
+func GetSuperUser(c *fiber.Ctx) {
 	db := database.GetConnection()
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
@@ -143,7 +142,7 @@ func GetSuperUser(c *gin.Context) {
 
 /*
 // GetSuperUserByUserName  ... get superUser by userName as a POST request parameter
-func GetSuperUserByUserName(c *gin.Context) {
+func GetSuperUserByUserName(c *fiber.Ctx) {
 	db := database.GetConnection()
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
@@ -163,36 +162,33 @@ func GetSuperUserByUserName(c *gin.Context) {
 */
 
 // Authenticate ... checks if user name and password are correct and returns the superUser or error
-func Authenticate(c *gin.Context) {
+func Authenticate(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		log.Println("ERROR: Can not acess database, please try again later")
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		log.Println("ERROR: Can not access database, please try again later")
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
 
-	reqToken := c.Request.Header.Get("Authorization")
+	reqToken := c.Get("Authorization")
 
 	isOK, superUser, err := IsValidAuthentication(reqToken)
 	if err != nil || !isOK {
-		// c.AbortWithStatusJSON(http.StatusUnauthorized, err)
-		c.AbortWithStatusJSON(http.StatusOK, err)
-		return
+		return c.Status(fiber.StatusOK).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	// Check the license
 	if !license.IsLicenseOK {
 		log.Println("License is expired, Please contact us to renew the license")
 		err := errors.New("License Expired")
-		c.AbortWithStatusJSON(580, err)
-		return
+		return c.Status(580).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	// setting a blank password as client already knows the password
 	superUser.PassWord = ""
 
-	c.JSON(200, superUser)
-
+	return c.JSON(superUser)
 }
 
 // IsValidAuthentication checks if the provided user credentials are valid or not, can be used to check incoming sessipon authorization tokens as well
@@ -234,7 +230,7 @@ func IsValidAuthentication(authToken string) (bool, SuperUser, error) {
 }
 
 // GetSuperUsers collects all super users
-func GetSuperUsers(c *gin.Context) {
+func GetSuperUsers(c *fiber.Ctx) {
 	db := database.GetConnection()
 	if db == nil {
 		c.JSON(500, "ERROR: Can not acess database, please try again later")
@@ -252,7 +248,7 @@ func GetSuperUsers(c *gin.Context) {
 
 /*
 // Test  .....
-func getDBConnection(c *gin.Context) *gorm.DB {
+func getDBConnection(c *fiber.Ctx) *gorm.DB {
 	db := database.GetConnection()
 	if db == nil {
 		c.JSON(500, "ERROR: Can not acess database, please try again later")

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"PranicServer/auth"
 	"PranicServer/config"
 	"PranicServer/database"
 	"PranicServer/logger"
@@ -9,12 +10,11 @@ import (
 	"fmt"
 	"log"
 	"mime/multipart"
-	"net/http"
 	"path/filepath"
 	"strconv"
 	"strings"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 	"github.com/jinzhu/gorm"
 )
 
@@ -43,53 +43,48 @@ func init() {
 }
 
 // DeleteMeditation ....
-func DeleteMeditation(c *gin.Context) {
+func DeleteMeditation(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 	var meditation Meditation
 	err := db.Where("id = ?", id).First(&meditation).Error
 	if err != nil {
 		log.Println(err)
-		c.AbortWithError(http.StatusNotFound, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	err = db.Unscoped().Delete(meditation).Error
 	if err != nil {
-		c.AbortWithError(http.StatusConflict, errors.New("SQL error,Failed to delete healer as it has other related entries in other tables"))
-		return
+		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": "SQL error,Failed to delete meditation as it has other related entries in other tables"})
 	}
-	c.JSON(200, gin.H{"id #" + id: "deleted"})
+	return c.JSON(fiber.Map{"id #" + id: "deleted"})
 }
 
-// SaveMeditation .... check psedo code at the end of this file
-func SaveMeditation(c *gin.Context) {
+// SaveMeditation ....
+func SaveMeditation(c *fiber.Ctx) error {
 	var err error
 	db := database.GetConnection()
 	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var meditationID int
 
-	id := c.PostForm("id")
+	id := c.FormValue("id")
 	if id == "" {
 		id = "-1"
 	}
 
 	if meditationID, err = strconv.Atoi(id); err != nil {
-		c.AbortWithStatusJSON(http.StatusBadRequest, fmt.Sprintf("Client Error: Invalid meditation id value %s", err))
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Client Error: Invalid meditation id value %s", err)})
 	}
 
-	name := c.PostForm("name")
-	path := c.PostForm("path")
-	medTypeString := c.PostForm("medType")
-	comment := c.PostForm("comment")
+	name := c.FormValue("name")
+	path := c.FormValue("path")
+	medTypeString := c.FormValue("medType")
+	comment := c.FormValue("comment")
 
 	if medTypeString == "" {
 		medTypeString = "0"
@@ -98,22 +93,21 @@ func SaveMeditation(c *gin.Context) {
 	var medType int = 0
 
 	if medType, err = strconv.Atoi(medTypeString); err != nil {
-		c.AbortWithStatusJSON(http.StatusBadRequest, fmt.Sprintf("Client Error: Invalid meditation type value %s", err))
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Client Error: Invalid meditation type value %s", err)})
 	}
 
 	// Multipart form
 	form, err := c.MultipartForm()
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to get form data")
-	if c.IsAborted() {
-		return
+	if err != nil {
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to get form data")
+		return nil
 	}
+
 	files := form.File["files"]
-	// log.Println("We have files ", len(files))
 	var serverFullFileName string = ""
 	var meditationFile *multipart.FileHeader
 
-	var formHasFile bool = (files != nil)
+	var formHasFile bool = (files != nil && len(files) > 0)
 
 	if formHasFile {
 		meditationFile = files[0]
@@ -126,36 +120,30 @@ func SaveMeditation(c *gin.Context) {
 
 	if formHasFile {
 		if meditationFile.Filename == "" {
-			c.AbortWithStatusJSON(http.StatusBadRequest, "Invalid meditation file name")
-			return
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid meditation file name"})
 		}
 
-		// filename := filepath.Base(photoFile.Filename)
 		serverFullFileName, err = utilities.GenerateNextUniqueFileName(parentDir, c)
-		logger.CatchJSONError(http.StatusInternalServerError, c, err, "Unable to generate unique file name "+parentDir)
-		if c.IsAborted() {
-			return
+		if err != nil {
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Unable to generate unique file name "+parentDir)
+			return nil
 		}
 
-		// adding File extension to enable better playback later on in the client (this helps to detect the file type and use the correct associated app to open/play it)
 		extension := filepath.Ext(meditationFile.Filename)
 		serverFullFileName += extension
 	}
 
-	// using transaction to make sure database info and file system photo storage are all ok
 	tx := db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			c.AbortWithStatusJSON(http.StatusInternalServerError, "Error occurred while saving meditation information, transaction rolled back")
-			return
+			c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error occurred while saving meditation information, transaction rolled back"})
 		}
 	}()
 
-	err = tx.Error
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Error starting database transaction for storing Meditation information")
-	if c.IsAborted() {
-		return
+	if err := tx.Error; err != nil {
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error starting database transaction for storing Meditation information")
+		return nil
 	}
 
 	if meditationID <= 0 { //New meditation, so we will create it
@@ -163,125 +151,64 @@ func SaveMeditation(c *gin.Context) {
 			saveLink(&meditation, c, tx)
 		} else if medType == 1 { // FILE
 			if !formHasFile {
-				c.AbortWithStatusJSON(http.StatusBadRequest, "No file received from client")
-				return
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "No file received from client"})
 			}
 
 			meditation.Path = serverFullFileName
-			err = tx.Create(&meditation).Error
-			logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
-			if c.IsAborted() {
-				return
+			if err := tx.Create(&meditation).Error; err != nil {
+				logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
+				return nil
 			}
-			// Saving the file to server file system
 			saveFile(meditationFile, serverFullFileName, c, tx)
 		} else {
-			c.AbortWithStatusJSON(http.StatusBadRequest, "UnKnown meditation type")
-			return
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "UnKnown meditation type"})
 		}
-	} else { //existing meditation, so we will update/save it
-		meditation = Meditation{ID: meditationID, Name: name, MedType: medType, Path: path, Comment: comment}
-		if medType == 0 { // LINK
-			saveLink(&meditation, c, tx)
-		} else if medType == 1 { // FILE
-			if !formHasFile { // empty File then we will ignore the file and update only the other information
-				err = tx.Model(&meditation).Omit("id", "path").Updates(map[string]interface{}{"name": name, "med_type": medType, "comment": comment}).Error
-				logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to store Meditation File information in Database")
-				if c.IsAborted() {
-					return
-				}
-
-			} else {
-				meditation.Path = serverFullFileName
-				err = tx.Save(&meditation).Error
-				logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to store Meditation File information in Database")
-				if c.IsAborted() {
-					return
-				}
-
-				// Save and replace the existing file
-				saveFile(meditationFile, serverFullFileName, c, tx)
-			}
-		} else {
-			c.AbortWithStatusJSON(http.StatusBadRequest, "UnKnown meditation type")
-			return
-		}
-
-		// if serverFullFileName == "" {
-		// 	meditation.Path = path
-		// 	err = tx.Model(&meditation).Omit("id", "path").Updates(map[string]interface{}{"name": name, "med_type": medType, "comment": comment}).Error
-		// } else {
-		// 	err = tx.Save(&meditation).Error
-		// }
 	}
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to store Meditation information in Database")
-	if c.IsAborted() {
-		return
-	}
-	err = tx.Commit().Error
-	if err != nil {
-		logger.CatchJSONError(http.StatusInternalServerError, c, err, "Error saving meditation info in Database")
-		tx.Rollback()
-		return
-	}
-	c.JSON(200, meditation)
-	return
+	return c.JSON(meditation)
 }
 
 // Saves the file to server OS file system
-func saveFile(meditationFile *multipart.FileHeader, serverFullFileName string, c *gin.Context, tx *gorm.DB) {
-	// Physical file storage is the last thing in transaction
-	err := utilities.StoreFile(meditationFile, serverFullFileName, c)
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Error during storing files to server file system")
-	if c.IsAborted() {
-		return
+func saveFile(meditationFile *multipart.FileHeader, serverFullFileName string, c *fiber.Ctx, tx *gorm.DB) {
+	if err := c.SaveFile(meditationFile, serverFullFileName); err != nil {
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error during storing files to server file system")
 	}
 }
 
-func saveLink(meditation *Meditation, c *gin.Context, tx *gorm.DB) {
-	var err error
+func saveLink(meditation *Meditation, c *fiber.Ctx, tx *gorm.DB) {
 	if strings.TrimSpace(meditation.Path) == "" { // empty links are not allowed here
-		c.AbortWithStatusJSON(http.StatusBadRequest, "Empty links are not allowed")
+		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Empty links are not allowed"})
 		return
 	}
-	if meditation.ID > -1 { // exisitng so update/save it
-		err = tx.Save(&meditation).Error
+	if meditation.ID > 0 { // exisitng so update/save it
+		if err := tx.Save(&meditation).Error; err != nil {
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
+		}
 	} else { // new so create it
-		err = tx.Create(&meditation).Error
-	}
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
-	if c.IsAborted() {
-		return
+		if err := tx.Create(&meditation).Error; err != nil {
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
+		}
 	}
 }
 
 // ServeMultimediaFiles .... . . .
-func ServeMultimediaFiles(c *gin.Context) {
+func ServeMultimediaFiles(c *fiber.Ctx) error {
 	//Checking the session authorization cookie
-	cookie, err := c.Cookie("Authorization")
-	if err != nil {
+	cookie := c.Cookies("Authorization")
+	if cookie == "" {
 		cookie = "NotSet"
-		//   c.SetCookie("Authorization", "test", 3600, "/", "localhost", false, true)
 	}
 
-	isOK, _, err := IsValidAuthentication(cookie)
+	isOK, _, err := auth.IsValidAuthentication(cookie)
 	if err != nil || !isOK {
-		c.AbortWithStatusJSON(http.StatusUnauthorized, err)
-		return
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 	}
-
-	// contentType := c.Request.Header.Get("Content-Type")
-	w := c.Writer
-	r := c.Request
-	path := c.Param("filepath")
-
+	path := c.Params("*")
 	var pathPrefix = parentDir + pathSep + "mediaFiles"
 	if !strings.HasPrefix(path, pathPrefix) {
-		path = pathPrefix + path
+		path = pathPrefix + pathSep + path
 	}
-	// fmt.Println(path)
-	// for serving video/audio files to clients/browsers
-	http.ServeFile(w, r, path)
+
+	return c.SendFile(path)
 }
 
 // CreateDefaultMeditations generates and insert default meditations data into database
@@ -292,7 +219,7 @@ func CreateDefaultMeditations() error {
 		return errors.New("Can not connect to Database")
 	}
 
-	var count uint
+	var count int64
 	err = db.Model(&Meditation{}).Count(&count).Error
 	if err != nil {
 		return err
@@ -307,7 +234,6 @@ func CreateDefaultMeditations() error {
 	}
 
 	for index := range meditations {
-		// meditations[index].ManagerID = person.ID
 		err := db.Save(&meditations[index]).Error
 		if err != nil {
 			return err
@@ -317,138 +243,33 @@ func CreateDefaultMeditations() error {
 	return nil
 }
 
-/* // CreateMeditation ....
-func CreateMeditation(c *gin.Context) {
-	db := database.GetConnection()
-	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
-	}
-	var meditation Meditation
-
-	if err := c.BindJSON(&meditation); err != nil {
-		log.Println(err)
-		c.AbortWithStatusJSON(402, "ERROR: parsing meditation data: "+err.Error())
-		return
-	}
-
-	if creationError := db.Create(&meditation).Error; creationError != nil {
-		log.Println(creationError)
-		c.AbortWithStatusJSON(402, "ERROR: storing meditation data in Database:"+creationError.Error())
-		return
-	}
-	c.JSON(200, meditation)
-} */
-
 // GetMeditation ...
-func GetMeditation(c *gin.Context) {
+func GetMeditation(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not acess database, please try again later"})
 	}
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 	var meditation Meditation
 	if err := db.Where("id = ?", id).First(&meditation).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(404, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	c.JSON(200, meditation)
+	return c.JSON(meditation)
 }
 
 // GetAllMeditations collects all meditations in database
-func GetAllMeditations(c *gin.Context) {
+func GetAllMeditations(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not acess database, please try again later"})
 	}
 	var meditations []Meditation
 	if err := db.Find(&meditations).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(http.StatusInternalServerError, err.Error())
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-
-	// // populating Meditation manager information
-	// for index := range meditations {
-	// 	var manager Person
-	// 	err := db.First(&manager, "id = ?", meditations[index].ManagerID).Error
-	// 	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Unable to fetch Meditation's Manager data")
-	// if c.IsAborted() {
-	// 		return
-	// 	}
-	// 	meditations[index].Manager = manager
-	// }
-
-	c.JSON(200, meditations)
+	return c.JSON(meditations)
 }
-
-/*
-// FindAll .....
-func FindAll(c *gin.Context) {
-	db := database.GetConnection()
-	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
-	}
-
-	type QueryInfo struct {
-		Query string `json:"query"`
-	}
-	var queryInfo QueryInfo
-
-	if err := c.BindJSON(&queryInfo); err != nil {
-		log.Println("Error parsing search query: ", err)
-		c.AbortWithStatusJSON(400, "Error parsing search query: "+err.Error())
-		return
-	}
-
-	if len(queryInfo.Query) == 0 {
-		log.Println("empy query")
-		c.AbortWithStatusJSON(400, "empy query")
-		return
-	}
-	query := queryInfo.Query + "%"
-	var meditations []Meditation
-	if err := db.Where("UPPER(first_name) LIKE UPPER(?)", query).Or("UPPER(last_name) LIKE UPPER(?)", query).Find(&meditations).Error; err != nil {
-		log.Println(err)
-		c.AbortWithStatusJSON(400, err.Error())
-		return
-	}
-	c.JSON(200, meditations)
-}
-
-
-psedo code for func saveMeditation()
-HasFile : bool
-ServerFileName string
-
-
-
-Psedo code
-LINK=>{
-    create or update is the same
-}
-
-FILE=>{
-    create{
-        should not be empty=> hasFile should be true
-        always store file in server os
-
-
-    }
-    update{
-        1- if empty (hasFile == false) then ignore file storage
-        update.omit(id,path)
-
-        2- if hasFile then store it
-    }
-}
--------------
-There are some ghost objects
-
-*/

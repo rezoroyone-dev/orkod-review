@@ -11,13 +11,6 @@ import (
 	"PranicServer/database"
 	"PranicServer/logger"
 	"PranicServer/utilities"
-	"errors"
-	"log"
-	"net/http"
-	"path/filepath"
-	"strings"
-	"time"
-
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
@@ -25,17 +18,19 @@ import (
 	"fmt"
 	"io"
 	"io/ioutil"
+	"log"
 	"os"
+	"path/filepath"
+	"strings"
+	"time"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 	"github.com/jaypipes/ghw"
 )
 
 // IsLicenseOK represents the license status, expired or still valid
 var IsLicenseOK bool = false
 var expirationDate string = ""
-
-// var debug bool = false
 
 var pathSep string = utilities.GetPathSeparator()
 
@@ -46,12 +41,6 @@ var licenseFile string
 var licenseRequestFile string
 
 func init() {
-	/*
-		configParams := config.GetConfigParams()
-		if configParams.Debug == "true" {
-			debug = true
-		}
-	*/
 	parentDir = config.GetDataRoot() + pathSep + "licenseFiles" + pathSep
 	licenseFile = parentDir + "license.dat"
 	licenseRequestFile = parentDir + "licenseRequest.dat"
@@ -61,20 +50,18 @@ func init() {
 }
 
 // UploadLicenseFile uploads license file to server, as ./licenseFiles/license.dat
-func UploadLicenseFile(c *gin.Context) {
+func UploadLicenseFile(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
 
 	// Multipart form
 	form, err := c.MultipartForm()
 	if err != nil {
 		log.Println(err)
-		c.String(http.StatusBadRequest, fmt.Sprintf("get form err: %s", err.Error()))
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(
+			fiber.Map{"error": fmt.Sprintf("get form err: %s", err.Error())})
 	}
 	files := form.File["files"]
 
@@ -82,8 +69,7 @@ func UploadLicenseFile(c *gin.Context) {
 	if err != nil {
 		if err := os.MkdirAll(parentDir, os.ModeDir); err != nil {
 			log.Println(err)
-			fmt.Printf("Error occured while creating file path %s: %s", parentDir, err.Error())
-			return
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": fmt.Sprintf("Error occured while creating file path %s: %s", parentDir, err.Error())})
 		}
 	}
 
@@ -92,49 +78,46 @@ func UploadLicenseFile(c *gin.Context) {
 			continue
 		}
 		filename := filepath.Base(file.Filename)
-		if err := c.SaveUploadedFile(file, parentDir+filename); err != nil {
+		if err := c.SaveFile(file, parentDir+filename); err != nil {
 			log.Println(err)
-			c.String(http.StatusBadRequest, fmt.Sprintf("Error occured while uploading license file: %s", err.Error()))
-			return
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Error occured while uploading license file: %s", err.Error())})
 		}
 	}
 	if len(files) > 0 {
-		//c.String(http.StatusOK, fmt.Sprintf("Uploaded successfully %d files with fields email=%s and PersonID=%s.", len(files), email, PersonID))
 		if IsExpired() {
-			c.JSON(200, "Error: License File is uploaded but it is not valid")
+			return c.Status(fiber.StatusOK).JSON(fiber.Map{"error": "Error: License File is uploaded but it is not valid"})
 		} else {
-			c.JSON(200, "License File is uploaded successfully and it is valid")
+			return c.Status(fiber.StatusOK).JSON(fiber.Map{"message": "License File is uploaded successfully and it is valid"})
 		}
 	} else {
-		c.JSON(http.StatusBadRequest, "Client Error: Nothing was uploaded!!!")
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Client Error: Nothing was uploaded!!!"})
 	}
 }
 
 /*Status returns license status as a string
  */
-func Status(c *gin.Context) {
-	var Licese struct {
-		Status         string `json:"status"` // could be "expired" OR "OK"
+func Status(c *fiber.Ctx) error {
+	type License struct {
+		Status         string `json:"status"`
 		ExpirationDate string `json:"expirationDate"`
 	}
+	var license License
 
-	// if IsExpired() {
 	if !IsLicenseOK {
-		Licese.Status = "expired"
+		license.Status = "expired"
 	} else {
-		// _, _, end := readLicenseFile(licenseFile)
-		Licese.Status = "OK"
-		Licese.ExpirationDate = expirationDate
+		license.Status = "OK"
+		license.ExpirationDate = expirationDate
 	}
-	c.JSON(200, Licese)
+	return c.JSON(license)
 }
 
 // CheckLicense small license check based on last boolean state only
-func CheckLicense(c *gin.Context) {
+func CheckLicense(c *fiber.Ctx) error {
 	if !IsLicenseOK {
-		c.AbortWithError(580, errors.New("license is expired"))
-		return
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "license is expired"})
 	}
+	return c.Next()
 }
 
 // PerformLicenseChecks heavy license checks, to be carried out every 24 hours
@@ -149,17 +132,11 @@ func PerformLicenseChecks() {
 	}
 }
 
-/*IsExpired returns true if license is expired, otherwise returns false
-It collects the first hard disk unique ID then compare it to the first line in the decrypted license file
-Then checks the validity of start and end date
-**/
 func IsExpired() bool {
-	// log.Println("IsExpired() invoked")
 	isExpired := false
 
 	diskUID := getDiskUID()
 
-	// check if licenseFile exists first
 	fileInfo, err := os.Stat(licenseFile)
 	if os.IsNotExist(err) || fileInfo.IsDir() {
 		fmt.Println("Error: License File does not exist " + err.Error())
@@ -174,19 +151,9 @@ func IsExpired() bool {
 	}
 	expirationDate = end
 
-	// ciphertext := encrypt([]byte(diskUID), passPhrase)
-	// fmt.Println(string(ciphertext))
-
-	// plainText := decrypt(ciphertext, passPhrase)
-	// fmt.Println(string(plainText))
-
-	// checking trial period for 30 days
-	t := time.Now() //.Truncate(time.Millisecond)
-	// removing milliSeconds from current time to avoid conversion errors in the front end Moment library
+	t := time.Now()
 	currentTime := time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, t.Location())
 
-	// date formate is dd-mm-yyyy hh:mm, it is better to read the date as string and add the hour:minute to it as 23:59
-	// expirationTime, err := time.Parse("02-01-2006 15:04", "04-04-2020 23:59")
 	startTime, err := time.Parse("02-01-2006 15:04", start+" 00:00")
 	if err != nil {
 		log.Println("Error: " + err.Error())
@@ -210,7 +177,6 @@ func IsExpired() bool {
 	return isExpired
 }
 
-// getDiskUID returns the first hard disk unique ID based on disk model + serial number separated by hyphen '-'
 func getDiskUID() string {
 	block, err := ghw.Block()
 	if err != nil {
@@ -234,9 +200,6 @@ func getDiskUID() string {
 	}
 
 	if len(diskUID) > 0 {
-		// fmt.Println("Serial for first disc", diskSerial)
-		// fmt.Println("diskModel for first disc", diskModel)
-		// fmt.Println("UID for first disc", diskUID)
 		return diskUID
 	}
 
@@ -244,9 +207,6 @@ func getDiskUID() string {
 }
 
 func createHash(key string) []byte {
-	// hasher := md5.New()
-	// hasher.Write([]byte(key))
-	// return hex.EncodeToString(hasher.Sum(nil))
 	hash := sha256.Sum256([]byte(key))
 	return hash[:]
 }
@@ -293,7 +253,6 @@ func decrypt(data []byte, passphrase string) []byte {
 	return plaintext
 }
 
-// encryptToFile encrypts an array of bytes to a file
 func encryptToFile(filename string, data []byte, passphrase string) {
 	f, err := os.Create(filename)
 	if err != nil {
@@ -304,20 +263,6 @@ func encryptToFile(filename string, data []byte, passphrase string) {
 	f.Write(encrypt(data, passphrase))
 }
 
-/*
-// encryptFile encrypts a file to another file, reads a file and encrypts, wrtites the output in another file
-func encryptFile(destFilename string, sourceFilename string, passphrase string) {
-	data, err := ioutil.ReadFile(sourceFilename)
-	f, err := os.Create(destFilename)
-	if err != nil {
-		logger.CatchError(err)
-		panic(err.Error())
-	}
-	defer f.Close()
-	f.Write(encrypt(data, passphrase))
-}
-*/
-// It creates an unencrypted license File from source plain text file
 func decryptFile(filename string, passphrase string) []byte {
 	data, err := ioutil.ReadFile(filename)
 	if err != nil {
@@ -327,13 +272,11 @@ func decryptFile(filename string, passphrase string) []byte {
 	return decrypt(data, passphrase)
 }
 
-// decrypts and reads a license file then collects the info
 func readLicenseFile(licenseFile string) (diskUID string, startTime string, endTime string) {
 	var uID, start, end string
 	var decrypted []byte = decryptFile(licenseFile, passPhrase)
 	strOutput := string(decrypted)
 	for _, line := range strings.Split(strings.TrimSuffix(strOutput, "\n"), "\n") {
-		// fmt.Println(line)
 		tmpLine := strings.Split(strings.TrimSpace(line), "=")
 		switch tmpLine[0] {
 		case "uID":
@@ -349,93 +292,13 @@ func readLicenseFile(licenseFile string) (diskUID string, startTime string, endT
 	return uID, start, end
 }
 
-// CreateLicenseRequestFile creates an encrypted file containing the diskUID
 func createLicenseRequestFile() {
 	diskUID := getDiskUID()
 	contents := "uID=" + diskUID
 	encryptToFile(licenseRequestFile, []byte(contents), passPhrase)
 }
 
-// CreateLicenseRequest creates a license request file and sends it to the client
-func CreateLicenseRequest(c *gin.Context) {
+func CreateLicenseRequest(c *fiber.Ctx) error {
 	createLicenseRequestFile()
-
-	/*
-		db := database.GetConnection()
-		if db == nil {
-			c.JSON(500, "ERROR: Can not acess database, please try again later")
-			return
-		}
-		// defer db.Close()
-		var healer Healer
-
-		var userInfo struct {
-			PersonID uint32 `json:"personID"`
-		}
-		if err := c.BindJSON(&userInfo); err != nil {
-			log.Println(err)
-			c.JSON(400, "error parsing personID value for healer: "+err.Error())
-			return
-		}
-
-		healer.PersonID = userInfo.PersonID
-
-		if creationError := db.Create(&healer).Error; creationError != nil {
-			log.Println(creationError)
-			fmt.Println("error storing healer data in Database: ", creationError)
-			c.JSON(402, "ERROR: storing healer data in Database:"+creationError.Error())
-			return
-		}
-
-		var createdHealer Result
-		selectStatment := "healers.id, persons.id as person_id, persons.first_name, persons.last_name, persons.phone"
-		joinStatment := "INNER JOIN healers on healers.personID = persons.id"
-		err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", healer.ID).Scan(&createdHealer).Error
-		if err != nil {
-			fmt.Println(err)
-			log.Println(err)
-			c.AbortWithStatus(404)
-			return
-			c.JSON(400, err.Error())
-		} else {
-			c.JSON(200, createdHealer)
-		}
-	*/
-
-	/*
-		func test() {
-			log.Println("Collecting MotherBoard Serial number")
-
-				// check if windows or linux system
-
-				if windows {
-					out, err := exec.Command("wmic", "bios", "get", "serialnumber").Output() // Serial Number: 190449763613001
-				}
-				out, err := exec.Command("dmidecode", "-t", "baseboard").Output() // Serial Number: 190449763613001
-				if err != nil {
-					log.Println("Error occurred:", err)
-					return
-				}
-				output := string(out)
-				//log.Println("output is:", output)
-				lines := strings.Split(output, "\n")
-				for i := range lines {
-					if strings.Contains(lines[i], "Serial Number") {
-						log.Println("index is ", i)
-						serial := strings.TrimSpace(lines[i])
-						serial = strings.Split(serial, " ")[2]
-						log.Println("serial is:", serial)
-					}
-
-				}
-				for _, l := range strings.Split(string(out), "\n") {
-					log.Println("output is ", strings.TrimSpace(l))
-					if strings.Contains(l, "Serial Number") {
-						s := strings.Split(l, " ")
-						fmt.Printf("%s\n", s[len(s)-1])
-					}
-				}
-
-		}
-	*/
+	return c.JSON(fiber.Map{"message": "License request file created"})
 }

@@ -11,13 +11,12 @@ import (
 	"io/ioutil"
 	"log"
 	"net"
-	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 )
 
 var jsonFileName string = config.GetDataRoot() + utilities.GetPathSeparator() + "smsTemplates.json"
@@ -51,65 +50,57 @@ type Template struct {
 }
 
 //GetServerIP returns server IP Address to be used in the SMS APP
-func GetServerIP(c *gin.Context) {
+func GetServerIP(c *fiber.Ctx) error {
 	conn, err := net.Dial("udp", "8.8.8.8:80")
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to get server IP, Make sure you are connected to local network or the internet")
+	logger.CatchJSONError(c, err, "Failed to get server IP, Make sure you are connected to local network or the internet")
 	if c.IsAborted() {
-		return
+		return nil
 	}
 	defer conn.Close()
 
 	localAddr := conn.LocalAddr().(*net.UDPAddr)
 	strAddr := localAddr.IP.To4().String()
 
-	c.JSON(200, strAddr)
+	return c.JSON(strAddr)
 }
 
 // GetAllSMS collects all sms messages to be sent to the mobile app
-func GetAllSMS(c *gin.Context) {
+func GetAllSMS(c *fiber.Ctx) error {
 	var err error
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
 	oneDay := 24 * time.Hour
 	start := time.Now()
 	year, month, day := start.Date()
 	hour := start.Hour()
-	minute := start.Minute() + 5 //.Add(5 * time.Minute) // 5 minutes after now
+	minute := start.Minute() + 5
 
 	start = time.Date(year, month, day, hour, minute, 0, 0, start.Location())
 
 	end := time.Now().Add(oneDay)
 	end = time.Date(end.Year(), end.Month(), end.Day(), 8, 0, 0, 0, start.Location())
 
-	// log.Println("start " + start.String())
-	log.Println("end hour is" + strconv.Itoa(end.Local().Hour()))
-
 	var msgs []SMS
 	msgs, err = getSmsSchedulesByRange(start, end)
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to collect schedules for SMS clients")
+	logger.CatchJSONError(c, err, "Failed to collect schedules for SMS clients")
 	if c.IsAborted() {
-		return
+		return nil
 	}
 
-	// sms default template
 	sms, err := getDefaultTemplate()
 	if err != nil {
 		log.Println("Failed to get Default template text " + err.Error())
-		c.AbortWithError(500, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	// loop in each smsMsg and update the template and <TIME>
 	for i := 0; i < len(msgs); i++ {
-		var timeStamp string = msgs[i].StartDate.Local().Format("15:04 02-01-2006") //"2006-01-02T15:04:05.000Z"
-		// We are only replacing timeStamp here, other items are replaced in the Mobile App
+		var timeStamp string = msgs[i].StartDate.Local().Format("15:04 02-01-2006")
 		msgs[i].Message = strings.ReplaceAll(sms.Text, "<TIME>", timeStamp)
 	}
-	c.JSON(200, msgs)
+	return c.JSON(msgs)
 }
 
 // getPatientsSchedulesByRange returns the Patients schedules for a specific range
@@ -122,7 +113,6 @@ func getSmsSchedulesByRange(startDate time.Time, endDate time.Time) ([]SMS, erro
 		return schedules, err
 	}
 
-	// err = db.Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("start_date >= ? AND end_date <= ?", startDate, endDate).Find(&schedules).Error
 	var query string = `  select
 	schedules.id as schedules_id,
 	schedules.start_date,
@@ -134,63 +124,61 @@ func getSmsSchedulesByRange(startDate time.Time, endDate time.Time) ([]SMS, erro
 	centers.address as center_address,
 	med.meditations as meditations,
 	snature.natures as sickness_natures
-	--count(patients.person_id) as num_patients,
-from schedules
-left join (
-	select
-		schedules.id as sched_id, persons.id as person_id, persons.phone, concat(persons.first_name, ' ' , persons.last_name) as patient_name
-	from
-		persons, schedules, persons_schedules
-	where
-		( persons_schedules.person_id = persons.id
-		and persons_schedules.schedule_id = schedules.id )
-	order by
-		sched_id ) as patients on
-	patients.sched_id = schedules.id
-left join centers on
-	schedules.center_id = centers.id
-left join (
-	select
-		string_agg(concat(meditations.name, ' ', meditations.path), ' , ') as meditations , schedules_meditations.schedule_id as schedules_meditations_schedule_id
-	from
-		meditations, schedules, schedules_meditations
-	where
-		( meditations.id = schedules_meditations.meditation_id
-		and schedules_meditations.schedule_id = schedules.id )
-	group by schedules_meditations_schedule_id ) as med on med.schedules_meditations_schedule_id = schedules.id
-		left join (
-	select 	healers.id as healer_id,concat(persons.first_name, ' ' , persons.last_name) as healer_name, persons.phone as healer_phone
-	from healers,persons
-	where healers.person_id = persons.id 
-	) as healer on	schedules.healer_id = healer.healer_id
+	from schedules
 	left join (
-	select
-		string_agg(sickness_natures.id::text , ',' ) as natures , schedules_sickness_natures.schedule_id as schedules_sickness_natures_schedule_id
-	from
-		sickness_natures, schedules, schedules_sickness_natures
-	where
-		( sickness_natures.id = schedules_sickness_natures.sickness_nature_id 
-		and schedules_sickness_natures.schedule_id = schedules.id )
-	group by schedules_sickness_natures_schedule_id 
-	) as snature on snature.schedules_sickness_natures_schedule_id = schedules.id	
-where start_date >= ? AND end_date <= ?
-group by
-	schedules_id,
-	centers.name,
-	centers.address,
-	med.meditations,
-	healer.healer_name,
-	healer.healer_phone,
-	snature.natures
-order by
-	schedules_id asc
+		select
+			schedules.id as sched_id, persons.id as person_id, persons.phone, concat(persons.first_name, ' ' , persons.last_name) as patient_name
+		from
+			persons, schedules, persons_schedules
+		where
+			( persons_schedules.person_id = persons.id
+			and persons_schedules.schedule_id = schedules.id )
+		order by
+			sched_id ) as patients on
+		patients.sched_id = schedules.id
+	left join centers on
+		schedules.center_id = centers.id
+	left join (
+		select
+			string_agg(concat(meditations.name, ' ', meditations.path), ' , ') as meditations , schedules_meditations.schedule_id as schedules_meditations_schedule_id
+		from
+			meditations, schedules, schedules_meditations
+		where
+			( meditations.id = schedules_meditations.meditation_id
+			and schedules_meditations.schedule_id = schedules.id )
+		group by schedules_meditations_schedule_id ) as med on med.schedules_meditations_schedule_id = schedules.id
+			left join (
+		select 	healers.id as healer_id,concat(persons.first_name, ' ' , persons.last_name) as healer_name, persons.phone as healer_phone
+		from healers,persons
+		where healers.person_id = persons.id 
+		) as healer on	schedules.healer_id = healer.healer_id
+		left join (
+		select
+			string_agg(sickness_natures.id::text , ',' ) as natures , schedules_sickness_natures.schedule_id as schedules_sickness_natures_schedule_id
+		from
+			sickness_natures, schedules, schedules_sickness_natures
+		where
+			( sickness_natures.id = schedules_sickness_natures.sickness_nature_id 
+			and schedules_sickness_natures.schedule_id = schedules.id )
+		group by schedules_sickness_natures_schedule_id 
+		) as snature on snature.schedules_sickness_natures_schedule_id = schedules.id	
+	where start_date >= ? AND end_date <= ?
+	group by
+		schedules_id,
+		centers.name,
+		centers.address,
+		med.meditations,
+		healer.healer_name,
+		healer.healer_phone,
+		snature.natures
+	order by
+		schedules_id asc
 	`
 	err = db.Raw(query, startDate, endDate).Find(&schedules).Error
 	if err != nil {
 		return nil, err
 	}
 
-	// Collect the SicknessNatures from query and get the description/string representation based on the active template language
 	sms, err := getDefaultTemplate()
 	if err != nil {
 		return nil, err
@@ -228,10 +216,6 @@ order by
 	return schedules, err
 }
 
-/*
-getDefaultTemplate returns enabled template to be used in Mobile App
-TODO code reused try to create anew function and throw errors then use it HTTP requests and internally
-*/
 func getDefaultTemplate() (Template, error) {
 	var template Template = Template{}
 	var err error
@@ -243,15 +227,12 @@ func getDefaultTemplate() (Template, error) {
 
 	var smsTemplates SmsTemplates
 
-	// Open our jsonFile
 	smsTemplatesFile, err := os.Open(jsonFileName)
-	// if os.Open returns an error then handle it
 	if err != nil {
 		log.Println("Error opening SMS Templates JSON file " + err.Error())
 		return template, err
 	}
 
-	// defer the closing of our jsonFile so that we can parse it later on
 	defer smsTemplatesFile.Close()
 
 	bytesFileContent, err := ioutil.ReadAll(smsTemplatesFile)
@@ -260,8 +241,6 @@ func getDefaultTemplate() (Template, error) {
 		log.Println("Error reading SMS Templates JSON file " + err.Error())
 		return template, err
 	}
-	// var textFromJSON = string(bytesFileContent)
-	// log.Println(textFromJSON)
 
 	err = json.Unmarshal(bytesFileContent, &smsTemplates)
 
@@ -287,7 +266,7 @@ func getDefaultTemplate() (Template, error) {
 }
 
 //GetSmsTemplates returns the JSON representation of the SMS Templates file smsTemplates.json
-func GetSmsTemplates(c *gin.Context) {
+func GetSmsTemplates(c *fiber.Ctx) error {
 	var err error
 
 	type Template struct {
@@ -302,39 +281,32 @@ func GetSmsTemplates(c *gin.Context) {
 
 	var smsTemplates SmsTemplates
 
-	// Open our jsonFile
 	smsTemplatesFile, err := os.Open(jsonFileName)
 	if err != nil {
 		log.Println("Error opening SMS Templates JSON file " + err.Error())
-		c.AbortWithError(500, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	// defer the closing of our jsonFile so that we can parse it later on
 	defer smsTemplatesFile.Close()
 
 	bytesFileContent, err := ioutil.ReadAll(smsTemplatesFile)
 
 	if err != nil {
 		log.Println("Error reading SMS Templates JSON file " + err.Error())
-		c.AbortWithError(500, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	// var textFromJSON = string(bytesFileContent)
-	// log.Println(textFromJSON)
 
 	err = json.Unmarshal(bytesFileContent, &smsTemplates)
 
 	if err != nil {
 		log.Println("Error Parsing SMS Templates JSON file into templates structur" + err.Error())
-		c.AbortWithError(500, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	c.JSON(200, smsTemplates)
+	return c.JSON(smsTemplates)
 }
 
 //SaveSmsTemplates Writes the SMS Templates file smsTemplates.json based on the incoming JSON representation from client
-func SaveSmsTemplates(c *gin.Context) {
+func SaveSmsTemplates(c *fiber.Ctx) error {
 	var err error
 
 	type Template struct {
@@ -350,63 +322,22 @@ func SaveSmsTemplates(c *gin.Context) {
 
 	var smsTemplates SmsTemplates
 
-	if err := c.BindJSON(&smsTemplates); err != nil {
+	if err := c.BodyParser(&smsTemplates); err != nil {
 		log.Println(err)
-		c.JSON(400, "error parsing smsTemplates: "+err.Error())
-		return
-	}
-
-	if err != nil {
-		log.Println("Error Parsing SMS Templates JSON file into templates structur" + err.Error())
-		c.AbortWithError(500, err)
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing smsTemplates: " + err.Error()})
 	}
 
 	jsonString, err := json.Marshal(&smsTemplates)
 
 	if err != nil {
 		log.Println("Error decoding SMS Templates " + err.Error())
-		c.AbortWithError(500, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	err = ioutil.WriteFile(jsonFileName, jsonString, os.ModePerm)
 	if err != nil {
 		log.Println("Error Wrtiting SMS Templates JSON file " + err.Error())
-		c.AbortWithError(500, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, smsTemplates)
+	return c.JSON(smsTemplates)
 }
-
-/*
-// SendSms   sends sms
-var SendSms = func(phone string, message string) {
-	defer func() {
-		if err := recover(); err != nil {
-			fmt.Println("Failed to send:", err)
-		}
-	}()
-
-	var out []byte
-	var err error
-	var command string
-
-	if runtime.GOOS == "windows" {
-		fmt.Println("Hello from Windows")
-		command = fmt.Sprint("C:/DevTools/Gammu/bin/gammu sendsms TEXT ", phone, " -unicode -text '", message, "'")
-		out, err = exec.Command("cmd", "/c", command).CombinedOutput()
-
-	} else {
-		command = fmt.Sprint("/usr/bin/gammu sendsms TEXT ", phone, " -unicode -text '", message, "'")
-		out, err = exec.Command("sh", "-c", command).CombinedOutput()
-	}
-
-	fmt.Println("command sent:", command)
-
-	if err != nil {
-		fmt.Println("Failed to execute:", err)
-	}
-	fmt.Println("gammu output: ", string(out))
-}
-*/

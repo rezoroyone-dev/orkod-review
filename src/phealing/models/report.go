@@ -5,14 +5,12 @@ import (
 	"PranicServer/database"
 	"PranicServer/export"
 	"PranicServer/logger"
-	"fmt"
 	"log"
-	"net/http"
 	"strings"
 
 	"time"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 )
 
 func init() {
@@ -20,13 +18,13 @@ func init() {
 }
 
 // GetTreatmentsReportData returns table data for treatments report
-func GetTreatmentsReportData(c *gin.Context) {
+func GetTreatmentsReportData(c *fiber.Ctx) error {
 
 	// TreatmentsTableEntry is the response structure for treatment report table
 	type TreatmentsTableEntry struct {
 		// gorm.Model
 		ID uint32 `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
-		// PersonID     uint32      `json:"personId" gorm:"column:personID"`
+		// PersonID     uint32      `json:"personId" gorm:"column:personID"
 		Nature     uint32 `json:"nature" gorm:"required;Not Null"` // treatment nature de soin, description
 		Diagnostic uint32 `json:"diagnostic" gorm:"required;Not Null"`
 		Status     string `json:"status" gorm:"required;Not Null"` // closed open inprogress
@@ -53,8 +51,7 @@ func GetTreatmentsReportData(c *gin.Context) {
 	var err error
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
 	type QueryData struct {
@@ -65,19 +62,15 @@ func GetTreatmentsReportData(c *gin.Context) {
 	}
 
 	var queryData QueryData
-	if err := c.BindJSON(&queryData); err != nil {
-		c.JSON(400, "error parsing Treatments report query parameters:\n"+err.Error())
-		return
+	if err := c.BodyParser(&queryData); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing Treatments report query parameters:\n" + err.Error()})
 	}
 	healerID := queryData.HealerID
 	status := queryData.Status
 	startDate := queryData.StartDate
 	endDate := queryData.EndDate
 
-	// log.Println("endDate=>", endDate)
-
 	var tableData []TreatmentsTableEntry
-	// A is Treatments, B is Healer, C is persons
 	var queryStr string = "SELECT A.id, A.status , A.total_cost, A.payed, A.start_date,A.nature,A.diagnostic,"
 	queryStr += " B.healer_fn as healer_fn, B.healer_ln as healer_ln,"
 	queryStr += " C.first_name as patient_fn, C.last_name as patient_ln"
@@ -100,8 +93,6 @@ func GetTreatmentsReportData(c *gin.Context) {
 	queryStr += " LEFT OUTER JOIN"
 	queryStr += " (SELECT * FROM persons) C on C.id = A.person_id"
 	queryStr += " )"
-	// log.Println(queryStr)
-	// if both status and healerID have been set
 	if !strings.EqualFold(status, "All") && healerID != -1 { // -1 is for the case when no user is selected
 		err = db.Raw(queryStr, startDate, endDate, status, healerID).Scan(&tableData).Error
 	} else if strings.EqualFold(status, "All") && healerID == -1 { // if both were not set
@@ -111,19 +102,16 @@ func GetTreatmentsReportData(c *gin.Context) {
 	} else if strings.EqualFold(status, "All") && healerID != -1 { // if only healerID was set
 		err = db.Raw(queryStr, startDate, endDate, healerID).Scan(&tableData).Error
 	}
-	// err = db.Raw(queryStr, status).Scan(&tableData).Error
-	// err := db.Raw(queryStr).Scan(&tableData).Error
 	if err != nil {
 		log.Println(err)
-		c.JSON(400, err.Error())
-		fmt.Println(err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
-		c.JSON(200, tableData)
+		return c.JSON(tableData)
 	}
 }
 
 // GetPatientsReportData returns table data for Patients report
-func GetPatientsReportData(c *gin.Context) {
+func GetPatientsReportData(c *fiber.Ctx) error {
 
 	// PatientsTableEntry is the response structure for Patients report table
 	type PatientsTableEntry struct {
@@ -134,54 +122,35 @@ func GetPatientsReportData(c *gin.Context) {
 	var err error
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
 	var tableData []PatientsTableEntry
 	err = db.Table("persons").Select("first_name,last_name,phone").Where("persons.id NOT in (select person_id from healers)").Scan(&tableData).Error
-	// err := db.Raw(queryStr).Scan(&tableData).Error
 	if err != nil {
 		log.Println(err)
-		c.JSON(400, err.Error())
-		fmt.Println(err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
-		c.JSON(200, tableData)
+		return c.JSON(tableData)
 	}
 }
 
 // ExportToExcel exports data to excel file and sends back the file to client
-func ExportToExcel(c *gin.Context) {
+func ExportToExcel(c *fiber.Ctx) error {
 	type QueryData struct {
 		Cels [][]string `json:"cels"`
 	}
 
 	var data QueryData
-	err := c.BindJSON(&data.Cels)
-	logger.CatchJSONError(http.StatusBadRequest, c, err, "error parsing report data")
-	if c.IsAborted() {
-		return
+	if err := c.BodyParser(&data); err != nil {
+		logger.CatchJSONError(c, err, "error parsing report data")
+		return nil
 	}
 
 	var filePath = parentDir + pathSep + "uploadedFiles/Report.xlsx"
-	err = export.CreateExcelFile(data.Cels, filePath)
-	logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to generate Excel report")
-	if c.IsAborted() {
-		return
+	if err := export.CreateExcelFile(data.Cels, filePath); err != nil {
+		logger.CatchJSONError(c, err, "Failed to generate Excel report")
+		return nil
 	}
-	/*
-		// send the excel file back to client
-		response := c.Request.Response
-
-		reader := response.Body
-		contentLength := response.ContentLength
-		contentType := response.Header.Get("Content-Type")
-
-		extraHeaders := map[string]string{
-			"Content-Disposition": `attachment; filename="Report.xlsx"`,
-		}
-		c.DataFromReader(http.StatusOK, contentLength, contentType, reader, extraHeaders)
-	*/
-	// you may send the file path to client so that it can download it even if we plan to generate a random file names to avoid concurrent access issues (multiple users working on the same time)
-	c.JSON(http.StatusOK, "Report generated successfully, go ahead and downlod it now")
+	return c.JSON(fiber.Map{"message": "Report generated successfully, go ahead and downlod it now"})
 }

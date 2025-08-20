@@ -4,7 +4,7 @@ import (
 	"PranicServer/config"
 	"log"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 )
 
 var configParams *config.ParamsStruct
@@ -28,14 +28,10 @@ func (*GormLogger) Print(v ...interface{}) {
 func init() {
 	configParams := config.GetConfigParams()
 	logFile := config.GetLogFile()
-	gin.SetMode(gin.ReleaseMode)
-
 	if configParams.Debug == "true" {
 		// log.SetPrefix("[DEBUG] ")
 		log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
 		log.SetOutput(logFile)
-		gin.SetMode(gin.DebugMode)
-		gin.DefaultWriter = logFile
 	}
 }
 
@@ -64,13 +60,13 @@ func CatchFatalError(err error) {
 }
 
 // CatchJSONError ...
-func CatchJSONError(errorCode int, c *gin.Context, err error, msg string) {
+func CatchJSONError(errorCode int, c *fiber.Ctx, err error, msg string) {
 	if err != nil {
 		if msg != "" {
 			msg += "\n"
 		}
 		errorMSG := msg + err.Error()
 		log.Println(errorMSG)
-		c.AbortWithStatusJSON(errorCode, errorMSG)
+		c.Status(errorCode).JSON(fiber.Map{"error": errorMSG})
 	}
 }

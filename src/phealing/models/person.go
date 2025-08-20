@@ -2,12 +2,9 @@ package models
 
 import (
 	"PranicServer/database"
-	"PranicServer/logger"
-	"errors"
 	"log"
-	"net/http"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 	"github.com/jinzhu/gorm"
 )
 
@@ -34,43 +31,41 @@ type Person struct {
 	//BirthDate    time.Time   	`json:"birthDate,string" gorm:"DEFAULT:''"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (Person) TableName() string {
 	return "persons"
 }
 
 // DeletePerson ....
-func DeletePerson(c *gin.Context) {
+func DeletePerson(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
-	// defer db.Close()
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 	var person Person
 	err := db.Where("id = ?", id).First(&person).Error
 	if err != nil {
 		log.Println(err)
-		c.AbortWithError(http.StatusNotFound, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	log.Println(err)
 	ok, err := okToDelete(person)
 	if err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(http.StatusInternalServerError, err.Error())
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	if ok {
 		db.Unscoped().Delete(person)
 	} else {
-		c.AbortWithError(http.StatusConflict, errors.New("SQL error,Failed to delete healer as it has other related entries in other tables"))
-		return
+		return c.Status(fiber.StatusConflict).JSON(fiber.Map{
+			"error": "SQL error,Failed to delete person as it has other related entries in other tables",
+		})
 	}
-	c.JSON(200, gin.H{"id #" + id: "deleted"})
+	return c.JSON(fiber.Map{"id #" + id: "deleted"})
 }
 
 // okToDelete performs pre delete validation checks, if person has entries in any of these tables: Treatment, Documents, schedule,Healer etc...
@@ -106,26 +101,26 @@ func okToDelete(person Person) (bool, error) {
 }
 
 // UpdatePerson ....
-func UpdatePerson(c *gin.Context) {
+func UpdatePerson(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
-	// defer db.Close()
 	var person Person
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 
 	if err := db.Where("id = ?", id).First(&person).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(404, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	err := c.BindJSON(&person)
-	logger.CatchJSONError(http.StatusBadRequest, c, err, "Unable to bind incoming user information")
-	if c.IsAborted() {
-		return
+	if err := c.BodyParser(&person); err != nil {
+		log.Println(err)
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Unable to bind incoming user information: " + err.Error(),
+		})
 	}
 
 	// Checking if same user exists before based on firstName and lastName
@@ -133,51 +128,43 @@ func UpdatePerson(c *gin.Context) {
 	firstName := person.FirstName
 	lastName := person.LastName
 
-	err = db.Where("UPPER(first_name) LIKE UPPER(?) AND UPPER(last_name) LIKE UPPER(?) AND id != ?", firstName, lastName, id).First(&existingPerson).Error
+	err := db.Where("UPPER(first_name) LIKE UPPER(?) AND UPPER(last_name) LIKE UPPER(?) AND id != ?", firstName, lastName, id).First(&existingPerson).Error
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		log.Println(err)
-		c.AbortWithStatusJSON(400, err.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	if existingPerson.ID > 0 {
-		c.AbortWithStatusJSON(400, "person will not be updated as an existing one has the same first and last name")
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "person will not be updated as an existing one has the same first and last name",
+		})
 	}
 
 	err = db.Save(&person).Error
 	if err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(http.StatusInternalServerError, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	c.JSON(200, person)
+	return c.JSON(person)
 }
 
 // CreatePerson ....
-func CreatePerson(c *gin.Context) {
+func CreatePerson(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
-	// defer db.Close()
 	var person Person
 
-	if err := c.BindJSON(&person); err != nil {
+	if err := c.BodyParser(&person); err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(402, "ERROR: parsing person data: "+err.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "ERROR: parsing person data: " + err.Error(),
+		})
 	}
-	/*
-		birthDate := c.PostForm("birthDate")
-		if birthDate == "" {
-			person.BirthDate = ""
-		}
-	*/
-	// layout := "2006-01-02T15:04:05.000Z"
-	// fmt.Println(schedule.StartTime.Format(layout))
 
 	// Checking if same user exists before based on firstName and lastName
 	var existingPerson Person
@@ -187,99 +174,95 @@ func CreatePerson(c *gin.Context) {
 	err := db.Model(&Person{}).Where("UPPER(first_name) LIKE UPPER(?) AND UPPER(last_name) LIKE UPPER(?)", firstName, lastName).First(&existingPerson).Error
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		log.Println(err)
-		c.AbortWithStatusJSON(400, err)
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	if existingPerson.ID > 0 {
-		c.AbortWithStatusJSON(400, "New person will not be added as an existing one has the same first and last name")
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "New person will not be added as an existing one has the same first and last name",
+		})
 	}
 
 	if creationError := db.Create(&person).Error; creationError != nil {
 		log.Println(creationError)
-		c.AbortWithStatusJSON(402, "ERROR: storing person data in Database:"+creationError.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "ERROR: storing person data in Database:" + creationError.Error(),
+		})
 	}
-	c.JSON(200, person)
+	return c.JSON(person)
 }
 
 // GetPerson ...
-func GetPerson(c *gin.Context) {
+func GetPerson(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		log.Println("ERROR: Can not acess database, please try again later")
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		log.Println("ERROR: Can not access database, please try again later")
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
-	// defer db.Close()
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 	var person Person
 	if err := db.Where("id = ?", id).First(&person).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(404, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, person)
+	return c.JSON(person)
 }
 
 // GetPersons .....
-func GetPersons(c *gin.Context) {
+func GetPersons(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
-	// defer db.Close()
 	var persons []Person
 	if err := db.Find(&persons).Error; err != nil {
 		log.Println(err)
-		// c.AbortWithStatus(404)
-		c.AbortWithStatusJSON(400, err.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, persons)
+	return c.JSON(persons)
 }
 
 // Search .....
-func Search(c *gin.Context) {
+func Search(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.AbortWithStatusJSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
 	}
-	// defer db.Close()
 
 	type QueryInfo struct {
 		Query string `json:"query"`
 	}
 	var queryInfo QueryInfo
 
-	if err := c.BindJSON(&queryInfo); err != nil {
+	if err := c.BodyParser(&queryInfo); err != nil {
 		log.Println("Error parsing search query: ", err)
-		c.AbortWithStatusJSON(400, "Error parsing search query: "+err.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Error parsing search query: " + err.Error(),
+		})
 	}
 
 	if len(queryInfo.Query) == 0 {
-		log.Println("empy query")
-		c.AbortWithStatusJSON(400, "empy query")
-		return
+		log.Println("empty query")
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "empty query"})
 	}
-	//query := "%" + queryInfo.Query + "%"
 	query := queryInfo.Query + "%"
 	var persons []Person
 	if err := db.Where("UPPER(first_name) LIKE UPPER(?)", query).Or("UPPER(last_name) LIKE UPPER(?)", query).Find(&persons).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(400, err.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, persons)
+	return c.JSON(persons)
 }
 
 /*
 // Test  .....
-func getDBConnection(c *gin.Context) *gorm.DB {
+func getDBConnection(c *fiber.Ctx) *gorm.DB {
 	db := database.GetConnection()
 	if db == nil {
 		c.JSON(500, "ERROR: Can not acess database, please try again later")

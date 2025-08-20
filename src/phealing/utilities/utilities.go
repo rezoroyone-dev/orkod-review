@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 )
 
-//GenerateNextUniqueFileName generates a unique File name based on Date time and random number from 0 to 1000, returns the full path of file name
-func GenerateNextUniqueFileName(rootDir string, c *gin.Context) (string, error) {
+// GenerateNextUniqueFileName generates a unique File name based on Date time and random number from 0 to 1000, returns the full path of file name
+func GenerateNextUniqueFileName(rootDir string, c *fiber.Ctx) (string, error) {
 	var fileName string
 	var fileFullName string = ""
 	var counter int = 1
@@ -62,8 +62,8 @@ func isFileExists(fileFullName string) bool {
 }
 
 // StoreFile stores files received from a client post form request to the server file system
-func StoreFile(file *multipart.FileHeader, serverFullFileName string, c *gin.Context) error {
-	err := c.SaveUploadedFile(file, serverFullFileName)
+func StoreFile(file *multipart.FileHeader, serverFullFileName string, c *fiber.Ctx) error {
+	err := c.SaveFile(file, serverFullFileName)
 	if err != nil {
 		return err
 	}

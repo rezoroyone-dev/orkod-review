@@ -2,12 +2,10 @@ package models
 
 import (
 	"PranicServer/database"
-	"errors"
 	"fmt"
 	"log"
-	"net/http"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 	"github.com/jinzhu/gorm"
 )
 
@@ -18,7 +16,6 @@ type Healer struct {
 	PersonID  uint32     `json:"personID" gorm:"column:person_id;unique;not null;foreignkey:PersonID;association_foreignkey:ID" sql:"FOREIGN KEY PersonID REFERENCES persons(id) ON UPDATE RESTRICT ON DELETE RESTRICT;"`
 	Level     Level      `json:"level" gorm:"column:level;not null;DEFAULT:1"`
 	Schedules []Schedule `json:"schedules" gorm:"column:schedules;foreignkey:HealerID;association_foreignkey:ID"`
-	// PersonID  uint32     `json:"personID" gorm:"column:person_id;unique;not null;" sql:"FOREIGN KEY PersonID REFERENCES persons(id) ON UPDATE RESTRICT ON DELETE RESTRICT;"`
 }
 
 //FOREIGN KEY (foreign_key_columns) REFERENCES parent_table(parent_key_columns) ON UPDATE RESTRICT ON DELETE RESTRICT;
@@ -34,30 +31,26 @@ type result struct {
 }
 
 // DeleteHealer ....
-func DeleteHealer(c *gin.Context) {
+func DeleteHealer(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 
 	var healer Healer
 	err := db.Where("id = ?", id).First(&healer).Error
 
 	if err != nil {
 		log.Println(err)
-		c.JSON(500, err)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	// check first for any relatioed table entries before delete
 	ok, err := okToDeleteHealer(healer)
 	if err != nil {
 		log.Println(err)
-		c.AbortWithError(http.StatusInternalServerError, err)
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	if ok {
@@ -65,14 +58,12 @@ func DeleteHealer(c *gin.Context) {
 
 		if err != nil {
 			log.Println(err)
-			c.JSON(http.StatusInternalServerError, err.Error())
-			return
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 		}
 	} else {
-		c.AbortWithError(http.StatusConflict, errors.New("SQL error,Failed to delete healer as it has other related entries in other tables"))
-		return
+		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": "SQL error,Failed to delete healer as it has other related entries in other tables"})
 	}
-	c.JSON(200, gin.H{"id #" + id: "deleted"})
+	return c.JSON(fiber.Map{"id #" + id: "deleted"})
 }
 
 // okToDelete performs pre delete validation checks, if healer has entries in any of these tables: Treatment, Documents, schedule etc...
@@ -86,11 +77,6 @@ func okToDeleteHealer(healer Healer) (bool, error) {
 		return false, err
 	}
 
-	// err = db.Where("healer_id = ?", healer.ID).First(&schedule).Error
-	// if err != nil && !gorm.IsRecordNotFoundError(err) {
-	// 	return false, err
-	// }
-
 	if treatment.ID > 0 || schedule.ID > 0 {
 		return false, nil
 	}
@@ -98,57 +84,47 @@ func okToDeleteHealer(healer Healer) (bool, error) {
 }
 
 // CreateHealer ....
-func CreateHealer(c *gin.Context) {
+func CreateHealer(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
 	var newHealer Healer
-	if err := c.BindJSON(&newHealer); err != nil {
+	if err := c.BodyParser(&newHealer); err != nil {
 		log.Println(err)
-		c.JSON(400, "error parsing newHealer information: "+err.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing newHealer information: " + err.Error()})
 	}
 
 	if err := db.Create(&newHealer).Error; err != nil {
 		log.Println(err)
 		fmt.Println("error storing healer data in Database: ", err)
-		c.JSON(402, "ERROR: storing healer data in Database:"+err.Error())
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: storing healer data in Database:" + err.Error()})
 	}
 	var createdHealer result
 
 	selectStatment := "healers.id,healers.level, persons.id as person_id, persons.first_name, persons.last_name, persons.phone"
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", newHealer.ID).Scan(&createdHealer).Error
-	// err := db.Preload("Persons").Where("id = ?", healer.ID).First(&createdHealer).Error
-	// err := db.Preload("Attendees").Where("start_date >= ? AND end_date <= ?", startDate, endDate).Find(&schedules).Error
 	if err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(http.StatusInternalServerError, err.Error())
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, createdHealer)
+	return c.JSON(createdHealer)
 }
 
 // GetHealer ...
-func GetHealer(c *gin.Context) {
+func GetHealer(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
 	var userInfo struct {
 		ID uint32 `json:"id"`
 	}
-	if err := c.BindJSON(&userInfo); err != nil {
+	if err := c.BodyParser(&userInfo); err != nil {
 		log.Println(err)
-		c.JSON(400, "error parsing Healer ID: "+err.Error())
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing Healer ID: " + err.Error()})
 	}
 
 	var healer result
@@ -157,105 +133,56 @@ func GetHealer(c *gin.Context) {
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", userInfo.ID).Scan(&healer).Error
 	if err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(http.StatusBadRequest, err)
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, healer)
+	return c.JSON(healer)
 }
 
 // GetAllHealers .....
-func GetAllHealers(c *gin.Context) {
+func GetAllHealers(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
 	var results []result
 	selectStatment := "healers.id,healers.level, persons.id as person_id, persons.first_name, persons.last_name, persons.phone"
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Scan(&results).Error
 	if err != nil {
 		log.Println(err)
-		c.JSON(400, err.Error())
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, results)
+	return c.JSON(results)
 }
 
 // FindHealers .....
-func FindHealers(c *gin.Context) {
+func FindHealers(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
 
 	type QueryInfo struct {
 		Query string `json:"query"`
 	}
 	var queryInfo QueryInfo
 
-	if err := c.BindJSON(&queryInfo); err != nil {
+	if err := c.BodyParser(&queryInfo); err != nil {
 		log.Println(err)
-		c.JSON(400, "Error parsing search query: "+err.Error())
-		fmt.Println("Error parsing search query: ", err)
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing search query: " + err.Error()})
 	}
 
 	if len(queryInfo.Query) == 0 {
 		log.Println("Empy query value for queryInfo.Query")
-		c.AbortWithStatusJSON(http.StatusBadRequest, "empy query")
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "empy query"})
 	}
-	//query := "%" + queryInfo.Query + "%"
 	query := queryInfo.Query + "%"
 
 	var results []result
 
 	if err := db.Table("persons").Select("healers.id as id, healers.level, persons.id as person_id,persons.first_name,persons.last_name,persons.phone").Joins("inner join healers on healers.person_id = persons.id").Where("UPPER(first_name) LIKE UPPER(?)", query).Or("UPPER(last_name) LIKE UPPER(?)", query).Scan(&results).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatusJSON(http.StatusBadRequest, err)
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
-	c.JSON(200, results)
+	return c.JSON(results)
 }
-
-/*
-// Test  .....
-func getDBConnection(c *gin.Context) *gorm.DB {
-	db := database.GetConnection()
-	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return nil
-	}
-	// c.JSON(200, "Success: Operation completed successfully")
-	return db
-}
-*/
-
-/*
-	// UpdateHealer ....
-	func UpdateHealer(c *gin.Context) {
-		db := database.GetConnection()
-		if db == nil {
-			c.JSON(500, "ERROR: Can not acess database, please try again later")
-			return
-		}
-		// defer db.Close()
-		var healer Healer
-		id := c.Params.ByName("id")
-
-		if err := db.Where("id = ?", id).First(&healer).Error; err != nil {
-			log.Println(err)
-			c.AbortWithStatus(404)
-			fmt.Println(err)
-		}
-		c.BindJSON(&healer)
-
-		db.Save(&healer)
-		c.JSON(200, healer)
-
-	}
-*/

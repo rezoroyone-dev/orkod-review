@@ -8,15 +8,14 @@ import (
 	"PranicServer/license"
 	"PranicServer/logger"
 	"PranicServer/models"
-	"PranicServer/resources"
 	"PranicServer/sms"
 	"PranicServer/utilities"
 	"log"
-	"net/http"
 	"time"
 
-	"github.com/gin-contrib/cors"
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
+	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/jinzhu/gorm"
 	// To insure single instance only is runing
 )
@@ -120,42 +119,29 @@ func main() {
 	// - Credentials share
 	// - Preflight requests cached for 12 hours
 	//	r.Use(cors.Default())
-	/*
-		response.setHeader("Access-Control-Allow-Origin", "*");
-		response.setHeader("Access-Control-Allow-Credentials", "true");
-		response.setHeader("Access-Control-Allow-Methods", "GET,HEAD,OPTIONS,POST,PUT");
-		response.setHeader("Access-Control-Allow-Headers", "Access-Control-Allow-Headers, Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers");
-
-			Access-Control-Allow-Headers: Origin,Content-Length,Content-Type
-			Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,HEAD
-			Access-Control-Allow-Origin: *
-			Access-Control-Max-Age: 43200
-	*/
-	corsConfig := cors.Config{
-		//AllowOrigins:     []string{"http://localhost:8080","*"},
-		//AllowMethods:     []string{"GET", "POST", "DELETE", "HEAD", "OPTIONS","PUT", "CONNECT", "TRACE", "PATCH"},
-		//AllowHeaders:     []string{"Access-control-allow-origin", "Access-Control-Allow-Headers", "authorization", "Origin", "Content-Length", "Content-Type", "Accept", "X-Requested-With", "Content-Type", "Access-Control-Request-Method", "Access-Control-Request-Headers"}, // ,"Accept", "X-Requested-With", "Content-Type", "Access-Control-Request-Method", "Access-Control-Request-Headers"
-		AllowOrigins:     []string{"http://localhost:8080", "http://localhost:9091", "http://localhost:80"},
-		AllowMethods:     []string{"GET", "POST", "DELETE", "HEAD", "OPTIONS"},
-		AllowHeaders:     []string{"Access-control-allow-origin", "Access-Control-Allow-Headers", "authorization", "Origin", "Content-Length", "Content-Type"},
-		ExposeHeaders:    []string{"Content-Length"},
-		AllowCredentials: true,
-
-		AllowOriginFunc: func(origin string) bool {
-			// return origin == "https://localhost:9091"
-			return true
+	// Create Fiber app
+	app := fiber.New(fiber.Config{
+		ErrorHandler: func(c *fiber.Ctx, err error) error {
+			code := fiber.StatusInternalServerError
+			if e, ok := err.(*fiber.Error); ok {
+				code = e.Code
+			}
+			return c.Status(code).JSON(fiber.Map{
+				"error": err.Error(),
+			})
 		},
+	})
 
-		MaxAge: 12 * time.Hour,
-	}
-
-	//gin.SetMode(gin.DebugMode)
-	//gin.SetMode(gin.ReleaseMode)
-	//gin.DisableConsoleColor()
-
-	r := gin.Default()
-	r.Use(gin.Recovery())
-	r.Use(cors.New(corsConfig))
+	// Add middleware
+	app.Use(recover.New())
+	app.Use(cors.New(cors.Config{
+		AllowOrigins:     "http://localhost:8080,http://localhost:9091,http://localhost:80",
+		AllowMethods:     "GET,POST,DELETE,HEAD,OPTIONS",
+		AllowHeaders:     "Access-control-allow-origin,Access-Control-Allow-Headers,authorization,Origin,Content-Length,Content-Type",
+		ExposeHeaders:    "Content-Length",
+		AllowCredentials: true,
+		MaxAge:           int(12 * time.Hour / time.Second),
+	}))
 
 	/*
 		   // for serving video/audio files to clients/browsers
@@ -180,16 +166,13 @@ func main() {
 
 	//Serving Web contents
 
-	r.GET("/", func(c *gin.Context) {
-		c.Redirect(http.StatusMovedPermanently, "/app")
+	app.Get("/", func(c *fiber.Ctx) error {
+		return c.Redirect("/app", fiber.StatusMovedPermanently)
 	})
-	// r.StaticFS("/app", http.Dir("./dist"))
 
-	staticHTML := r.Group("/app")
-	{
-		// staticHTML.StaticFS("/", http.Dir("./dist"))
-		staticHTML.StaticFS("/", resources.GetStaticFS())
-	}
+	// Serve static files
+	app.Static("/app", "./dist")
+	// Note: You'll need to adapt resources.GetStaticFS() for Fiber if needed
 
 	/*
 		e := echo.New()
@@ -210,7 +193,7 @@ func main() {
 	// staticHTML.StaticFS("/", http.Dir("./dist"))
 	// go staticHTML.Run(":80") // running it in a separate goroutine
 
-	api := r.Group("/api")
+	api := app.Group("/api")
 
 	// removing ".." from original path, for example "../bin/dataRoot/mediaFiles" so that we have a good api route group
 	baseRoutePath := utilities.GetPathWithoutLeadingDots(parentDir)
@@ -218,48 +201,34 @@ func main() {
 	{
 		publicDir := parentDir + pathSep + "public"
 
-		// Serving meditation video/audio files, to avoid the GIN limitation of router conflicts, the client should send /mediaFiles for files stored under uploadefFiles/mediaFiles
+		// Serving meditation video/audio files
 		media := api.Group(baseRoutePath + "/mediaFiles")
-		{
-			media.GET("/*filepath", models.ServeMultimediaFiles)
-		}
+		media.Get("/*", models.ServeMultimediaFiles)
 
 		// public routes go here, no authentication is required
 		public := api.Group("/public")
-		{
-			publicMedia := api.Group(publicDir)
-			publicMedia.Static("", publicDir)
 
-			// public.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
+		// Static file serving
+		licenseFiles := parentDir + pathSep + "licenseFiles"
+		public.Static("/licenseFiles", licenseFiles)
+		public.Static("/images", publicDir+pathSep+"images")
+		public.Static("/audio", publicDir+pathSep+"audio")
 
-			licenseFiles := parentDir + pathSep + "licenseFiles"
-			public.Static("/licenseFiles", licenseFiles)
-			// public.Static("/licenseFiles", "./licenseFiles")
+		// License requests
+		public.Post("/createLicenseRequestFile", license.CreateLicenseRequest)
+		public.Post("/uploadLicenseFile", license.UploadLicenseFile)
+		public.Post("/licenseStatus", license.Status)
 
-			// public.Static("/images", publicDir+pathSep+"images")
-			// public.Static("/audio", publicDir+pathSep+"audio")
-			public.Static("/images", publicDir+pathSep+"images")
-			public.Static("/audio", publicDir+pathSep+"audio")
-
-			// License requests
-			public.POST("/createLicenseRequestFile", license.CreateLicenseRequest)
-			public.POST("/uploadLicenseFile", license.UploadLicenseFile)
-			public.POST("/licenseStatus", license.Status)
-		}
-
-		api.POST("/authenticate", models.Authenticate)
+		api.Post("/authenticate", models.Authenticate)
 
 		// SMS Routes and requests for Mobile App go here
 		smsRoute := api.Group("/sms")
-		smsRoute.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
-		smsRoute.Use(license.CheckLicense) // enabling license checks for each request
-		{
-			smsRoute.POST("allSMS", sms.GetAllSMS)
-			// go smsRoute.Run(":8081") // running it in a separate goroutine
-		}
+		smsRoute.Use(auth.BasicAuth)
+		smsRoute.Use(license.CheckLicense)
+		smsRoute.Post("/allSMS", sms.GetAllSMS)
 
 		// enabling auth for private routes
-		api.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
+		api.Use(auth.BasicAuth)
 		// enabling license checks for each request
 		api.Use(license.CheckLicense)
 
@@ -267,97 +236,82 @@ func main() {
 		api.Static("/uploadedFiles", parentDir+pathSep+"uploadedFiles")
 
 		// SMS Routes and requests for Desktop App
-		api.POST("/smsTemplates", sms.GetSmsTemplates)
-		api.POST("/saveSmsTemplates", sms.SaveSmsTemplates)
-		api.POST("/getServerIP", sms.GetServerIP)
+		api.Post("/smsTemplates", sms.GetSmsTemplates)
+		api.Post("/saveSmsTemplates", sms.SaveSmsTemplates)
+		api.Post("/getServerIP", sms.GetServerIP)
 
 		//Invoice
 		invoiceRoute := api.Group("/invoice")
-		{
-			invoiceRoute.POST("/saveTemplate", invoice.SaveTemplate)
-			invoiceRoute.POST("/fetchTemplate", invoice.FetchTemplate)
-		}
+		invoiceRoute.Post("/saveTemplate", invoice.SaveTemplate)
+		invoiceRoute.Post("/fetchTemplate", invoice.FetchTemplate)
 
 		// people routes
-		api.GET("/people", models.GetPersons)
-		api.GET("/people/:id", models.GetPerson)
-		api.POST("/people", models.CreatePerson)
-		api.POST("/people/:id", models.UpdatePerson)
-		api.DELETE("/people/:id", models.DeletePerson)
+		api.Get("/people", models.GetPersons)
+		api.Get("/people/:id", models.GetPerson)
+		api.Post("/people", models.CreatePerson)
+		api.Post("/people/:id", models.UpdatePerson)
+		api.Delete("/people/:id", models.DeletePerson)
 
 		// SuperUser routes
-		// api.GET("/SuperUser", models.GetSuperUsers)
-		// api.GET("/SuperUser/:id", models.GetSuperUser)
-		// api.POST("/SuperUser", models.CreateSuperUser)
-		//api.POST("/SuperUser", models.GetSuperUserByUserName)
-		api.POST("/SuperUser/:id", models.UpdateSuperUser)
-		// api.DELETE("/SuperUser/:id", models.DeleteSuperUser)
+		api.Post("/SuperUser/:id", models.UpdateSuperUser)
 
 		// search routes
-		api.POST("/search", models.Search)
+		api.Post("/search", models.Search)
 
 		// Healer routes
-		api.POST("/findHealers", models.FindHealers)
-		api.POST("/getHealer", models.GetHealer)
-		api.POST("/getAllHealers", models.GetAllHealers)
-		api.POST("/createHealer", models.CreateHealer)
-		api.DELETE("/deleteHealer/:id", models.DeleteHealer)
+		api.Post("/findHealers", models.FindHealers)
+		api.Post("/getHealer", models.GetHealer)
+		api.Post("/getAllHealers", models.GetAllHealers)
+		api.Post("/createHealer", models.CreateHealer)
+		api.Delete("/deleteHealer/:id", models.DeleteHealer)
 
 		// schedule routes
-		api.POST("/scheduleList", models.GetSchedules)
-		api.POST("/futureScheduleList", models.GetFutureSchedules)
-		// api.POST("/todaySchedules", models.GetTodaySchedules)
-		api.GET("/schedule/:id", models.GetSchedule)
-		api.POST("/createSchedule", models.CreateSchedule)
-		api.POST("/updateSchedule", models.UpdateSchedule)
+		api.Post("/scheduleList", models.GetSchedules)
+		api.Post("/futureScheduleList", models.GetFutureSchedules)
+		api.Get("/schedule/:id", models.GetSchedule)
+		api.Post("/createSchedule", models.CreateSchedule)
+		api.Post("/updateSchedule", models.UpdateSchedule)
 
-		api.POST("/GetSchedulesByPersonID", models.GetSchedulesByPersonID)
-		api.DELETE("/deleteSchedule/:id", models.DeleteSchedule)
+		api.Post("/GetSchedulesByPersonID", models.GetSchedulesByPersonID)
+		api.Delete("/deleteSchedule/:id", models.DeleteSchedule)
 
 		// Treatments
-		api.POST("/createTreatment", models.CreateTreatment)
-		api.POST("/updateTreatment", models.UpdateTreatment)
-		api.DELETE("/deleteTreatment/:id", models.DeleteTreatment)
-		api.GET("/treatmentList/:status/:id", models.GetTreatments)
+		api.Post("/createTreatment", models.CreateTreatment)
+		api.Post("/updateTreatment", models.UpdateTreatment)
+		api.Delete("/deleteTreatment/:id", models.DeleteTreatment)
+		api.Get("/treatmentList/:status/:id", models.GetTreatments)
 
 		// SicknessNatures
-		api.POST("/sicknessNatures", models.GetSicknessNatures)
-		api.POST("/protocolPDF", models.GetProtocolPDF)
+		api.Post("/sicknessNatures", models.GetSicknessNatures)
+		api.Post("/protocolPDF", models.GetProtocolPDF)
 
 		// Documents
-		api.POST("/uploadDocuments", models.UploadDocuments)
-		api.DELETE("/deleteDocument/:id", models.DeleteDocument)
-		api.GET("/document/:id", models.GetDocument)
-		api.GET("/documentList/:personID", models.GetDocumentsByPersonID)
+		api.Post("/uploadDocuments", models.UploadDocuments)
+		api.Delete("/deleteDocument/:id", models.DeleteDocument)
+		api.Get("/document/:id", models.GetDocument)
+		api.Get("/documentList/:personID", models.GetDocumentsByPersonID)
 
 		//Centers
-		api.POST("/getAllCenters", models.GetAllCenters)
-		api.DELETE("/center/:id", models.DeleteCenter)
-		api.POST("/saveCenter", models.SaveCenter)
+		api.Post("/getAllCenters", models.GetAllCenters)
+		api.Delete("/center/:id", models.DeleteCenter)
+		api.Post("/saveCenter", models.SaveCenter)
 
 		//Meditations
-		api.POST("/getAllMeditations", models.GetAllMeditations)
-		api.DELETE("/meditation/:id", models.DeleteMeditation)
-		api.POST("/saveMeditation", models.SaveMeditation)
+		api.Post("/getAllMeditations", models.GetAllMeditations)
+		api.Delete("/meditation/:id", models.DeleteMeditation)
+		api.Post("/saveMeditation", models.SaveMeditation)
 
 		// reporting routes
-		api.POST("/getTreatmentsReportData", models.GetTreatmentsReportData)
-		api.POST("/getPatientsReportData", models.GetPatientsReportData)
-		api.POST("/exportToExcel", models.ExportToExcel)
+		api.Post("/getTreatmentsReportData", models.GetTreatmentsReportData)
+		api.Post("/getPatientsReportData", models.GetPatientsReportData)
+		api.Post("/exportToExcel", models.ExportToExcel)
 	}
 
 	// other routes
 
 	// listen and serve
-	// for single PC we are not enabling the configParams.HTTPPort
-	// err = r.RunTLS(":"+configParams.HttpsPort, configParams.TLSCertLocation, configParams.TLSKeyLocation)
-	
-
-	err = r.RunTLS(":"+configParams.HTTPSPort, configParams.TLSCertLocation, configParams.TLSKeyLocation)
-	// err = r.Run(":" + configParams.HTTPPort)
-
-	// err = r.Run(":9091")
-	// err = r.Run(":80")
+	err = app.ListenTLS(":"+configParams.HTTPSPort, configParams.TLSCertLocation, configParams.TLSKeyLocation)
+	// For HTTP: err = app.Listen(":" + configParams.HTTPPort)
 	logger.CatchFatalError(err)
 }
 

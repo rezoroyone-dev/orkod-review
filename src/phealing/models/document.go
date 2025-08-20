@@ -7,13 +7,12 @@ import (
 	"PranicServer/utilities"
 	"fmt"
 	"log"
-	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
 	"time"
 
-	"github.com/gin-gonic/gin"
+	"github.com/gofiber/fiber/v2"
 )
 
 // Document is the database table
@@ -27,84 +26,51 @@ type Document struct {
 }
 
 // DeleteDocument ....
-func DeleteDocument(c *gin.Context) {
+func DeleteDocument(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 	var document Document
 	if err := db.Where("id = ?", id).First(&document).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatus(404)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	filePath := document.Path
 	db.Where("id = ?", id).Delete(&document)
 	if err := os.Remove(filePath); err != nil {
 		log.Println(err)
-		c.JSON(500, fmt.Sprintf("Error occured: File %s was not found in server \r\n %s", document.FileName, err.Error()))
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": fmt.Sprintf("Error occured: File %s was not found in server \r\n %s", document.FileName, err.Error())})
 	}
-	c.JSON(200, gin.H{"id #" + id: "deleted"})
+	return c.JSON(fiber.Map{"id #" + id: "deleted"})
 }
-
-/*
-// UpdateDocument updates document fields
-func UpdateDocument(c *gin.Context) {
-	db := database.GetConnection()
-	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
-	}
-	// defer db.Close()
-	var document Document
-	id := c.Params.ByName("id")
-
-	if err := db.Where("id = ?", id).First(&document).Error; err != nil {
-		log.Println(err)
-		c.AbortWithStatus(404)
-		fmt.Println(err)
-	}
-	c.BindJSON(&document)
-
-	db.Save(&document)
-	c.JSON(200, document)
-
-}
-*/
 
 // UploadDocuments uploads files to server, each file is stored under
 // ./uploadedFiles/YEAR/MONTH/DAY/DocumentID
-func UploadDocuments(c *gin.Context) {
+func UploadDocuments(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
 
-	formPersonID := c.PostForm("personID")
+	formPersonID := c.FormValue("personID")
 	if formPersonID == "" {
-		c.AbortWithStatusJSON(http.StatusBadRequest, "Client Error: Invalid personId value")
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Client Error: Invalid personId value"})
 	}
 	var personID int
 	var err error
 
 	if personID, err = strconv.Atoi(formPersonID); err != nil {
-		c.AbortWithStatusJSON(http.StatusBadRequest, fmt.Sprintf("Client Error: Invalid personID value %s", err))
-		return
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Client Error: Invalid personID value %s", err)})
 	}
 
 	// Multipart form
 	form, err := c.MultipartForm()
-	logger.CatchJSONError(http.StatusBadRequest, c, err, "Error in populating MultipartForm")
-	if c.IsAborted() {
-		return
+	if err != nil {
+		logger.CatchJSONError(fiber.StatusBadRequest, c, err, "Error in populating MultipartForm")
+		return nil
 	}
 
 	files := form.File["files"]
@@ -117,96 +83,81 @@ func UploadDocuments(c *gin.Context) {
 		filename := filepath.Base(file.Filename)
 
 		serverFullFileName, err := utilities.GenerateNextUniqueFileName(parentDir, c)
-		logger.CatchJSONError(http.StatusInternalServerError, c, err, "Unable to generate unique file name "+parentDir)
-		if c.IsAborted() {
-			return
+		if err != nil {
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Unable to generate unique file name "+parentDir)
+			return nil
 		}
 
 		doc := Document{FileName: filename, Path: serverFullFileName, PersonID: uint32(personID)}
 
 		if err := db.Save(&doc).Error; err != nil {
 			log.Println(err)
-			c.AbortWithError(http.StatusBadRequest, err)
-			return
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Document information in Database")
+			return nil
 		}
-		// Physical file storage is the last thing in transaction
-		err = utilities.StoreFile(file, serverFullFileName, c)
-		logger.CatchJSONError(http.StatusInternalServerError, c, err, "Error during storing files to server file system")
-		if c.IsAborted() {
-			return
+		if err := c.SaveFile(file, serverFullFileName); err != nil {
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error during storing files to server file system")
+			return nil
 		}
 	}
 	if len(files) > 0 {
-		//c.String(http.StatusOK, fmt.Sprintf("Uploaded successfully %d files with fields email=%s and PersonID=%s.", len(files), email, PersonID))
-		c.JSON(200, fmt.Sprintf("Uploaded successfully %d files with PersonID=%d", len(files), personID))
-		//c.JSON(200, PersonID)
+		return c.JSON(fiber.Map{"message": fmt.Sprintf("Uploaded successfully %d files with PersonID=%d", len(files), personID)})
 	} else {
-		c.JSON(http.StatusBadRequest, "Client Error: Nothing was uploaded!!!")
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Client Error: Nothing was uploaded!!!"})
 	}
 }
 
-// GetDocument ...
-func GetDocument(c *gin.Context) {
+// GetDocument ....
+func GetDocument(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
-	id := c.Params.ByName("id")
+	id := c.Params("id")
 	var document Document
 	if err := db.Where("id = ?", id).First(&document).Error; err != nil {
 		log.Println(err)
-		c.AbortWithStatus(404)
-		return
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	document.Path = utilities.GetPathWithoutLeadingDots(document.Path)
-	c.JSON(200, document)
+	return c.JSON(document)
 }
 
 // GetDocumentsByPersonID Gets all Documents for a specific user .....
-func GetDocumentsByPersonID(c *gin.Context) {
+func GetDocumentsByPersonID(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
-	personID := c.Params.ByName("personID")
+	personID := c.Params("personID")
 	var documents []Document
 	if err := db.Where("person_id = ?", personID).Find(&documents).Error; err != nil {
 		log.Println(err)
-		// c.AbortWithStatus(404)
-		c.JSON(400, err.Error())
-		fmt.Println(err)
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	} else {
 		removePathLeadingDots(documents)
-		c.JSON(200, documents)
+		return c.JSON(documents)
 	}
 }
 
 // GetDocuments Gets All Documents .....
-func GetDocuments(c *gin.Context) {
+func GetDocuments(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		c.JSON(500, "ERROR: Can not acess database, please try again later")
-		return
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	// defer db.Close()
 	var documents []Document
 	if err := db.Find(&documents).Error; err != nil {
 		log.Println(err)
-		// c.AbortWithStatus(404)
-		c.JSON(400, err.Error())
-		fmt.Println(err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
 		removePathLeadingDots(documents)
-		c.JSON(200, documents)
+		return c.JSON(documents)
 	}
 }
 
-//removePathLeadingDots cleans up the path by removing leading dots, remove Leading Dots From Docs Paths
+// removePathLeadingDots cleans up the path by removing leading dots, remove Leading Dots From Docs Paths
 func removePathLeadingDots(docs []Document) {
 	for i := 0; i < len(docs); i++ {
 		docs[i].Path = utilities.GetPathWithoutLeadingDots(docs[i].Path)
