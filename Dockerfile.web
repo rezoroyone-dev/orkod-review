@@ -1,0 +1,12 @@
+FROM nginx:alpine
+LABEL name="Phealing_nginx"
+
+COPY ./volumes/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY ./volumes/nginx/sites-enabled /etc/nginx/sites-enabled
+# COPY ./volumes/nginx/sites-enabled/default /opt/nginx_sites_default
+COPY ./volumes/sites /opt/sites
+COPY ./volumes/nginx/logs /var/log/nginx
+
+# CMD /bin/bash -c "envsubst '\$PORT' < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf" && nginx -g 'daemon off;'
+# CMD /bin/bash -c "envsubst '\$PORT' < /etc/nginx/sites-enabled/default >" && nginx -g 'daemon off;'
+# CMD sh -c "envsubst < /opt/nginx_sites_default > /etc/nginx/sites-enabled/default && exec nginx -g 'daemon off;'"  

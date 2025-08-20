@@ -1,0 +1,9 @@
+FROM postgres:10-alpine
+LABEL name="Phealing_DB"
+
+COPY ./volumes/data/db /var/lib/postgresql/data
+
+ENV POSTGRES_DB=phealing
+ENV POSTGRES_PORT=5432
+ENV POSTGRES_USER=abdo
+ENV POSTGRES_PASSWORD=ABDO

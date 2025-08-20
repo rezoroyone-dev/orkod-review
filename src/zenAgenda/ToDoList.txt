@@ -1,0 +1,17 @@
+Urgent:
+Build an activation App or html to authenticate and activate license for users
+
+----
+High priorety:
+
+- Don't display "record not found" error in server logs, it is normal for first time license request
+- Display the user ID from server DB as customer ID in mobile app license status page
+    Also display Expiration date
+
+
+-----
+Low priorety:
+- think about second server DB table to list only customer future license requests (full name + phoneNumber)
+    So we have a history of customer activities
+-----------
+flutter create --project-name sujok_admin --org com.mtc --description "Sujok Admin App" sujokAdmin

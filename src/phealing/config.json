@@ -1,0 +1,28 @@
+{
+    "AppRoot": "../bin",
+    "Debug": "true",
+    "HttpPort": "9091",
+    "HttpsPort": "443",
+    "TLSKeyLocation": "./devssl/server.key",
+    "TLSCertLocation": "./devssl/server.pem",
+    "DatabaseUser": "postgres",
+    "DatabaseName": "phealing",
+    "-DatabaseName": "phealing.db",
+    "DatabasePassword": "postgres",
+    "DatabaseHost": "localhost",
+    "DatabasePort": "5432",
+    "prodConfigs": {
+        "AppRoot": ".",
+        "Debug": "false",
+        "HttpPort": "80",
+        "HttpsPort": "443",
+        "TLSKeyLocation": "./devssl/server.key",
+        "TLSCertLocation": "./devssl/server.pem",
+        "DatabaseUser": "postgres",
+        "DatabaseName": "phealing",
+        "-DatabaseName": "phealing.db",
+        "DatabasePassword": "postgres",
+        "DatabaseHost": "localhost",
+        "DatabasePort": "5439"
+    }
+}

@@ -1,0 +1,33 @@
+### Build and install packages
+FROM golang:1.15.7-alpine as build-go
+
+# Adding gcc compiler to be able to build sqlite 
+RUN apk add gcc musl-dev
+
+COPY ./src/zenAgenda /opt/zenAgenda/code
+
+WORKDIR /opt/zenAgenda/code
+RUN go clean
+# RUN go get github.com/rakyll/statik
+
+# RUN go install main
+# RUN statik -f -src=assets -dest=./resources -include=*.jpg,*.png,*.txt,*.html,*.css,*.js,*.ico,*.json,*.ogg,*.wav,*.woff2,*.pdf
+RUN mkdir /opt/zenAgenda/bin
+RUN go build -ldflags "-s -w" -o /opt/zenAgenda/bin/zenAgendaServer
+
+# RUN cp /opt/zenAgenda/bin/zenAgendaServer /opt/zenAgenda/dataRoot/zenAgendaServer
+
+
+### Final image
+FROM alpine
+# FROM debian:10-slim
+LABEL name="zenAgenda"
+
+COPY --from=build-go /opt/zenAgenda/bin/zenAgendaServer /opt/zenAgenda/bin/zenAgendaServer
+COPY ./volumes/zenAgendaServer/dataRoot /opt/zenAgenda/bin/dataRoot
+# COPY --from=build-go /opt/zenAgenda/code/config.json /opt/zenAgenda/bin/config.json
+
+# WORKDIR /opt/zenAgenda/dataRoot
+WORKDIR /opt/zenAgenda/bin
+
+CMD [ "/opt/zenAgenda/bin/zenAgendaServer", "-config=/opt/zenAgenda/bin/dataRoot/config.json" ]
