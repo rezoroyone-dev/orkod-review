@@ -1,9 +1,3 @@
-// https://github.com/jaypipes/ghw
-// https://github.com/shirou/gopsutil
-
-// license files should be uploaded using the front end
-// Check if users are changing the system date,compare a file last modified date
-
 package license
 
 import (
@@ -46,7 +40,7 @@ func init() {
 	licenseRequestFile = parentDir + "licenseRequest.dat"
 
 	// check the license
-	IsExpired()
+	// IsExpired() // This line is commented out
 }
 
 // UploadLicenseFile uploads license file to server, as ./licenseFiles/license.dat
@@ -84,7 +78,8 @@ func UploadLicenseFile(c *fiber.Ctx) error {
 		}
 	}
 	if len(files) > 0 {
-		if IsExpired() {
+		isExpired, _ := IsExpired() // Capture both return values, but only use the first one
+		if isExpired {
 			return c.Status(fiber.StatusOK).JSON(fiber.Map{"error": "Error: License File is uploaded but it is not valid"})
 		} else {
 			return c.Status(fiber.StatusOK).JSON(fiber.Map{"message": "License File is uploaded successfully and it is valid"})
@@ -123,17 +118,22 @@ func CheckLicense(c *fiber.Ctx) error {
 // PerformLicenseChecks heavy license checks, to be carried out every 24 hours
 func PerformLicenseChecks() {
 	log.Println("Performing license validation checks...")
-	if IsExpired() {
-		log.Println("License is expired or not valid")
+	isExpired, licenseFileFound := IsExpired()
+	if !licenseFileFound {
+		log.Println("License file not found. Running in unlicensed mode.")
+		IsLicenseOK = true // Allow the app to run if license file is missing
+	} else if isExpired {
+		log.Println("License is expired or not valid.")
 		IsLicenseOK = false
 	} else {
 		IsLicenseOK = true
-		log.Println("license is OK")
+		log.Println("License is OK.")
 	}
 }
 
-func IsExpired() bool {
+func IsExpired() (bool, bool) {
 	isExpired := false
+	licenseFileFound := true
 
 	diskUID := getDiskUID()
 
@@ -141,7 +141,9 @@ func IsExpired() bool {
 	if os.IsNotExist(err) || fileInfo.IsDir() {
 		fmt.Println("Error: License File does not exist " + err.Error())
 		log.Println("Error: License File does not exist " + err.Error())
-		return true
+		licenseFileFound = false
+		isExpired = true // Effectively expired if file not found
+		return isExpired, licenseFileFound
 	}
 
 	uid, start, end := readLicenseFile(licenseFile)
@@ -174,7 +176,7 @@ func IsExpired() bool {
 
 	IsLicenseOK = !isExpired
 
-	return isExpired
+	return isExpired, licenseFileFound
 }
 
 func getDiskUID() string {

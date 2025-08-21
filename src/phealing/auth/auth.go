@@ -152,3 +152,35 @@ func ValidateJWTToken(tokenString string) (*models.SuperUser, error) {
 
 	return nil, err
 }
+
+// Authenticate ... checks if user name and password are correct and returns the superUser or error
+func Authenticate(c *fiber.Ctx) error {
+	db := database.GetConnection()
+	if db == nil {
+		log.Println("ERROR: Can not access database, please try again later")
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "ERROR: Can not access database, please try again later",
+		})
+	}
+
+	reqToken := c.Get("Authorization")
+
+	isOK, superUser, err := IsValidAuthentication(reqToken)
+	if err != nil || !isOK {
+		return c.Status(fiber.StatusOK).JSON(fiber.Map{"error": err.Error()})
+	}
+
+	// Check the license (assuming license.IsLicenseOK is accessible and relevant here)
+	// This part might need adjustment based on how licensing is handled.
+	// For now, I'll keep it as it was in the original models/superUser.go Authenticate.
+	// if !license.IsLicenseOK {
+	// 	log.Println("License is expired, Please contact us to renew the license")
+	// 	err := errors.New("License Expired")
+	// 	return c.Status(580).JSON(fiber.Map{"error": err.Error()})
+	// }
+
+	// setting a blank password as client already knows the password
+	superUser.PassWord = ""
+
+	return c.JSON(superUser)
+}

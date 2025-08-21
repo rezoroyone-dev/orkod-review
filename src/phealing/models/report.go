@@ -143,13 +143,13 @@ func ExportToExcel(c *fiber.Ctx) error {
 
 	var data QueryData
 	if err := c.BodyParser(&data); err != nil {
-		logger.CatchJSONError(c, err, "error parsing report data")
+		logger.CatchJSONError(fiber.StatusBadRequest, c, err, "error parsing report data")
 		return nil
 	}
 
 	var filePath = parentDir + pathSep + "uploadedFiles/Report.xlsx"
 	if err := export.CreateExcelFile(data.Cels, filePath); err != nil {
-		logger.CatchJSONError(c, err, "Failed to generate Excel report")
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to generate Excel report")
 		return nil
 	}
 	return c.JSON(fiber.Map{"message": "Report generated successfully, go ahead and downlod it now"})

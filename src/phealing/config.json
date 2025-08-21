@@ -1,14 +1,14 @@
 {
-    "AppRoot": "../bin",
+    "AppRoot": "/myStorage/webRoot/containers/PHealing/volumes/PhealingServer",
     "Debug": "true",
     "HttpPort": "9091",
-    "HttpsPort": "443",
-    "TLSKeyLocation": "./devssl/server.key",
-    "TLSCertLocation": "./devssl/server.pem",
-    "DatabaseUser": "postgres",
+    "HttpsPort": "8443",
+    "TLSKeyLocation": "/myStorage/webRoot/containers/PHealing/volumes/caddy/data/caddy/certificates/local/orkodcenter.com/orkodcenter.com.key",
+    "TLSCertLocation": "/myStorage/webRoot/containers/PHealing/volumes/caddy/data/caddy/certificates/local/orkodcenter.com/orkodcenter.com.crt",
+    "DatabaseUser": "abdo",
     "DatabaseName": "phealing",
     "-DatabaseName": "phealing.db",
-    "DatabasePassword": "postgres",
+    "DatabasePassword": "ABDO",
     "DatabaseHost": "localhost",
     "DatabasePort": "5432",
     "prodConfigs": {
@@ -18,10 +18,10 @@
         "HttpsPort": "443",
         "TLSKeyLocation": "./devssl/server.key",
         "TLSCertLocation": "./devssl/server.pem",
-        "DatabaseUser": "postgres",
+        "DatabaseUser": "abdo",
         "DatabaseName": "phealing",
         "-DatabaseName": "phealing.db",
-        "DatabasePassword": "postgres",
+        "DatabasePassword": "ABDO",
         "DatabaseHost": "localhost",
         "DatabasePort": "5439"
     }

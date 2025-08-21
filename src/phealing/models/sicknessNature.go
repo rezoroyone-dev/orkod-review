@@ -50,13 +50,13 @@ func GetSicknessNatures(c *fiber.Ctx) error {
 	var queryInfo QueryInfo
 
 	err = c.BodyParser(&queryInfo)
-	logger.CatchJSONError(c, err, "Failed to parse language from client")
-	if c.IsAborted() {
+	logger.CatchJSONError(fiber.StatusBadRequest, c, err, "Failed to parse language from client")
+	if err != nil {
 		return nil
 	}
 	sicknessNatures, err := GetSicknessNaturesByLang(queryInfo.Lang)
-	logger.CatchJSONError(c, err, "Unable to collect Sickness Nature data in server")
-	if c.IsAborted() {
+	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Unable to collect Sickness Nature data in server")
+	if err != nil {
 		return nil
 	}
 	return c.JSON(sicknessNatures)
@@ -124,8 +124,8 @@ func GetProtocolPDF(c *fiber.Ctx) error {
 	var queryInfo QueryInfo
 
 	err = c.BodyParser(&queryInfo)
-	logger.CatchJSONError(c, err, "Failed to parse protocol request from client")
-	if c.IsAborted() {
+	logger.CatchJSONError(fiber.StatusBadRequest, c, err, "Failed to parse protocol request from client")
+	if err != nil {
 		return nil
 	}
 

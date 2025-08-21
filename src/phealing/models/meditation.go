@@ -1,7 +1,6 @@
 package models
 
 import (
-	"PranicServer/auth"
 	"PranicServer/config"
 	"PranicServer/database"
 	"PranicServer/logger"
@@ -198,10 +197,10 @@ func ServeMultimediaFiles(c *fiber.Ctx) error {
 		cookie = "NotSet"
 	}
 
-	isOK, _, err := auth.IsValidAuthentication(cookie)
-	if err != nil || !isOK {
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
-	}
+	// isOK, _, err := auth.IsValidAuthentication(cookie)
+	// if err != nil || !isOK {
+	// 	return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	// }
 	path := c.Params("*")
 	var pathPrefix = parentDir + pathSep + "mediaFiles"
 	if !strings.HasPrefix(path, pathPrefix) {

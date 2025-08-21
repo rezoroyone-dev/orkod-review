@@ -3,15 +3,15 @@
 # Working directory
 # . or absolute path, please note that the directories following must be under root.
 root = "."
-tmp_dir = "../tmp"
+tmp_dir = "/tmp/airTempDir"
 
 [build]
 # Just plain old shell command. You could use `make` as well.
-cmd = "go build -o ../bin/PranicServer.exe ."
+cmd = "go build -o /myStorage/webRoot/containers/PHealing/bin/PranicServer ."
 # Binary file yields from `cmd`.
-bin = "../bin/PranicServer.exe"
+bin = "/myStorage/webRoot/containers/PHealing/bin/PranicServer"
 # Customize binary.
-#full_bin = "APP_ENV=dev APP_USER=air ../bin/PranicServer.exe"
+#full_bin = "APP_ENV=dev APP_USER=air ../bin/PranicServer"
 # Watch these filename extensions.
 include_ext = ["go", "tpl", "tmpl", "html"]
 # Ignore these filename extensions or directories.

@@ -52,8 +52,8 @@ type Template struct {
 //GetServerIP returns server IP Address to be used in the SMS APP
 func GetServerIP(c *fiber.Ctx) error {
 	conn, err := net.Dial("udp", "8.8.8.8:80")
-	logger.CatchJSONError(c, err, "Failed to get server IP, Make sure you are connected to local network or the internet")
-	if c.IsAborted() {
+	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to get server IP, Make sure you are connected to local network or the internet")
+	if err != nil {
 		return nil
 	}
 	defer conn.Close()
@@ -85,8 +85,8 @@ func GetAllSMS(c *fiber.Ctx) error {
 
 	var msgs []SMS
 	msgs, err = getSmsSchedulesByRange(start, end)
-	logger.CatchJSONError(c, err, "Failed to collect schedules for SMS clients")
-	if c.IsAborted() {
+	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to collect schedules for SMS clients")
+	if err != nil {
 		return nil
 	}
 
@@ -164,7 +164,8 @@ func getSmsSchedulesByRange(startDate time.Time, endDate time.Time) ([]SMS, erro
 		) as snature on snature.schedules_sickness_natures_schedule_id = schedules.id	
 	where start_date >= ? AND end_date <= ?
 	group by
-		schedules_id,
+		schedules.id,
+		schedules.start_date,
 		centers.name,
 		centers.address,
 		med.meditations,
@@ -172,7 +173,7 @@ func getSmsSchedulesByRange(startDate time.Time, endDate time.Time) ([]SMS, erro
 		healer.healer_phone,
 		snature.natures
 	order by
-		schedules_id asc
+		schedules.id asc
 	`
 	err = db.Raw(query, startDate, endDate).Find(&schedules).Error
 	if err != nil {

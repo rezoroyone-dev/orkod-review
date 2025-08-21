@@ -219,16 +219,16 @@ func main() {
 		public.Post("/uploadLicenseFile", license.UploadLicenseFile)
 		public.Post("/licenseStatus", license.Status)
 
-		api.Post("/authenticate", models.Authenticate)
+		api.Post("/authenticate", auth.Authenticate)
 
 		// SMS Routes and requests for Mobile App go here
 		smsRoute := api.Group("/sms")
-		smsRoute.Use(auth.BasicAuth)
+		smsRoute.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
 		smsRoute.Use(license.CheckLicense)
 		smsRoute.Post("/allSMS", sms.GetAllSMS)
 
 		// enabling auth for private routes
-		api.Use(auth.BasicAuth)
+		api.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
 		// enabling license checks for each request
 		api.Use(license.CheckLicense)
 

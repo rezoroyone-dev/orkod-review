@@ -1,0 +1,33 @@
+{
+	"folders": [
+		{
+			"path": "src/phealing",
+			"name": "phealing"
+		},
+		{
+			"path": ".",
+			"name": "root"
+		}
+	],
+	"settings": {},
+	"launch": {
+		"configurations": [
+			{
+				"name": "Go Debug",
+				"type": "go",
+				"request": "launch",
+				"mode": "debug",
+				"program": "main.go",
+				"cwd": "${workspaceFolder:phealing}"
+			},
+			{
+				"name": "Air:Debug",
+				"type": "go",
+				"request": "attach",
+				"cwd": "${workspaceFolder:phealing}",
+				"processId": "${command:pickGoProcess}",
+				"preLaunchTask": "bash: startAirDebug.sh"
+			}
+		]
+	}
+}
