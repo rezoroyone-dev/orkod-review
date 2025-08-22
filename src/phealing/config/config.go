@@ -22,6 +22,7 @@ var (
 // ParamsStruct is the App configuration properties struct type
 type ParamsStruct struct {
 	AppRoot         string `json:"AppRoot"`
+	HTTPS_ENABLED   string `json:"HTTPS_ENABLED"`
 	HTTPPort        string `json:"HttpPort"`
 	HTTPSPort       string `json:"HttpsPort"`
 	TLSKeyLocation  string `json:"TLSKeyLocation"`
@@ -123,7 +124,7 @@ func GetConfigParams() *ParamsStruct {
 	return configParams
 }
 
-//GetDataRoot returns the App Data Root folder, which resides underneath the AppRoot folder
+// GetDataRoot returns the App Data Root folder, which resides underneath the AppRoot folder
 func GetDataRoot() string {
 	return configParams.AppRoot + utilities.GetPathSeparator() + "dataRoot"
 }

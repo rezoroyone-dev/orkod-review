@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/jwt/v3"
+	jwtware "github.com/gofiber/jwt/v3"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/jinzhu/gorm"
 	"golang.org/x/crypto/bcrypt"
@@ -79,12 +79,12 @@ func basicAuthForRealm(callback func(*fiber.Ctx, string, string, string) Result,
 	}
 }
 
-//BasicAuth Makes BasicAuth function for empty realm
+// BasicAuth Makes BasicAuth function for empty realm
 func BasicAuth(callback func(*fiber.Ctx, string, string, string) Result) fiber.Handler {
 	return basicAuthForRealm(callback, "")
 }
 
-//BasicAuthEmptyRealm Makes BasicAuth function for empty realm
+// BasicAuthEmptyRealm Makes BasicAuth function for empty realm
 func BasicAuthEmptyRealm(context *fiber.Ctx, realm, userName, passWord string) Result {
 
 	var superUser models.SuperUser
@@ -153,7 +153,7 @@ func ValidateJWTToken(tokenString string) (*models.SuperUser, error) {
 	return nil, err
 }
 
-// Authenticate ... checks if user name and password are correct and returns the superUser or error
+// Authenticate ... checks if user name and password are correct and returns a JWT token
 func Authenticate(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
@@ -163,24 +163,50 @@ func Authenticate(c *fiber.Ctx) error {
 		})
 	}
 
-	reqToken := c.Get("Authorization")
-
-	isOK, superUser, err := IsValidAuthentication(reqToken)
-	if err != nil || !isOK {
-		return c.Status(fiber.StatusOK).JSON(fiber.Map{"error": err.Error()})
+	authHeader := c.Get("Authorization")
+	if authHeader == "" {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Authorization header missing"})
 	}
 
-	// Check the license (assuming license.IsLicenseOK is accessible and relevant here)
-	// This part might need adjustment based on how licensing is handled.
-	// For now, I'll keep it as it was in the original models/superUser.go Authenticate.
-	// if !license.IsLicenseOK {
-	// 	log.Println("License is expired, Please contact us to renew the license")
-	// 	err := errors.New("License Expired")
-	// 	return c.Status(580).JSON(fiber.Map{"error": err.Error()})
-	// }
+	authParts := strings.SplitN(authHeader, " ", 2)
+	if len(authParts) != 2 || authParts[0] != "Basic" {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid authorization header format. Expected Basic Auth."})
+	}
 
-	// setting a blank password as client already knows the password
-	superUser.PassWord = ""
+	payload, err := base64.StdEncoding.DecodeString(authParts[1])
+	if err != nil {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid base64 encoding in authorization header"})
+	}
 
-	return c.JSON(superUser)
+	pair := strings.SplitN(string(payload), ":", 2)
+	if len(pair) != 2 {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password format"})
+	}
+
+	userName := pair[0]
+	passWord := pair[1]
+
+	var superUser models.SuperUser
+	err = db.Where("user_name = ?", userName).First(&superUser).Error
+	if err != nil {
+		if gorm.IsRecordNotFoundError(err) {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
+		}
+		log.Println("Error querying super user:", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Database error during authentication"})
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(superUser.PassWord), []byte(passWord))
+	if err != nil {
+		log.Println("Password does not match user password:", err)
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
+	}
+
+	token, err := CreateJWTToken(&superUser)
+	if err != nil {
+		log.Println("Error creating JWT token:", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create authentication token"})
+	}
+
+	return c.JSON(fiber.Map{"token": token, "user": superUser})
 }

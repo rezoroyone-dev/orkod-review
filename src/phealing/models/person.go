@@ -29,6 +29,8 @@ type Person struct {
 	// PersonsSchedules []PersonSchedule `gorm:"foreignkey:PersonID;association_foreignkey:ID"`
 	Treatments []Treatment `gorm:"foreignkey:PersonID;association_foreignkey:ID"`
 	//BirthDate    time.Time   	`json:"birthDate,string" gorm:"DEFAULT:''"`
+	Weight string `json:"weight"`
+	Height string `json:"height"`
 }
 
 // TableName sets the table name

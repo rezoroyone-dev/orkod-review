@@ -66,8 +66,10 @@ func init() {
 
 	if superUser.ID <= 0 {
 		superUser.ID = 1
-		superUser.UserName = "rabii"
-		superUser.PassWord = "R8g9f7T@2/N"
+		superUser.UserName = "admin"
+		superUser.PassWord = "R8g9f6T@21/N"
+		superUser.FirstName = "Admin"
+		superUser.LastName = "Admin"
 		pass, err := auth.GenerateHashFromPassword(superUser.PassWord)
 		if err != nil {
 			log.Fatalln("Error generating default user password, after initial database setup", err)
@@ -310,8 +312,14 @@ func main() {
 	// other routes
 
 	// listen and serve
-	err = app.ListenTLS(":"+configParams.HTTPSPort, configParams.TLSCertLocation, configParams.TLSKeyLocation)
-	// For HTTP: err = app.Listen(":" + configParams.HTTPPort)
+	var httpsEnabled bool = configParams.HTTPS_ENABLED == "true"
+	if httpsEnabled {
+		err = app.ListenTLS(":"+configParams.HTTPSPort, configParams.TLSCertLocation, configParams.TLSKeyLocation)
+	} else {
+		// For HTTP:
+		err = app.Listen(":" + configParams.HTTPPort)
+	}
+
 	logger.CatchFatalError(err)
 }
 

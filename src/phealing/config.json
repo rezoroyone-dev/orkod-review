@@ -1,6 +1,7 @@
 {
     "AppRoot": "/myStorage/webRoot/containers/PHealing/volumes/PhealingServer",
     "Debug": "true",
+    "HTTPS_ENABLED": "false",
     "HttpPort": "9091",
     "HttpsPort": "8443",
     "TLSKeyLocation": "/myStorage/webRoot/containers/PHealing/volumes/caddy/data/caddy/certificates/local/orkodcenter.com/orkodcenter.com.key",
@@ -14,6 +15,7 @@
     "prodConfigs": {
         "AppRoot": ".",
         "Debug": "false",
+        "HTTPS_ENABLED": "true",
         "HttpPort": "80",
         "HttpsPort": "443",
         "TLSKeyLocation": "./devssl/server.key",
