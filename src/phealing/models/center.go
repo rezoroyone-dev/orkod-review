@@ -103,7 +103,7 @@ func SaveCenter(c *fiber.Ctx) error {
 	var serverFullFileName string = ""
 	var photoFile *multipart.FileHeader
 
-	if files != nil && len(files) > 0 {
+	if len(files) > 0 {
 		photoFile = files[0]
 		parentDir := config.GetDataRoot() + utilities.GetPathSeparator() + "public/images"
 
@@ -142,7 +142,7 @@ func SaveCenter(c *fiber.Ctx) error {
 		}
 	}
 
-	if files != nil && len(files) > 0 {
+	if len(files) > 0 {
 		if err := c.SaveFile(photoFile, serverFullFileName); err != nil {
 			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error during storing files to server file system")
 			return nil

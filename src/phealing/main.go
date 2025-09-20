@@ -137,7 +137,7 @@ func main() {
 	// Add middleware
 	app.Use(recover.New())
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     "http://localhost:8080,http://localhost:9091,http://localhost:80",
+		AllowOrigins:     "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173",
 		AllowMethods:     "GET,POST,DELETE,HEAD,OPTIONS",
 		AllowHeaders:     "Access-control-allow-origin,Access-Control-Allow-Headers,authorization,Origin,Content-Length,Content-Type",
 		ExposeHeaders:    "Content-Length",

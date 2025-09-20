@@ -19,8 +19,8 @@ type Schedule struct {
 	CalendarID      uint32           `json:"calendarID,string" gorm:"column:calendar_id;DEFAULT:1"`
 	CenterID        int              `json:"centerID" gorm:"column:center_id;REFERENCES centers(id);DEFAULT:-1"`
 	Center          Center           `json:"center"`
-	StartDate       time.Time        `json:"start,string" gorm:"column:start_date;not null"`
-	EndDate         time.Time        `json:"end,string" gorm:"column:end_date;not null"`
+	StartDate       time.Time        `json:"start" gorm:"column:start_date;not null"`
+	EndDate         time.Time        `json:"end" gorm:"column:end_date;not null"`
 	Title           string           `json:"title" gorm:"not null"`
 	Busy            bool             `json:"busy" gorm:"DEFAULT:false"`
 	IsLocal         bool             `json:"isLocal" gorm:"column:is_local;not null"`
@@ -43,7 +43,7 @@ type PersonSchedule struct {
 	ScheduleID uint32 `json:"scheduleID" gorm:"column:schedule_id;not null"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (PersonSchedule) TableName() string {
 	return "persons_schedules"
 }
@@ -54,7 +54,7 @@ type ScheduleMeditation struct {
 	MeditationID uint32 `json:"meditationID"   gorm:"column:meditation_id;not null"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (ScheduleMeditation) TableName() string {
 	return "schedules_meditations"
 }
@@ -65,7 +65,7 @@ type ScheduleSicknessNature struct {
 	ScheduleID       uint32 `json:"scheduleID" gorm:"column:schedule_id;not null"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (ScheduleSicknessNature) TableName() string {
 	return "schedules_sickness_natures"
 }
@@ -123,8 +123,8 @@ func CreateSchedule(c *fiber.Ctx) error {
 func GetSchedules(c *fiber.Ctx) error {
 	var err error
 	var dateInfo struct {
-		Start time.Time `json:"start,string"`
-		End   time.Time `json:"end,string"`
+		Start time.Time `json:"start"`
+		End   time.Time `json:"end"`
 	}
 	if err = c.BodyParser(&dateInfo); err != nil {
 		log.Println(err)
@@ -167,8 +167,8 @@ func GetFutureSchedules(c *fiber.Ctx) error {
 	}
 	var dateInfo struct {
 		PersonID uint32    `json:"personId"`
-		Start    time.Time `json:"start,string"`
-		End      time.Time `json:"end,string"`
+		Start    time.Time `json:"start"`
+		End      time.Time `json:"end"`
 	}
 	if err := c.BodyParser(&dateInfo); err != nil {
 		log.Println(err)

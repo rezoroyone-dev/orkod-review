@@ -23,7 +23,7 @@ type Diagnostic struct {
 	Protocol         string `json:"protocol" gorm:"not null"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (SicknessNature) TableName() string {
 	return "sickness_natures"
 }
@@ -62,7 +62,7 @@ func GetSicknessNatures(c *fiber.Ctx) error {
 	return c.JSON(sicknessNatures)
 }
 
-//GetSicknessNaturesByLang returns the sickness nature by language
+// GetSicknessNaturesByLang returns the sickness nature by language
 func GetSicknessNaturesByLang(lang string) ([]JSONSicknessNature, error) {
 	var sicknessNatures []JSONSicknessNature
 	var err error
@@ -71,19 +71,12 @@ func GetSicknessNaturesByLang(lang string) ([]JSONSicknessNature, error) {
 	switch lang {
 	case "en":
 		data, err = resources.ReadFile("/data/sicknessNature/sicknessNatures_en.json")
-		break
-
 	case "fr":
 		data, err = resources.ReadFile("/data/sicknessNature/sicknessNatures_fr.json")
-		break
-
 	case "ar":
 		data, err = resources.ReadFile("/data/sicknessNature/sicknessNatures_ar.json")
-		break
-
 	default:
 		data, err = resources.ReadFile("/data/sicknessNature/sicknessNatures_en.json")
-		break
 	}
 	if err != nil {
 		return sicknessNatures, err

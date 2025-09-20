@@ -31,7 +31,7 @@ type Meditation struct {
 	Schedules []Schedule `json:"schedules" gorm:"many2many:schedules_meditations"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (Meditation) TableName() string {
 	return "meditations"
 }
@@ -45,7 +45,7 @@ func init() {
 func DeleteMeditation(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error: can not access database, please try again later"})
 	}
 	id := c.Params("id")
 	var meditation Meditation
@@ -106,14 +106,13 @@ func SaveMeditation(c *fiber.Ctx) error {
 	var serverFullFileName string = ""
 	var meditationFile *multipart.FileHeader
 
-	var formHasFile bool = (files != nil && len(files) > 0)
+	var formHasFile bool = len(files) > 0
 
 	if formHasFile {
 		meditationFile = files[0]
 	}
 
-	var meditation Meditation
-	meditation = Meditation{Name: name, MedType: medType, Path: path, Comment: comment}
+	var meditation Meditation = Meditation{Name: name, MedType: medType, Path: path, Comment: comment}
 
 	parentDir := config.GetDataRoot() + utilities.GetPathSeparator() + "mediaFiles"
 
@@ -146,9 +145,10 @@ func SaveMeditation(c *fiber.Ctx) error {
 	}
 
 	if meditationID <= 0 { //New meditation, so we will create it
-		if medType == 0 { // LINK
+		switch medType {
+		case 0: // LINK
 			saveLink(&meditation, c, tx)
-		} else if medType == 1 { // FILE
+		case 1: // FILE
 			if !formHasFile {
 				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "No file received from client"})
 			}
@@ -158,8 +158,8 @@ func SaveMeditation(c *fiber.Ctx) error {
 				logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
 				return nil
 			}
-			saveFile(meditationFile, serverFullFileName, c, tx)
-		} else {
+			saveFile(meditationFile, serverFullFileName, c)
+		default:
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "UnKnown meditation type"})
 		}
 	}
@@ -167,7 +167,7 @@ func SaveMeditation(c *fiber.Ctx) error {
 }
 
 // Saves the file to server OS file system
-func saveFile(meditationFile *multipart.FileHeader, serverFullFileName string, c *fiber.Ctx, tx *gorm.DB) {
+func saveFile(meditationFile *multipart.FileHeader, serverFullFileName string, c *fiber.Ctx) {
 	if err := c.SaveFile(meditationFile, serverFullFileName); err != nil {
 		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error during storing files to server file system")
 	}
@@ -215,7 +215,7 @@ func CreateDefaultMeditations() error {
 	var err error
 	db := database.GetConnection()
 	if db == nil {
-		return errors.New("Can not connect to Database")
+		return errors.New("can not connect to database")
 	}
 
 	var count int64
@@ -247,7 +247,7 @@ func GetMeditation(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not acess database, please try again later"})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error: can not access database, please try again later"})
 	}
 	id := c.Params("id")
 	var meditation Meditation

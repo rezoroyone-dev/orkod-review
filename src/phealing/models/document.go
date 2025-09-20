@@ -22,7 +22,7 @@ type Document struct {
 	FileName  string    `json:"fileName" gorm:"column:file_name"`
 	PersonID  uint32    `json:"personID" gorm:"column:person_id;required;Not Null"`
 	Path      string    `json:"path"` // file relative path on server
-	CreatedOn time.Time `json:"createdOn,string" gorm:"column:created_on;DEFAULT:current_timestamp"`
+	CreatedOn time.Time `json:"createdOn" gorm:"column:created_on;DEFAULT:current_timestamp"`
 }
 
 // DeleteDocument ....
