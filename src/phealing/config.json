@@ -1,5 +1,5 @@
 {
-    "AppRoot": "/myStorage/webRoot/containers/PHealing/volumes/PhealingServer",
+    "AppRoot": "D:/0_Storage/MyWebRoot/pranichealingbackend/volumes/pranicHealing",
     "Debug": "true",
     "HTTPS_ENABLED": "false",
     "HttpPort": "9091",
@@ -9,7 +9,7 @@
     "DatabaseUser": "abdo",
     "DatabaseName": "phealing",
     "-DatabaseName": "phealing.db",
-    "DatabasePassword": "ABDO",
+    "DatabasePassword": "",
     "DatabaseHost": "localhost",
     "DatabasePort": "5432",
     "prodConfigs": {
@@ -23,7 +23,7 @@
         "DatabaseUser": "abdo",
         "DatabaseName": "phealing",
         "-DatabaseName": "phealing.db",
-        "DatabasePassword": "ABDO",
+        "DatabasePassword": "",
         "DatabaseHost": "localhost",
         "DatabasePort": "5439"
     }

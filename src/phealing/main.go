@@ -67,7 +67,10 @@ func init() {
 	if superUser.ID <= 0 {
 		superUser.ID = 1
 		superUser.UserName = "admin"
-		superUser.PassWord = "R8g9f6T@21/N"
+		superUser.PassWord = configParams.AdminPassword
+		if superUser.PassWord == "" {
+			superUser.PassWord = "R8g9f6T@21/N" // Fallback for backward compatibility, but should be set in .env
+		}
 		superUser.FirstName = "Admin"
 		superUser.LastName = "Admin"
 		pass, err := auth.GenerateHashFromPassword(superUser.PassWord)
@@ -137,7 +140,7 @@ func main() {
 	// Add middleware
 	app.Use(recover.New())
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173",
+		AllowOrigins:     "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173,http://127.0.0.1:9091,http://127.0.0.1:8080",
 		AllowMethods:     "GET,POST,DELETE,HEAD,OPTIONS",
 		AllowHeaders:     "Access-control-allow-origin,Access-Control-Allow-Headers,authorization,Origin,Content-Length,Content-Type",
 		ExposeHeaders:    "Content-Length",

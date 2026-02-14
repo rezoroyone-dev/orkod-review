@@ -7,9 +7,9 @@ tmp_dir = "/tmp/airTempDir"
 
 [build]
 # Just plain old shell command. You could use `make` as well.
-cmd = "go build -o /myStorage/webRoot/containers/PHealing/bin/PranicServer ."
+cmd = "go build -o ./bin/PranicServer.exe ."
 # Binary file yields from `cmd`.
-bin = "/myStorage/webRoot/containers/PHealing/bin/PranicServer"
+bin = "./bin/PranicServer"
 # Customize binary.
 #full_bin = "APP_ENV=dev APP_USER=air ../bin/PranicServer"
 # Watch these filename extensions.

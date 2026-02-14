@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 // LogFile,ConfigParams
@@ -33,10 +35,16 @@ type ParamsStruct struct {
 	DbHost          string `json:"DatabaseHost"`
 	DbPort          string `json:"DatabasePort"`
 	Debug           string `json:"Debug"`
+	AdminPassword   string `json:"AdminPassword"`
 }
 
 // init reads configuration file and populate local variables
 func init() {
+	// Load environment variables from .env file if it exists
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("No .env file found, relying on system environment variables and config.json")
+	}
 
 	configFileName := "./config.json"
 
@@ -69,6 +77,10 @@ func init() {
 		log.Print(err.Error())
 		return
 	}
+
+	// Override with environment variables if present
+	overrideWithEnvVars(configParams)
+
 	// if configParams.Debug == "true" {
 	// 	fmt.Println("Configuration Parameters")
 	// 	fmt.Println(string(file))
@@ -97,6 +109,30 @@ func init() {
 		}
 	} else {
 		logFile = os.Stdout
+	}
+}
+
+func overrideWithEnvVars(params *ParamsStruct) {
+	if env := os.Getenv("DB_USER"); env != "" {
+		params.DbUser = env
+	}
+	if env := os.Getenv("DB_PASSWORD"); env != "" {
+		params.DbPassword = env
+	}
+	if env := os.Getenv("DB_NAME"); env != "" {
+		params.DbName = env
+	}
+	if env := os.Getenv("DB_HOST"); env != "" {
+		params.DbHost = env
+	}
+	if env := os.Getenv("DB_PORT"); env != "" {
+		params.DbPort = env
+	}
+	if env := os.Getenv("ADMIN_PASSWORD"); env != "" {
+		params.AdminPassword = env
+	}
+	if env := os.Getenv("DEBUG"); env != "" {
+		params.Debug = env
 	}
 }
 
