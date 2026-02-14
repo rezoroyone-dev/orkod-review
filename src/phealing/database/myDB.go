@@ -89,6 +89,8 @@ func init() {
 
 	if configParams.Debug == "true" {
 		enableLogging(db)
+	} else {
+		db.LogMode(false)
 	}
 
 }

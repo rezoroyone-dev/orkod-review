@@ -5,6 +5,7 @@ import (
 	"PranicServer/database"
 	"PranicServer/logger"
 	"PranicServer/models"
+	"PranicServer/services"
 	"PranicServer/utilities"
 	"encoding/json"
 	"errors"
@@ -198,7 +199,7 @@ func getSmsSchedulesByRange(startDate time.Time, endDate time.Time) ([]SMS, erro
 			if err != nil {
 				return schedules, err
 			}
-			sickNature, err = models.GetSicknessNature(uint32(id), lang)
+			sickNature, err = services.GetSicknessNature(uint32(id), lang)
 			if err != nil {
 				return schedules, err
 			}
@@ -247,7 +248,7 @@ func getDefaultTemplate() (Template, error) {
 
 	if err != nil {
 		log.Println("Error Parsing SMS Templates JSON file into templates structur" + err.Error())
-		return template, err
+		return template, nil
 	}
 
 	var usedLang string = smsTemplates.UsedLanguage

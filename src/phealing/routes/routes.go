@@ -1,0 +1,141 @@
+package routes
+
+import (
+	"PranicServer/auth"
+	"PranicServer/config"
+	"PranicServer/handlers"
+	"PranicServer/invoice"
+	"PranicServer/license"
+	"PranicServer/sms"
+	"PranicServer/utilities"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+// Setup registers all application routes
+func Setup(app *fiber.App) {
+	parentDir := config.GetDataRoot()
+	pathSep := utilities.GetPathSeparator()
+	baseRoutePath := utilities.GetPathWithoutLeadingDots(parentDir)
+
+	// Serving Web contents
+	app.Get("/", func(c *fiber.Ctx) error {
+		return c.Redirect("/app", fiber.StatusMovedPermanently)
+	})
+
+	// Serve static files
+	app.Static("/app", "./dist")
+
+	api := app.Group("/api")
+
+	{
+		publicDir := parentDir + pathSep + "public"
+
+		// Serving meditation video/audio files
+		media := api.Group(baseRoutePath + "/mediaFiles")
+		media.Get("/*", handlers.ServeMultimediaFiles)
+
+		// public routes go here, no authentication is required
+		public := api.Group("/public")
+
+		// Static file serving
+		licenseFiles := parentDir + pathSep + "licenseFiles"
+		public.Static("/licenseFiles", licenseFiles)
+		public.Static("/images", publicDir+pathSep+"images")
+		public.Static("/audio", publicDir+pathSep+"audio")
+
+		// License requests
+		public.Post("/createLicenseRequestFile", license.CreateLicenseRequest)
+		public.Post("/uploadLicenseFile", license.UploadLicenseFile)
+		public.Post("/licenseStatus", license.Status)
+
+		api.Post("/authenticate", auth.Authenticate)
+
+		// SMS Routes and requests for Mobile App go here
+		smsRoute := api.Group("/sms")
+		smsRoute.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
+		smsRoute.Use(license.CheckLicense)
+		smsRoute.Post("/allSMS", sms.GetAllSMS)
+
+		// enabling auth for private routes
+		api.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
+		// enabling license checks for each request
+		api.Use(license.CheckLicense)
+
+		api.Static(baseRoutePath+pathSep+"uploadedFiles", parentDir+pathSep+"uploadedFiles")
+		api.Static("/uploadedFiles", parentDir+pathSep+"uploadedFiles")
+
+		// SMS Routes and requests for Desktop App
+		api.Post("/smsTemplates", sms.GetSmsTemplates)
+		api.Post("/saveSmsTemplates", sms.SaveSmsTemplates)
+		api.Post("/getServerIP", sms.GetServerIP)
+
+		//Invoice
+		invoiceRoute := api.Group("/invoice")
+		invoiceRoute.Post("/saveTemplate", invoice.SaveTemplate)
+		invoiceRoute.Post("/fetchTemplate", invoice.FetchTemplate)
+
+		// people routes
+		api.Get("/people", handlers.GetPersons)
+		api.Get("/people/:id", handlers.GetPerson)
+		api.Post("/people", handlers.CreatePerson)
+		api.Post("/people/:id", handlers.UpdatePerson)
+		api.Delete("/people/:id", handlers.DeletePerson)
+
+		// SuperUser routes
+		api.Post("/SuperUser/:id", handlers.UpdateSuperUser)
+
+		// search routes
+		api.Post("/search", handlers.Search)
+
+		// Healer routes
+		api.Post("/findHealers", handlers.FindHealers)
+		api.Post("/getHealer", handlers.GetHealer)
+		api.Post("/getAllHealers", handlers.GetAllHealers)
+		api.Post("/createHealer", handlers.CreateHealer)
+		api.Delete("/deleteHealer/:id", handlers.DeleteHealer)
+
+		// schedule routes
+		api.Post("/scheduleList", handlers.GetSchedules)
+		api.Post("/futureScheduleList", handlers.GetFutureSchedules)
+		api.Get("/schedule/:id", handlers.GetSchedule)
+		api.Post("/createSchedule", handlers.CreateSchedule)
+		api.Post("/updateSchedule", handlers.UpdateSchedule)
+
+		api.Post("/GetSchedulesByPersonID", handlers.GetSchedulesByPersonID)
+		api.Delete("/deleteSchedule/:id", handlers.DeleteSchedule)
+
+		// Treatments
+		api.Post("/createTreatment", handlers.CreateTreatment)
+		api.Post("/updateTreatment", handlers.UpdateTreatment)
+		api.Delete("/deleteTreatment/:id", handlers.DeleteTreatment)
+		api.Get("/treatmentList/:status/:id", handlers.GetTreatments)
+
+		// SicknessNatures
+		api.Post("/sicknessNatures", handlers.GetSicknessNatures)
+		api.Post("/protocolPDF", handlers.GetProtocolPDF)
+
+		// Documents
+		api.Post("/uploadDocuments", handlers.UploadDocuments)
+		api.Delete("/deleteDocument/:id", handlers.DeleteDocument)
+		api.Get("/document/:id", handlers.GetDocument)
+		api.Get("/documentList/:personID", handlers.GetDocumentsByPersonID)
+
+		//Centers
+		api.Post("/getAllCenters", handlers.GetAllCenters)
+		api.Get("/center/:id", handlers.GetCenter)
+		api.Delete("/center/:id", handlers.DeleteCenter)
+		api.Post("/saveCenter", handlers.SaveCenter)
+
+		//Meditations
+		api.Post("/getAllMeditations", handlers.GetAllMeditations)
+		api.Get("/meditation/:id", handlers.GetMeditation)
+		api.Delete("/meditation/:id", handlers.DeleteMeditation)
+		api.Post("/saveMeditation", handlers.SaveMeditation)
+
+		// reporting routes
+		api.Post("/getTreatmentsReportData", handlers.GetTreatmentsReportData)
+		api.Post("/getPatientsReportData", handlers.GetPatientsReportData)
+		api.Post("/exportToExcel", handlers.ExportToExcel)
+	}
+}
