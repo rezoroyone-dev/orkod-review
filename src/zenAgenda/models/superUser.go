@@ -1,6 +1,7 @@
 package models
 
 import (
+	"Agenda/config"
 	"encoding/base64"
 	"errors"
 	"log"
@@ -20,15 +21,20 @@ type SuperUser struct {
 	LastName  string `json:"lastName"  gorm:"column:last_name;unique_index:uq_firstName_lastName;not null"`
 }
 
-var ActiveUser SuperUser = SuperUser{
-	UserName: "asheq",
-	PassWord: "/Jamal@Nabby/",
-	// pass, err := auth.GenerateHashFromPassword(superUser.PassWord)
-	// if err != nil {
-	// 	log.Fatalln("Error generating default user password, after initial database setup", err)
-	// 	logger.CatchError(err)
-	// }
-	// superUser.PassWord = pass
+var ActiveUser SuperUser
+
+func init() {
+	params := config.GetConfigParams()
+	ActiveUser = SuperUser{
+		UserName: params.AdminUser,
+		PassWord: params.AdminPassword,
+	}
+	if ActiveUser.UserName == "" {
+		ActiveUser.UserName = "asheq"
+	}
+	if ActiveUser.PassWord == "" {
+		ActiveUser.PassWord = "/Jamal@Nabby/"
+	}
 }
 
 // Authenticate ... checks if user name and password are correct and returns the superUser or error

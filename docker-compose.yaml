@@ -10,10 +10,10 @@ services:
     expose:
       - 5432
     environment:
-      - POSTGRES_DB=phealing
-      - POSTGRES_PORT=5432
-      - POSTGRES_USER=abdo
-      - POSTGRES_PASSWORD=ABDO
+      - POSTGRES_DB=${DB_NAME:-phealing}
+      - POSTGRES_PORT=${DB_PORT:-5432}
+      - POSTGRES_USER=${DB_USER:-abdo}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-ABDO}
 
   # app:
   #   image: phealing-server:1.15.7

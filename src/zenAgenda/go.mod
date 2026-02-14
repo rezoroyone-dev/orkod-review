@@ -8,6 +8,7 @@ require (
 	github.com/go-pdf/fpdf v1.4.3
 	github.com/go-playground/universal-translator v0.17.0 // indirect
 	github.com/golang/protobuf v1.3.3 // indirect
+	github.com/joho/godotenv v1.5.1 // indirect
 	github.com/mattn/go-isatty v0.0.12 // indirect
 	github.com/mattn/go-sqlite3 v1.14.11 // indirect
 	github.com/stretchr/testify v1.7.0 // indirect

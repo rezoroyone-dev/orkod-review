@@ -1,0 +1,8 @@
+.env
+src/phealing/.env
+src/zenAgenda/.env
+bin/
+tmp/
+dist/
+vendor/
+*.log
