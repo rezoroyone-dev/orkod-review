@@ -26,6 +26,11 @@ func CreateTreatment(c *fiber.Ctx) error {
 		log.Println(creationError)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error storing a Treatment in Database: " + creationError.Error()})
 	}
+
+	if len(treatment.Healers) > 0 {
+		db.Model(&treatment).Association("Healers").Append(treatment.Healers)
+	}
+
 	return c.JSON(treatment)
 }
 

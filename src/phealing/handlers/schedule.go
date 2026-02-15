@@ -14,50 +14,119 @@ import (
 
 // CreateSchedule ....
 func CreateSchedule(c *fiber.Ctx) error {
-	var err error
 	db := database.GetConnection()
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var schedule models.Schedule
 
-	err = c.BodyParser(&schedule)
-	if err != nil {
+	if err := c.BodyParser(&schedule); err != nil {
 		log.Printf("CreateSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing schedule: " + err.Error()})
 	}
+
+	// 0. Public Booking Restriction: Prevent multiple future bookings by same person (email/phone)
+	if c.Locals("user") == nil {
+		for _, p := range schedule.Attendees {
+			if p.Email != "" || p.Phone != "" {
+				var count int
+				// Check if this person exists and has future schedules
+				db.Raw(`
+					SELECT count(*) 
+					FROM schedules s 
+					INNER JOIN persons_schedules ps ON s.id = ps.schedule_id 
+					INNER JOIN persons p ON ps.person_id = p.id 
+					WHERE (p.email = ? OR p.phone = ?) AND s.end_date > ?`, 
+					p.Email, p.Phone, time.Now()).Row().Scan(&count)
+				
+				if count > 0 {
+					return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+						"error": "Already_has_upcoming_booking",
+					})
+				}
+			}
+		}
+	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
 
 	// setting schedule nice color
 	var colorInfo struct {
 		BgColor string `json:"bgColor"  gorm:"column:bg_color"`
 	}
-
-	db.Raw("SELECT bg_color FROM schedules WHERE ID = ( SELECT MAX(ID) FROM schedules)").Scan(&colorInfo)
+	tx.Raw("SELECT bg_color FROM schedules WHERE ID = ( SELECT MAX(ID) FROM schedules)").Scan(&colorInfo)
 	if colorInfo.BgColor != "" {
 		var colorIndex int = 0
 		var numberOfColors int = len(models.SchedulesBgColors)
 		for i := 0; i < numberOfColors; i++ {
 			if models.SchedulesBgColors[i] == colorInfo.BgColor {
-				if i >= numberOfColors-1 {
-					colorIndex = 0
-				} else {
-					colorIndex = i + 1
-				}
+				colorIndex = (i + 1) % numberOfColors
 				break
 			}
 		}
 		schedule.BgColor = models.SchedulesBgColors[colorIndex]
 	}
 
+	// 1. Separate associations to avoid GORM auto-create/update issues
+	healers := schedule.Healers
+	attendees := schedule.Attendees
+	schedule.Healers = nil
+	schedule.Attendees = nil
+
+	// 2. Create the base schedule
 	if schedule.CenterID <= 0 {
-		err = db.Model(&schedule).Omit("center_id", "center").Create(&schedule).Error
+		if err := tx.Model(&schedule).Omit("center_id", "center").Create(&schedule).Error; err != nil {
+			tx.Rollback()
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error storing schedule: " + err.Error()})
+		}
 	} else {
-		err = db.Create(&schedule).Error
+		if err := tx.Create(&schedule).Error; err != nil {
+			tx.Rollback()
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error storing schedule: " + err.Error()})
+		}
 	}
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "error storing a schedule in Database")
-	if err != nil {
-		return nil
+
+	// 3. Handle Healers (Only link existing ones)
+	if len(healers) > 0 {
+		for _, h := range healers {
+			if h.ID > 0 {
+				var existingHealer models.Healer
+				if tx.Where("id = ?", h.ID).First(&existingHealer).Error == nil {
+					tx.Model(&schedule).Association("Healers").Append(&existingHealer)
+				}
+			}
+		}
 	}
+
+	// 4. Handle Attendees (Create if new, link if existing)
+	if len(attendees) > 0 {
+		for _, p := range attendees {
+			if p.ID > 0 {
+				var existingPerson models.Person
+				if tx.Where("id = ?", p.ID).First(&existingPerson).Error == nil {
+					tx.Model(&schedule).Association("Attendees").Append(&existingPerson)
+				}
+			} else {
+				// New person from public booking
+				if err := tx.Create(&p).Error; err == nil {
+					tx.Model(&schedule).Association("Attendees").Append(&p)
+				}
+			}
+		}
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error committing schedule: " + err.Error()})
+	}
+
+	// Preload everything for the response
+	db.Preload("Healers").Preload("Attendees").First(&schedule, schedule.ID)
 	return c.JSON(schedule)
 }
 

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log"
 	"mime/multipart"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -46,51 +47,48 @@ func SaveMeditation(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var meditationID int
-
-	id := c.FormValue("id")
-	if id == "" {
-		id = "-1"
-	}
-
-	if meditationID, err = strconv.Atoi(id); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Client Error: Invalid meditation id value %s", err)})
-	}
-
-	name := c.FormValue("name")
-	path := c.FormValue("path")
-	medTypeString := c.FormValue("medType")
-	comment := c.FormValue("comment")
-
-	if medTypeString == "" {
-		medTypeString = "0"
-	}
-
+	var name, path, comment string
 	var medType int = 0
 
-	if medType, err = strconv.Atoi(medTypeString); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Client Error: Invalid meditation type value %s", err)})
-	}
-
-	// Multipart form
+	// Try multipart first
 	form, err := c.MultipartForm()
-	if err != nil {
-		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to get form data")
-		return nil
-	}
-
-	files := form.File["files"]
-	var serverFullFileName string = ""
+	var formHasFile bool = false
 	var meditationFile *multipart.FileHeader
 
-	var formHasFile bool = len(files) > 0
+	if err == nil {
+		id := c.FormValue("id")
+		if id == "" {
+			id = "-1"
+		}
+		meditationID, _ = strconv.Atoi(id)
+		name = c.FormValue("name")
+		path = c.FormValue("path")
+		comment = c.FormValue("comment")
+		medTypeStr := c.FormValue("medType")
+		if medTypeStr != "" {
+			medType, _ = strconv.Atoi(medTypeStr)
+		}
 
-	if formHasFile {
-		meditationFile = files[0]
+		files := form.File["files"]
+		if len(files) > 0 {
+			formHasFile = true
+			meditationFile = files[0]
+		}
+	} else {
+		// Fallback to JSON
+		var jsonMed models.Meditation
+		if err := c.BodyParser(&jsonMed); err == nil {
+			meditationID = int(jsonMed.ID)
+			name = jsonMed.Name
+			path = jsonMed.Path
+			comment = jsonMed.Comment
+			medType = jsonMed.MedType
+		}
 	}
 
-	var meditation models.Meditation = models.Meditation{Name: name, MedType: medType, Path: path, Comment: comment}
-
+	var meditation models.Meditation = models.Meditation{ID: meditationID, Name: name, MedType: medType, Path: path, Comment: comment}
 	parentDir := config.GetDataRoot() + utilities.GetPathSeparator() + "mediaFiles"
+	var serverFullFileName string = ""
 
 	if formHasFile {
 		if meditationFile.Filename == "" {
@@ -120,25 +118,45 @@ func SaveMeditation(c *fiber.Ctx) error {
 		return nil
 	}
 
-	if meditationID <= 0 { //New meditation, so we will create it
+	if meditation.ID <= 0 || medType == 0 { // New or Link type
 		switch medType {
 		case 0: // LINK
-			saveLink(&meditation, c, tx)
+			if err := saveLink(&meditation, c, tx); err != nil {
+				tx.Rollback()
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+			}
 		case 1: // FILE
 			if !formHasFile {
+				tx.Rollback()
 				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "No file received from client"})
 			}
 
 			meditation.Path = serverFullFileName
 			if err := tx.Create(&meditation).Error; err != nil {
+				tx.Rollback()
 				logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
 				return nil
 			}
 			saveFile(meditationFile, serverFullFileName, c)
 		default:
+			tx.Rollback()
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "UnKnown meditation type"})
 		}
+	} else {
+		// Update existing
+		if err := tx.Save(&meditation).Error; err != nil {
+			tx.Rollback()
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to update Meditation information in Database")
+			return nil
+		}
 	}
+
+	if err := tx.Commit().Error; err != nil {
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error saving meditation info in Database")
+		tx.Rollback()
+		return nil
+	}
+
 	return c.JSON(meditation)
 }
 
@@ -149,20 +167,20 @@ func saveFile(meditationFile *multipart.FileHeader, serverFullFileName string, c
 	}
 }
 
-func saveLink(meditation *models.Meditation, c *fiber.Ctx, tx *gorm.DB) {
+func saveLink(meditation *models.Meditation, c *fiber.Ctx, tx *gorm.DB) error {
 	if strings.TrimSpace(meditation.Path) == "" { // empty links are not allowed here
-		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Empty links are not allowed"})
-		return
+		return fmt.Errorf("Empty links are not allowed")
 	}
 	if meditation.ID > 0 { // exisitng so update/save it
 		if err := tx.Save(&meditation).Error; err != nil {
-			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
+			return err
 		}
 	} else { // new so create it
 		if err := tx.Create(&meditation).Error; err != nil {
-			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Meditation Link information in Database")
+			return err
 		}
 	}
+	return nil
 }
 
 // ServeMultimediaFiles .... . . .
@@ -173,6 +191,11 @@ func ServeMultimediaFiles(c *fiber.Ctx) error {
 	var pathPrefix = parentDir + pathSep + "mediaFiles"
 	if !strings.HasPrefix(path, pathPrefix) {
 		path = pathPrefix + pathSep + path
+	}
+
+	// Check if file exists
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "File not found"})
 	}
 
 	return c.SendFile(path)

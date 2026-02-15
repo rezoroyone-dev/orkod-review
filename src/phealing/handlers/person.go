@@ -45,7 +45,6 @@ func DeletePerson(c *fiber.Ctx) error {
 func okToDelete(person models.Person) (bool, error) {
 	db := database.GetConnection()
 	var treatment models.Treatment
-	var schedule models.Schedule
 	var document models.Document
 	var healer models.Healer
 
@@ -53,10 +52,13 @@ func okToDelete(person models.Person) (bool, error) {
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		return false, err
 	}
-	err = db.Where("person_id = ?", person.ID).First(&schedule).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
-		return false, err
+	// persons_schedules is a join table
+	var count int64
+	db.Table("persons_schedules").Where("person_id = ?", person.ID).Count(&count)
+	if count > 0 {
+		return false, nil
 	}
+
 	err = db.Where("person_id = ?", person.ID).First(&document).Error
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		return false, err
@@ -67,7 +69,7 @@ func okToDelete(person models.Person) (bool, error) {
 		return false, err
 	}
 
-	if treatment.ID > 0 || schedule.ID > 0 || document.ID > 0 || healer.ID > 0 {
+	if treatment.ID > 0 || document.ID > 0 || healer.ID > 0 {
 		return false, nil
 	}
 	return true, nil

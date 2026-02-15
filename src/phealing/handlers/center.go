@@ -6,7 +6,6 @@ import (
 	"PranicServer/logger"
 	"PranicServer/models"
 	"PranicServer/utilities"
-	"fmt"
 	"log"
 	"mime/multipart"
 	"strconv"
@@ -42,24 +41,59 @@ func SaveCenter(c *fiber.Ctx) error {
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
+
 	var centerID int
+	var name, city, managerName, phone, email, address, photo string
+	var serverFullFileName string = ""
+	var photoFile *multipart.FileHeader
+	var formHasFile bool = false
 
-	id := c.FormValue("id")
-	if id == "" {
-		id = "-1"
+	// Try multipart first
+	form, err := c.MultipartForm()
+	if err == nil {
+		id := c.FormValue("id")
+		if id == "" {
+			id = "-1"
+		}
+		centerID, _ = strconv.Atoi(id)
+		name = c.FormValue("name")
+		city = c.FormValue("city")
+		managerName = c.FormValue("managerName")
+		phone = c.FormValue("phone")
+		email = c.FormValue("email")
+		address = c.FormValue("address")
+		photo = c.FormValue("photo")
+
+		files := form.File["files"]
+		if len(files) > 0 {
+			formHasFile = true
+			photoFile = files[0]
+			parentDir := config.GetDataRoot() + utilities.GetPathSeparator() + "public/images"
+
+			if photoFile.Filename == "" {
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid image file name"})
+			}
+
+			serverFullFileName, err = utilities.GenerateNextUniqueFileName(parentDir, c)
+			if err != nil {
+				logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Unable to generate unique file name "+parentDir)
+				return nil
+			}
+		}
+	} else {
+		// Fallback to JSON if not multipart
+		var jsonCenter models.Center
+		if err := c.BodyParser(&jsonCenter); err == nil {
+			name = jsonCenter.Name
+			city = jsonCenter.City
+			managerName = jsonCenter.ManagerName
+			phone = jsonCenter.Phone
+			email = jsonCenter.Email
+			address = jsonCenter.Address
+			photo = jsonCenter.Photo
+			centerID = jsonCenter.ID
+		}
 	}
-
-	if centerID, err = strconv.Atoi(id); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Client Error: Invalid center id value %s", err)})
-	}
-
-	name := c.FormValue("name")
-	city := c.FormValue("city")
-	managerName := c.FormValue("managerName")
-	phone := c.FormValue("phone")
-	email := c.FormValue("email")
-	address := c.FormValue("address")
-	photo := c.FormValue("photo")
 
 	// using transaction to make sure database info and file system photo storage are all ok
 	tx := db.Begin()
@@ -75,36 +109,12 @@ func SaveCenter(c *fiber.Ctx) error {
 		return nil
 	}
 
-	// Multipart form
-	form, err := c.MultipartForm()
-	if err != nil {
-		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to get form data")
-		return nil
-	}
-	files := form.File["files"]
-	var serverFullFileName string = ""
-	var photoFile *multipart.FileHeader
-
-	if len(files) > 0 {
-		photoFile = files[0]
-		parentDir := config.GetDataRoot() + utilities.GetPathSeparator() + "public/images"
-
-		if photoFile.Filename == "" {
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid image file name"})
-		}
-
-		serverFullFileName, err = utilities.GenerateNextUniqueFileName(parentDir, c)
-		if err != nil {
-			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Unable to generate unique file name "+parentDir)
-			return nil
-		}
-	}
-
 	var center models.Center
 
 	if centerID <= 0 {
 		center = models.Center{Name: name, City: city, ManagerName: managerName, Phone: phone, Email: email, Address: address, Photo: serverFullFileName}
 		if err := tx.Create(&center).Error; err != nil {
+			tx.Rollback()
 			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Center information in Database")
 			return nil
 		}
@@ -113,19 +123,22 @@ func SaveCenter(c *fiber.Ctx) error {
 		if serverFullFileName == "" {
 			center.Photo = photo
 			if err := tx.Model(&center).Omit("id", "photo").Updates(map[string]interface{}{"name": name, "city": city, "manager_name": managerName, "phone": phone, "email": email, "address": address}).Error; err != nil {
+				tx.Rollback()
 				logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Center information in Database")
 				return nil
 			}
 		} else {
 			if err := tx.Save(&center).Error; err != nil {
+				tx.Rollback()
 				logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Center information in Database")
 				return nil
 			}
 		}
 	}
 
-	if len(files) > 0 {
+	if formHasFile {
 		if err := c.SaveFile(photoFile, serverFullFileName); err != nil {
+			tx.Rollback()
 			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error during storing files to server file system")
 			return nil
 		}

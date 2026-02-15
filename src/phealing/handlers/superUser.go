@@ -31,6 +31,10 @@ func GetMe(c *fiber.Ctx) error {
 
 	superUser.FirstName = superUser.Person.FirstName
 	superUser.LastName = superUser.Person.LastName
+	superUser.RoleIDs = make([]uint32, len(superUser.Roles))
+	for i, r := range superUser.Roles {
+		superUser.RoleIDs[i] = r.ID
+	}
 	if len(superUser.Roles) > 0 {
 		superUser.Role = superUser.Roles[0]
 	}
@@ -109,7 +113,13 @@ func UpdateUser(c *fiber.Ctx) error {
 	}
 
 	// Update Roles
-	db.Model(&user).Association("Roles").Replace(updateData.Roles)
+	if len(updateData.RoleIDs) > 0 {
+		var roles []models.Role
+		db.Where("id IN (?)", updateData.RoleIDs).Find(&roles)
+		db.Model(&user).Association("Roles").Replace(roles)
+	} else if len(updateData.Roles) > 0 {
+		db.Model(&user).Association("Roles").Replace(updateData.Roles)
+	}
 
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Update", "User", user.ID, fmt.Sprintf("Updated user: %s", user.UserName))
@@ -127,20 +137,14 @@ func CreateUser(c *fiber.Ctx) error {
 		})
 	}
 
-	type CreateUserRequest struct {
-		models.SuperUser
-		RoleID uint32 `json:"roleID"`
-	}
-
-	var req CreateUserRequest
-	if err := c.BodyParser(&req); err != nil {
+	var user models.SuperUser
+	if err := c.BodyParser(&user); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: parsing user data:" + err.Error(),
 		})
 	}
 
-	user := req.SuperUser
 	// Ensure ID is 0 for auto-increment if it's a new user
 	user.ID = 0
 
@@ -175,20 +179,30 @@ func CreateUser(c *fiber.Ctx) error {
 		})
 	}
 
-	// Update Roles based on roleID if provided
-	if req.RoleID > 0 {
-		var role models.Role
-		db.Where("id = ?", req.RoleID).First(&role)
-		if role.ID > 0 {
-			db.Model(&user).Association("Roles").Append(&role)
+	// Update Roles based on RoleIDs if provided
+	if len(user.RoleIDs) > 0 {
+		var roles []models.Role
+		db.Where("id IN (?)", user.RoleIDs).Find(&roles)
+		if len(roles) > 0 {
+			db.Model(&user).Association("Roles").Append(roles)
 			
-			// If the role is 'healer', automatically create a Healer record
-			if strings.ToLower(role.Name) == "healer" {
-				healer := models.Healer{
-					PersonID: user.PersonID,
-					Level:    1, // Default level
+			// If any role is 'healer', automatically create a Healer record
+			isHealer := false
+			for _, r := range roles {
+				if strings.ToLower(r.Name) == "healer" {
+					isHealer = true
+					break
 				}
-				db.Create(&healer)
+			}
+			if isHealer {
+				var existingHealer models.Healer
+				if db.Where("person_id = ?", user.PersonID).First(&existingHealer).Error != nil {
+					healer := models.Healer{
+						PersonID: user.PersonID,
+						Level:    1,
+					}
+					db.Create(&healer)
+				}
 			}
 		}
 	}
@@ -217,6 +231,10 @@ func GetUser(c *fiber.Ctx) error {
 	}
 	user.FirstName = user.Person.FirstName
 	user.LastName = user.Person.LastName
+	user.RoleIDs = make([]uint32, len(user.Roles))
+	for i, r := range user.Roles {
+		user.RoleIDs[i] = r.ID
+	}
 	if len(user.Roles) > 0 {
 		user.Role = user.Roles[0]
 	}
@@ -239,6 +257,10 @@ func GetUsers(c *fiber.Ctx) error {
 	for i := range users {
 		users[i].FirstName = users[i].Person.FirstName
 		users[i].LastName = users[i].Person.LastName
+		users[i].RoleIDs = make([]uint32, len(users[i].Roles))
+		for j, r := range users[i].Roles {
+			users[i].RoleIDs[j] = r.ID
+		}
 		if len(users[i].Roles) > 0 {
 			users[i].Role = users[i].Roles[0]
 		}

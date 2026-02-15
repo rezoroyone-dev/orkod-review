@@ -47,6 +47,9 @@ func MigrateDB(db *gorm.DB) {
 	if db.HasTable(&models.Schedule{}) {
 		db.Model(&models.Schedule{}).DropColumn("healer_id")
 	}
+	if db.HasTable(&models.Treatment{}) {
+		db.Model(&models.Treatment{}).DropColumn("healer_id")
+	}
 	db.AutoMigrate(&models.SuperUser{})
 	db.AutoMigrate(&models.Healer{})
 	db.AutoMigrate(&models.HealerAvailability{})

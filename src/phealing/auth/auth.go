@@ -45,34 +45,47 @@ func IsValidAuthentication(token string) (bool, *models.SuperUser, error) {
 
 // basicAuthForRealm Calls the callback function with (realm, user, password) if it returns true, then the user is authenticated, otherwise request is rejected with 401 header
 func basicAuthForRealm(callback func(*fiber.Ctx, string, string, string) Result, realm string) fiber.Handler {
-	if realm == "" {
-		realm = "Authorization Required"
+	var realmHeader string
+	if realm != "" {
+		realmHeader = "Basic realm=" + strconv.Quote(realm)
 	}
-	realmHeader := "Basic realm=" + strconv.Quote(realm)
 
 	return func(c *fiber.Ctx) error {
 		// Search user in the slice of allowed credentials
-		auth := strings.SplitN(c.Get("Authorization"), " ", 2)
-
-		if len(auth) != 2 || auth[0] != "Basic" {
-			c.Set("WWW-Authenticate", realmHeader)
-			return c.SendStatus(fiber.StatusUnauthorized)
+		authHeader := c.Get("Authorization")
+		if authHeader == "" {
+			if realmHeader != "" {
+				c.Set("WWW-Authenticate", realmHeader)
+			}
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 		}
 
-		payload, _ := base64.StdEncoding.DecodeString(auth[1])
+		parts := strings.SplitN(authHeader, " ", 2)
+		if len(parts) != 2 || parts[0] != "Basic" {
+			if realmHeader != "" {
+				c.Set("WWW-Authenticate", realmHeader)
+			}
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		}
+
+		payload, _ := base64.StdEncoding.DecodeString(parts[1])
 		pair := strings.SplitN(string(payload), ":", 2)
 
 		if len(pair) != 2 {
-			c.Set("WWW-Authenticate", realmHeader)
-			return c.SendStatus(fiber.StatusUnauthorized)
+			if realmHeader != "" {
+				c.Set("WWW-Authenticate", realmHeader)
+			}
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 		}
 		res := callback(c, realm, pair[0], pair[1])
 		if !res.Success {
-			c.Set("WWW-Authenticate", realmHeader)
+			if realmHeader != "" {
+				c.Set("WWW-Authenticate", realmHeader)
+			}
 			if res.Text != "" {
-				return c.Status(fiber.StatusUnauthorized).SendString(res.Text)
+				return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": res.Text})
 			} else {
-				return c.SendStatus(fiber.StatusUnauthorized)
+				return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 			}
 		}
 		return c.Next()

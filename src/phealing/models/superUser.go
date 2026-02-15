@@ -11,9 +11,10 @@ type SuperUser struct {
 	Person    Person   `json:"person"`
 
 	// Virtual fields for API requests - not stored in super_users table
-	FirstName string `json:"firstName" gorm:"-"`
-	LastName  string `json:"lastName"  gorm:"-"`
-	Role      Role   `json:"role"      gorm:"-"`
+	FirstName string   `json:"firstName" gorm:"-"`
+	LastName  string   `json:"lastName"  gorm:"-"`
+	Role      Role     `json:"role"      gorm:"-"`
+	RoleIDs   []uint32 `json:"roleIDs"   gorm:"-"`
 }
 
 // TableName sets the table name
