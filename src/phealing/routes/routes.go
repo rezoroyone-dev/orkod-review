@@ -49,7 +49,14 @@ func Setup(app *fiber.App) {
 		public.Post("/uploadLicenseFile", license.UploadLicenseFile)
 		public.Post("/licenseStatus", license.Status)
 
+		// Public booking routes
+		public.Get("/availableHealers", handlers.GetAvailableHealers)
+		public.Get("/healerAvailability/:healerID", handlers.GetHealerAvailability)
+		public.Post("/bookSession", handlers.CreateSchedule) // Reuse existing handler
+
 		api.Post("/authenticate", auth.Authenticate)
+
+		api.Get("/me", auth.PermissionMiddleware(""), handlers.GetMe)
 
 		// SMS Routes and requests for Mobile App go here
 		smsRoute := api.Group("/sms")
@@ -82,8 +89,22 @@ func Setup(app *fiber.App) {
 		api.Post("/people/:id", handlers.UpdatePerson)
 		api.Delete("/people/:id", handlers.DeletePerson)
 
-		// SuperUser routes
-		api.Post("/SuperUser/:id", handlers.UpdateSuperUser)
+		// User routes
+		api.Post("/users/:id", auth.PermissionMiddleware("manage_users"), handlers.UpdateUser)
+		api.Get("/users", auth.PermissionMiddleware("manage_users"), handlers.GetUsers)
+		api.Post("/users", auth.PermissionMiddleware("manage_users"), handlers.CreateUser)
+		api.Delete("/users/:id", auth.PermissionMiddleware("manage_users"), handlers.DeleteUser)
+
+		// Role Management
+		api.Get("/roles", auth.PermissionMiddleware("manage_roles"), handlers.GetRoles)
+		api.Get("/permissions", auth.PermissionMiddleware("manage_roles"), handlers.GetPermissions)
+		api.Post("/roles", auth.PermissionMiddleware("manage_roles"), handlers.CreateRole)
+		api.Post("/roles/:id", auth.PermissionMiddleware("manage_roles"), handlers.UpdateRole)
+		api.Delete("/roles/:id", auth.PermissionMiddleware("manage_roles"), handlers.DeleteRole)
+
+		// Healer Availability
+		api.Get("/healerAvailability/:healerID", auth.PermissionMiddleware(""), handlers.GetHealerAvailability)
+		api.Post("/healerAvailability/:healerID", auth.PermissionMiddleware("set_availability"), handlers.SaveHealerAvailability)
 
 		// search routes
 		api.Post("/search", handlers.Search)

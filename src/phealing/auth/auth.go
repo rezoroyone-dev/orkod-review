@@ -110,6 +110,66 @@ func GenerateHashFromPassword(password string) (string, error) {
 	return string(hash), nil
 }
 
+// PermissionMiddleware checks if user has a specific permission
+func PermissionMiddleware(permission string) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		authHeader := c.Get("Authorization")
+		if authHeader == "" {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		}
+
+		authParts := strings.SplitN(authHeader, " ", 2)
+		if len(authParts) != 2 || authParts[0] != "Basic" {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		}
+
+		payload, _ := base64.StdEncoding.DecodeString(authParts[1])
+		pair := strings.SplitN(string(payload), ":", 2)
+		if len(pair) != 2 {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		}
+
+		var superUser models.SuperUser
+		if err := db.Preload("Roles.Permissions").Where("user_name = ?", pair[0]).First(&superUser).Error; err != nil {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		}
+
+		// Check password (simplified, should ideally reuse logic)
+		if err := bcrypt.CompareHashAndPassword([]byte(superUser.PassWord), []byte(pair[1])); err != nil {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		}
+
+		// Store user in context
+		c.Locals("user", &superUser)
+
+		// Check permission
+		if permission != "" {
+			hasPermission := false
+			for _, role := range superUser.Roles {
+				if role.Name == "admin" {
+					hasPermission = true
+					break
+				}
+				for _, p := range role.Permissions {
+					if p.Name == permission {
+						hasPermission = true
+						break
+					}
+				}
+				if hasPermission {
+					break
+				}
+			}
+
+			if !hasPermission {
+				return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Forbidden: missing permission " + permission})
+			}
+		}
+
+		return c.Next()
+	}
+}
+
 // JWTMiddleware creates a Fiber JWT middleware
 func JWTMiddleware() fiber.Handler {
 	return jwtware.New(jwtware.Config{

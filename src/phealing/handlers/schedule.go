@@ -94,7 +94,7 @@ func GetSchedulesByRange(startDate time.Time, endDate time.Time) ([]models.Sched
 		return schedules, err
 	}
 
-	err = db.Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("start_date >= ? AND end_date <= ?", startDate, endDate).Find(&schedules).Error
+	err = db.Preload("Healers").Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("start_date >= ? AND end_date <= ?", startDate, endDate).Find(&schedules).Error
 	if err != nil {
 		return schedules, err
 	}
@@ -118,7 +118,7 @@ func GetFutureSchedules(c *fiber.Ctx) error {
 	}
 
 	var schedules []models.Schedule
-	err := db.Raw("SELECT * from schedules WHERE id in (SELECT schedule_id FROM persons_schedules WHERE person_id = ?) AND (start_date >= ? AND end_date <= ?)", dateInfo.PersonID, dateInfo.Start, dateInfo.End).Find(&schedules).Error
+	err := db.Preload("Healers").Raw("SELECT * from schedules WHERE id in (SELECT schedule_id FROM persons_schedules WHERE person_id = ?) AND (start_date >= ? AND end_date <= ?)", dateInfo.PersonID, dateInfo.Start, dateInfo.End).Find(&schedules).Error
 	if err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
@@ -142,7 +142,7 @@ func GetSchedulesByPersonID(c *fiber.Ctx) error {
 	}
 
 	var schedules []models.Schedule
-	if err := db.Where("personID = ?", userInfo.PersonID).Find(&schedules).Error; err != nil {
+	if err := db.Preload("Healers").Where("personID = ?", userInfo.PersonID).Find(&schedules).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
@@ -224,12 +224,24 @@ func UpdateSchedule(c *fiber.Ctx) error {
 	}
 
 	var dbSchedule models.Schedule
-	if err = tx.Preload("Attendees").Preload("Meditations").Preload("SicknessNatures").Where("id = ?", schedule.ID).First(&dbSchedule).Error; err != nil {
+	if err = tx.Preload("Healers").Preload("Attendees").Preload("Meditations").Preload("SicknessNatures").Where("id = ?", schedule.ID).First(&dbSchedule).Error; err != nil {
 		log.Println("Error updating a schedule in Database: ", err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error updating a schedule in Database: " + err.Error()})
 	}
 
-	err = tx.Model(&dbSchedule).Association("Attendees").Delete(&dbSchedule.Attendees).Error
+	err = tx.Model(&dbSchedule).Association("Healers").Clear().Error
+	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule healers in Database: ")
+	if err != nil {
+		return nil
+	}
+
+	err = tx.Model(&dbSchedule).Association("Healers").Replace(&schedule.Healers).Error
+	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule healers in Database: ")
+	if err != nil {
+		return nil
+	}
+
+	err = tx.Model(&dbSchedule).Association("Attendees").Clear().Error
 	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule attendees in Database: ")
 	if err != nil {
 		return nil

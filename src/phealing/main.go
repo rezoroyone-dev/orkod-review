@@ -32,6 +32,7 @@ func init() {
 
 	database.MigrateDB(db)
 	database.CreateDefaultMeditations(db)
+	auth.SeedRolesAndPermissions(db)
 	auth.SeedAdminUser(db, configParams.AdminPassword)
 }
 
@@ -44,6 +45,7 @@ func main() {
 	go func() {
 		for range ticker.C {
 			license.PerformLicenseChecks()
+			database.CleanupAuditLogs(db)
 		}
 	}()
 

@@ -8,23 +8,80 @@ import (
 	"github.com/jinzhu/gorm"
 )
 
+// SeedRolesAndPermissions ensures default roles and permissions exist
+func SeedRolesAndPermissions(db *gorm.DB) {
+	permissions := []string{
+		"manage_users",
+		"manage_roles",
+		"manage_healers",
+		"manage_schedules",
+		"manage_centers",
+		"manage_meditations",
+		"view_reports",
+		"book_session",
+		"set_availability",
+	}
+
+	for _, pName := range permissions {
+		var p models.Permission
+		if db.Where("name = ?", pName).First(&p).Error != nil {
+			db.Create(&models.Permission{Name: pName})
+		}
+	}
+
+	roles := map[string][]string{
+		"admin":     {"manage_users", "manage_roles", "manage_healers", "manage_schedules", "manage_centers", "manage_meditations", "view_reports", "book_session", "set_availability"},
+		"healer":    {"manage_schedules", "book_session", "set_availability"},
+		"secretary": {"manage_healers", "manage_schedules", "book_session"},
+		"patient":   {"book_session"},
+	}
+
+	for rName, pNames := range roles {
+		var role models.Role
+		if db.Where("name = ?", rName).First(&role).Error != nil {
+			role = models.Role{Name: rName}
+			db.Create(&role)
+		}
+
+		for _, pName := range pNames {
+			var p models.Permission
+			db.Where("name = ?", pName).First(&p)
+			
+			var rp models.RolePermission
+			if db.Where("role_id = ? AND permission_id = ?", role.ID, p.ID).First(&rp).Error != nil {
+				db.Model(&role).Association("Permissions").Append(&p)
+			}
+		}
+	}
+}
+
 // SeedAdminUser ensures a default admin user exists
 func SeedAdminUser(db *gorm.DB, adminPassword string) {
+	var adminRole models.Role
+	db.Where("name = ?", "admin").First(&adminRole)
+
 	var superUser models.SuperUser
-	err := db.Table("super_users").First(&superUser).Error
+	err := db.Table("super_users").Where("user_name = ?", "admin").First(&superUser).Error
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		panic(err)
 	}
 
 	if superUser.ID <= 0 {
-		superUser.ID = 1
+		// Create Person first
+		adminPerson := models.Person{
+			FirstName: "Admin",
+			LastName:  "Admin",
+			IsStaff:   true,
+			IsActive:  true,
+		}
+		db.Create(&adminPerson)
+
 		superUser.UserName = "admin"
 		superUser.PassWord = adminPassword
 		if superUser.PassWord == "" {
 			superUser.PassWord = "R8g9f6T@21/N" // Fallback for backward compatibility
 		}
-		superUser.FirstName = "Admin"
-		superUser.LastName = "Admin"
+		superUser.PersonID = adminPerson.ID
 		pass, err := GenerateHashFromPassword(superUser.PassWord)
 		if err != nil {
 			log.Fatalln("Error generating default user password, after initial database setup", err)
@@ -32,5 +89,15 @@ func SeedAdminUser(db *gorm.DB, adminPassword string) {
 		superUser.PassWord = pass
 		err = db.Save(&superUser).Error
 		logger.CatchError(err)
+		
+		// Assign admin role
+		db.Model(&superUser).Association("Roles").Append(&adminRole)
+	} else {
+		// Ensure admin role is assigned
+		var count int64
+		db.Table("user_roles").Where("super_user_id = ? AND role_id = ?", superUser.ID, adminRole.ID).Count(&count)
+		if count == 0 {
+			db.Model(&superUser).Association("Roles").Append(&adminRole)
+		}
 	}
 }

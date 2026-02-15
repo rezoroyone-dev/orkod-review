@@ -67,28 +67,42 @@ func GetTreatmentsReportData(c *fiber.Ctx) error {
 	endDate := queryData.EndDate
 
 	var tableData []TreatmentsTableEntry
-	var queryStr string = "SELECT A.id, A.status , A.total_cost, A.payed, A.start_date,A.nature,A.diagnostic,"
-	queryStr += " B.healer_fn as healer_fn, B.healer_ln as healer_ln,"
-	queryStr += " C.first_name as patient_fn, C.last_name as patient_ln"
-	queryStr += "     FROM ("
-	queryStr += " ( SELECT * FROM treatments"
-	queryStr += " Where ("
-	queryStr += " start_date >= ? AND start_date <= ?"
-	if !strings.EqualFold(status, "All") {
-		queryStr += " AND UPPER(status) LIKE UPPER(?)"
+	var queryStr string
+	if db.Dialect().GetName() == "postgres" {
+		queryStr = "SELECT A.id, A.status , A.total_cost, A.payed, A.start_date,A.nature,A.diagnostic,"
+		queryStr += " STRING_AGG(B.healer_fn || ' ' || B.healer_ln, ', ') as healer_fn,"
+		queryStr += " C.first_name as patient_fn, C.last_name as patient_ln"
+		queryStr += "     FROM treatments A"
+		queryStr += " LEFT OUTER JOIN treatments_healers TH on A.id = TH.treatment_id"
+		queryStr += " LEFT OUTER JOIN (SELECT healers.id, persons.first_name as healer_fn, persons.last_name as healer_ln FROM healers JOIN persons ON healers.person_id = persons.id) B ON TH.healer_id = B.id"
+		queryStr += " LEFT OUTER JOIN persons C ON C.id = A.person_id"
+		queryStr += " WHERE A.start_date >= ? AND A.start_date <= ?"
+		if !strings.EqualFold(status, "All") {
+			queryStr += " AND UPPER(A.status) LIKE UPPER(?)"
+		}
+		if healerID != -1 {
+			queryStr += " AND EXISTS (SELECT 1 FROM treatments_healers WHERE treatment_id = A.id AND healer_id = ?)"
+		}
+		queryStr += " GROUP BY A.id, C.first_name, C.last_name"
+	} else {
+		// SQLite/MySQL fallback
+		queryStr = "SELECT A.id, A.status , A.total_cost, A.payed, A.start_date,A.nature,A.diagnostic,"
+		queryStr += " GROUP_CONCAT(B.healer_fn || ' ' || B.healer_ln, ', ') as healer_fn,"
+		queryStr += " C.first_name as patient_fn, C.last_name as patient_ln"
+		queryStr += "     FROM treatments A"
+		queryStr += " LEFT OUTER JOIN treatments_healers TH on A.id = TH.treatment_id"
+		queryStr += " LEFT OUTER JOIN (SELECT healers.id, persons.first_name as healer_fn, persons.last_name as healer_ln FROM healers JOIN persons ON healers.person_id = persons.id) B ON TH.healer_id = B.id"
+		queryStr += " LEFT OUTER JOIN persons C ON C.id = A.person_id"
+		queryStr += " WHERE A.start_date >= ? AND A.start_date <= ?"
+		if !strings.EqualFold(status, "All") {
+			queryStr += " AND UPPER(A.status) LIKE UPPER(?)"
+		}
+		if healerID != -1 {
+			queryStr += " AND EXISTS (SELECT 1 FROM treatments_healers WHERE treatment_id = A.id AND healer_id = ?)"
+		}
+		queryStr += " GROUP BY A.id"
 	}
-	if healerID != -1 {
-		queryStr += " AND healer_id = ?"
-	}
-	queryStr += " )) A"
-	queryStr += " LEFT OUTER JOIN"
-	queryStr += " (SELECT healers.id, healers.person_id, persons.first_name as healer_fn ,persons.last_name as healer_ln"
-	queryStr += " FROM healers,persons	"
-	queryStr += " WHERE (healers.person_id = persons.id "
-	queryStr += " ) ) B on A.healer_id = B.id"
-	queryStr += " LEFT OUTER JOIN"
-	queryStr += " (SELECT * FROM persons) C on C.id = A.person_id"
-	queryStr += " )"
+
 	if !strings.EqualFold(status, "All") && healerID != -1 { // -1 is for the case when no user is selected
 		err = db.Raw(queryStr, startDate, endDate, status, healerID).Scan(&tableData).Error
 	} else if strings.EqualFold(status, "All") && healerID == -1 { // if both were not set

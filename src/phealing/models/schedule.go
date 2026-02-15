@@ -8,7 +8,7 @@ import (
 type Schedule struct {
 	// gorm.Model
 	ID              uint32           `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
-	HealerID        uint32           `json:"healerID" gorm:"column:healer_id;not null;REFERENCES healers(id)"`
+	Healers         []Healer         `json:"healers" gorm:"many2many:schedules_healers;REFERENCES schedules_healers(schedule_id)"`
 	CalendarID      uint32           `json:"calendarID,string" gorm:"column:calendar_id;DEFAULT:1"`
 	CenterID        int              `json:"centerID" gorm:"column:center_id;REFERENCES centers(id);DEFAULT:-1"`
 	Center          Center           `json:"center"`
@@ -29,6 +29,17 @@ type Schedule struct {
 
 // SchedulesBgColors represents the background colors for schedules
 var SchedulesBgColors []string = []string{"red", "blue", "green", "magenta", "orange", "purple", "black"}
+
+// ScheduleHealer join table for the manytomany relation between Healer and Schedule tables
+type ScheduleHealer struct {
+	HealerID   uint32 `json:"healerID"   gorm:"column:healer_id;not null"`
+	ScheduleID uint32 `json:"scheduleID" gorm:"column:schedule_id;not null"`
+}
+
+// TableName sets the table name
+func (ScheduleHealer) TableName() string {
+	return "schedules_healers"
+}
 
 // PersonSchedule join table for the manytomany relation between Person and Schedule tables
 type PersonSchedule struct {
