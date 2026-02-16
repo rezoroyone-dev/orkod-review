@@ -126,7 +126,7 @@ func CreateSchedule(c *fiber.Ctx) error {
 	}
 
 	// Preload everything for the response
-	db.Preload("Healers").Preload("Attendees").First(&schedule, schedule.ID)
+	db.Preload("Healers.Person").Preload("Attendees").First(&schedule, schedule.ID)
 	return c.JSON(schedule)
 }
 
@@ -163,7 +163,7 @@ func GetSchedulesByRange(startDate time.Time, endDate time.Time) ([]models.Sched
 		return schedules, err
 	}
 
-	err = db.Preload("Healers").Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("start_date >= ? AND end_date <= ?", startDate, endDate).Find(&schedules).Error
+	err = db.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("start_date >= ? AND end_date <= ?", startDate, endDate).Find(&schedules).Error
 	if err != nil {
 		return schedules, err
 	}
@@ -177,7 +177,7 @@ func GetFutureSchedules(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var dateInfo struct {
-		PersonID uint32    `json:"personId"`
+		PersonID uint32    `json:"personID"`
 		Start    time.Time `json:"start"`
 		End      time.Time `json:"end"`
 	}
@@ -187,7 +187,7 @@ func GetFutureSchedules(c *fiber.Ctx) error {
 	}
 
 	var schedules []models.Schedule
-	err := db.Preload("Healers").Raw("SELECT * from schedules WHERE id in (SELECT schedule_id FROM persons_schedules WHERE person_id = ?) AND (start_date >= ? AND end_date <= ?)", dateInfo.PersonID, dateInfo.Start, dateInfo.End).Find(&schedules).Error
+	err := db.Preload("Healers.Person").Raw("SELECT * from schedules WHERE id in (SELECT schedule_id FROM persons_schedules WHERE person_id = ?) AND (start_date >= ? AND end_date <= ?)", dateInfo.PersonID, dateInfo.Start, dateInfo.End).Find(&schedules).Error
 	if err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
@@ -203,7 +203,7 @@ func GetSchedulesByPersonID(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var userInfo struct {
-		PersonID uint32 `json:"personId"`
+		PersonID uint32 `json:"personID"`
 	}
 	if err := c.BodyParser(&userInfo); err != nil {
 		log.Println(err)
@@ -211,7 +211,7 @@ func GetSchedulesByPersonID(c *fiber.Ctx) error {
 	}
 
 	var schedules []models.Schedule
-	if err := db.Preload("Healers").Where("personID = ?", userInfo.PersonID).Find(&schedules).Error; err != nil {
+	if err := db.Preload("Healers.Person").Joins("JOIN persons_schedules ON persons_schedules.schedule_id = schedules.id").Where("persons_schedules.person_id = ?", userInfo.PersonID).Find(&schedules).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
@@ -293,7 +293,7 @@ func UpdateSchedule(c *fiber.Ctx) error {
 	}
 
 	var dbSchedule models.Schedule
-	if err = tx.Preload("Healers").Preload("Attendees").Preload("Meditations").Preload("SicknessNatures").Where("id = ?", schedule.ID).First(&dbSchedule).Error; err != nil {
+	if err = tx.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("SicknessNatures").Where("id = ?", schedule.ID).First(&dbSchedule).Error; err != nil {
 		log.Println("Error updating a schedule in Database: ", err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error updating a schedule in Database: " + err.Error()})
 	}
