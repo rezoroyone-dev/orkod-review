@@ -20,6 +20,8 @@ func SeedRolesAndPermissions(db *gorm.DB) {
 		"view_reports",
 		"book_session",
 		"set_availability",
+		"manage_inbox",
+		"view_audit_logs",
 	}
 
 	for _, pName := range permissions {
@@ -30,7 +32,7 @@ func SeedRolesAndPermissions(db *gorm.DB) {
 	}
 
 	roles := map[string][]string{
-		"admin":     {"manage_users", "manage_roles", "manage_healers", "manage_schedules", "manage_centers", "manage_meditations", "view_reports", "book_session", "set_availability"},
+		"admin":     {"manage_users", "manage_roles", "manage_healers", "manage_schedules", "manage_centers", "manage_meditations", "view_reports", "book_session", "set_availability", "manage_inbox", "view_audit_logs"},
 		"healer":    {"manage_schedules", "book_session", "set_availability"},
 		"secretary": {"manage_healers", "manage_schedules", "book_session"},
 		"patient":   {"book_session"},

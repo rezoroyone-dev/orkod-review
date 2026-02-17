@@ -33,6 +33,7 @@ func MigrateDB(db *gorm.DB) {
 		db.DropTableIfExists(&models.Person{})
 		db.DropTableIfExists(&models.Meditation{})
 		db.DropTableIfExists(&models.AuditLog{})
+		db.DropTableIfExists(&models.ContactMessage{})
 	}
 
 	db.AutoMigrate(&models.Person{})
@@ -65,6 +66,7 @@ func MigrateDB(db *gorm.DB) {
 	db.AutoMigrate(&models.SicknessNature{})
 	db.AutoMigrate(&models.ScheduleSicknessNature{})
 	db.AutoMigrate(&models.AuditLog{})
+	db.AutoMigrate(&models.ContactMessage{})
 
 	if db.Dialect().GetName() != "sqlite3" {
 		// Foreign keys must be defined manually

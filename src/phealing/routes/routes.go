@@ -53,6 +53,7 @@ func Setup(app *fiber.App) {
 		public.Get("/availableHealers", handlers.GetAvailableHealers)
 		public.Get("/healerAvailability/:healerID", handlers.GetHealerAvailability)
 		public.Post("/bookSession", handlers.CreateSchedule) // Reuse existing handler
+		public.Post("/contact", handlers.SaveContactMessage)
 
 		api.Post("/authenticate", auth.Authenticate)
 
@@ -158,5 +159,10 @@ func Setup(app *fiber.App) {
 		api.Post("/getTreatmentsReportData", handlers.GetTreatmentsReportData)
 		api.Post("/getPatientsReportData", handlers.GetPatientsReportData)
 		api.Post("/exportToExcel", handlers.ExportToExcel)
+
+		// Contact Messages (Inbox)
+		api.Get("/contactMessages", auth.PermissionMiddleware("manage_inbox"), handlers.GetContactMessages)
+		api.Delete("/contactMessages/:id", auth.PermissionMiddleware("manage_inbox"), handlers.DeleteContactMessage)
+		api.Post("/contactMessages/:id/read", auth.PermissionMiddleware("manage_inbox"), handlers.MarkContactMessageAsRead)
 	}
 }
