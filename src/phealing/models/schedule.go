@@ -12,8 +12,8 @@ type Schedule struct {
 	CalendarID      uint32           `json:"calendarID,string" gorm:"column:calendar_id;DEFAULT:1"`
 	CenterID        int              `json:"centerID" gorm:"column:center_id;REFERENCES centers(id);DEFAULT:-1"`
 	Center          Center           `json:"center"`
-	StartDate       time.Time        `json:"start" gorm:"column:start_date;not null"`
-	EndDate         time.Time        `json:"end" gorm:"column:end_date;not null"`
+	StartDate       time.Time        `json:"start" gorm:"column:start_date;type:timestamptz;not null"`
+	EndDate         time.Time        `json:"end" gorm:"column:end_date;type:timestamptz;not null"`
 	Title           string           `json:"title" gorm:"not null"`
 	Busy            bool             `json:"busy" gorm:"DEFAULT:false"`
 	IsLocal         bool             `json:"isLocal" gorm:"column:is_local;not null"`

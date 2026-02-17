@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"PranicServer/database"
-	"PranicServer/logger"
 	"PranicServer/models"
 	"errors"
 	"log"
@@ -77,6 +76,8 @@ func CreateSchedule(c *fiber.Ctx) error {
 	attendees := schedule.Attendees
 	schedule.Healers = nil
 	schedule.Attendees = nil
+	schedule.StartDate = schedule.StartDate.UTC()
+	schedule.EndDate = schedule.EndDate.UTC()
 
 	// 2. Create the base schedule
 	if schedule.CenterID <= 0 {
@@ -276,7 +277,7 @@ func UpdateSchedule(c *fiber.Ctx) error {
 	var schedule models.Schedule
 
 	if err = c.BodyParser(&schedule); err != nil {
-		log.Println(err)
+		log.Printf("UpdateSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing schedule: " + err.Error()})
 	}
 
@@ -288,88 +289,78 @@ func UpdateSchedule(c *fiber.Ctx) error {
 	}()
 
 	if err = tx.Error; err != nil {
-		log.Println("Error: ", err)
+		log.Println("Error starting transaction: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error: " + err.Error()})
 	}
 
 	var dbSchedule models.Schedule
-	if err = tx.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("SicknessNatures").Where("id = ?", schedule.ID).First(&dbSchedule).Error; err != nil {
-		log.Println("Error updating a schedule in Database: ", err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error updating a schedule in Database: " + err.Error()})
+	if err = tx.Where("id = ?", schedule.ID).First(&dbSchedule).Error; err != nil {
+		tx.Rollback()
+		log.Println("Error finding schedule in Database: ", err)
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error finding schedule in Database: " + err.Error()})
 	}
 
-	err = tx.Model(&dbSchedule).Association("Healers").Clear().Error
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule healers in Database: ")
-	if err != nil {
-		return nil
+	// Update many-to-many associations
+	if err = tx.Model(&dbSchedule).Association("Healers").Replace(schedule.Healers).Error; err != nil {
+		tx.Rollback()
+		log.Println("Error updating healers: ", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers: " + err.Error()})
 	}
 
-	err = tx.Model(&dbSchedule).Association("Healers").Replace(&schedule.Healers).Error
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule healers in Database: ")
-	if err != nil {
-		return nil
+	if err = tx.Model(&dbSchedule).Association("Attendees").Replace(schedule.Attendees).Error; err != nil {
+		tx.Rollback()
+		log.Println("Error updating attendees: ", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating attendees: " + err.Error()})
 	}
 
-	err = tx.Model(&dbSchedule).Association("Attendees").Clear().Error
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule attendees in Database: ")
-	if err != nil {
-		return nil
+	if err = tx.Model(&dbSchedule).Association("Meditations").Replace(schedule.Meditations).Error; err != nil {
+		tx.Rollback()
+		log.Println("Error updating meditations: ", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating meditations: " + err.Error()})
 	}
 
-	err = tx.Model(&dbSchedule).Association("Attendees").Replace(&schedule.Attendees).Error
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule attendees in Database: ")
-	if err != nil {
-		return nil
+	if err = tx.Model(&dbSchedule).Association("SicknessNatures").Replace(schedule.SicknessNatures).Error; err != nil {
+		tx.Rollback()
+		log.Println("Error updating sickness natures: ", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating sickness natures: " + err.Error()})
 	}
 
-	if len(dbSchedule.Meditations) != 0 {
-		err = tx.Model(&dbSchedule).Association("Meditations").Delete(&dbSchedule.Meditations).Error
-		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule meditations in Database: ")
-		if err != nil {
-			return nil
-		}
-	}
-
-	err = tx.Model(&dbSchedule).Association("Meditations").Replace(&schedule.Meditations).Error
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule meditations in Database: ")
-	if err != nil {
-		return nil
-	}
-
-	if len(dbSchedule.SicknessNatures) != 0 {
-		err = tx.Model(&dbSchedule).Association("SicknessNatures").Delete(&dbSchedule.SicknessNatures).Error
-		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule sicknessNatures in Database: ")
-		if err != nil {
-			return nil
-		}
-	}
-
-	err = tx.Model(&dbSchedule).Association("SicknessNatures").Replace(&schedule.SicknessNatures).Error
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule sicknessNatures in Database: ")
-	if err != nil {
-		return nil
+	// Update the main schedule fields from the request
+	// Use a map to ensure all fields (including zero values) are correctly updated
+	updates := map[string]interface{}{
+		"start_date":     schedule.StartDate.UTC(),
+		"end_date":       schedule.EndDate.UTC(),
+		"title":          schedule.Title,
+		"is_local":       schedule.IsLocal,
+		"busy":           schedule.Busy,
+		"category":       schedule.Category,
+		"guide":          schedule.Guide,
+		"calendar_id":    schedule.CalendarID,
+		"bg_color":       schedule.BgColor,
+		"color":          schedule.Color,
+		"due_date_class": schedule.DueDateClass,
 	}
 
 	if schedule.CenterID <= 0 {
-		schedule.CenterID = -1
-		err = tx.Model(&models.Schedule{}).Save(&schedule).Error
-		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule in Database:")
-		if err != nil {
-			return nil
-		}
+		updates["center_id"] = -1
 	} else {
-		err = tx.Save(&schedule).Error
-	}
-	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error updating a schedule in Database:")
-	if err != nil {
-		return nil
+		updates["center_id"] = schedule.CenterID
 	}
 
-	err = tx.Commit().Error
-	if err != nil {
+	if err = tx.Model(&dbSchedule).Updates(updates).Error; err != nil {
 		tx.Rollback()
-		log.Println("Error updating a schedule in Database: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating a schedule in Database: " + err.Error()})
+		log.Println("Error saving schedule updates: ", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error saving schedule updates: " + err.Error()})
 	}
-	return c.JSON(schedule)
+
+	if err = tx.Commit().Error; err != nil {
+		tx.Rollback()
+		log.Println("Error committing transaction: ", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error committing transaction: " + err.Error()})
+	}
+
+	// Preload associations for the response using the main DB connection
+	db.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("SicknessNatures").Preload("Center").First(&dbSchedule, dbSchedule.ID)
+
+	return c.JSON(dbSchedule)
 }

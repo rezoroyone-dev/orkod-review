@@ -44,7 +44,7 @@ func GetTreatments(c *fiber.Ctx) error {
 	personID := c.Params("id")
 	status := c.Params("status")
 	var treatments []models.Treatment
-	if err := db.Preload("Healers").Where("person_id = ? AND UPPER(status) LIKE UPPER(?)", personID, status).Find(&treatments).Error; err != nil {
+	if err := db.Preload("Healers.Person").Where("person_id = ? AND UPPER(status) LIKE UPPER(?)", personID, status).Find(&treatments).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
@@ -60,7 +60,7 @@ func GetTreatment(c *fiber.Ctx) error {
 	}
 	var treatment models.Treatment
 
-	if err := db.Preload("Healers").Find(&treatment).Error; err != nil {
+	if err := db.Preload("Healers.Person").Find(&treatment).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
@@ -114,7 +114,7 @@ func UpdateTreatment(c *fiber.Ctx) error {
 
 	tx := db.Begin()
 	var dbTreatment models.Treatment
-	if err := tx.Preload("Healers").Where("id = ?", treatment.ID).First(&dbTreatment).Error; err != nil {
+	if err := tx.Preload("Healers.Person").Where("id = ?", treatment.ID).First(&dbTreatment).Error; err != nil {
 		tx.Rollback()
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Treatment not found"})
 	}
