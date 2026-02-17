@@ -164,5 +164,9 @@ func Setup(app *fiber.App) {
 		api.Get("/contactMessages", auth.PermissionMiddleware("manage_inbox"), handlers.GetContactMessages)
 		api.Delete("/contactMessages/:id", auth.PermissionMiddleware("manage_inbox"), handlers.DeleteContactMessage)
 		api.Post("/contactMessages/:id/read", auth.PermissionMiddleware("manage_inbox"), handlers.MarkContactMessageAsRead)
+
+		// Audit Logs
+		api.Get("/auditLogs", auth.PermissionMiddleware("view_audit_logs"), handlers.GetAuditLogs)
+		api.Delete("/auditLogs/:id", auth.PermissionMiddleware("view_audit_logs"), handlers.DeleteAuditLog)
 	}
 }
