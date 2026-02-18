@@ -275,6 +275,7 @@ func Authenticate(c fiber.Ctx) error {
 	userName := pair[0]
 	passWord := pair[1]
 
+	// First fetch user without preloads to validate password
 	var superUser models.SuperUser
 	err = db.Where("user_name = ?", userName).First(&superUser).Error
 	if err != nil {
@@ -290,6 +291,15 @@ func Authenticate(c fiber.Ctx) error {
 		log.Println("Password does not match user password:", err)
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
 	}
+
+	// Reload with roles so the frontend can do role-based UI filtering
+	if err := db.Preload("Roles").Where("id = ?", superUser.ID).First(&superUser).Error; err != nil {
+		log.Println("Error preloading roles for user:", err)
+		// Non-fatal — continue without roles rather than failing login
+	}
+
+	// Strip password hash before sending to client
+	superUser.PassWord = ""
 
 	token, err := CreateJWTToken(&superUser)
 	if err != nil {

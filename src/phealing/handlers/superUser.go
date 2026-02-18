@@ -94,31 +94,68 @@ func UpdateUser(c fiber.Ctx) error {
 		})
 	}
 
-	// Update fields
-	user.UserName = updateData.UserName
-	user.PersonID = updateData.PersonID
+	// Build a selective update map — never touch person_id unless explicitly provided,
+	// to avoid violating the FK constraint when the frontend omits it.
+	updateMap := map[string]interface{}{
+		"user_name": updateData.UserName,
+	}
+
+	if updateData.PersonID > 0 {
+		updateMap["person_id"] = updateData.PersonID
+		user.PersonID = updateData.PersonID
+	}
 
 	if updateData.PassWord != "" {
 		hash, err := bcrypt.GenerateFromPassword([]byte(updateData.PassWord), bcrypt.DefaultCost)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to hash password"})
 		}
+		updateMap["pass_word"] = string(hash)
 		user.PassWord = string(hash)
 	}
 
-	err := db.Save(&user).Error
-	if err != nil {
+	// Use selective column update instead of Save (which writes ALL fields including person_id=0)
+	if err := db.Model(&user).Updates(updateMap).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
+	// Re-read the current person_id from DB in case it wasn't in the update
+	if user.PersonID == 0 {
+		db.Select("person_id").Where("id = ?", user.ID).First(&user)
+	}
+
 	// Update Roles
+	var updatedRoles []models.Role
 	if len(updateData.RoleIDs) > 0 {
-		var roles []models.Role
-		db.Where("id IN (?)", updateData.RoleIDs).Find(&roles)
-		db.Model(&user).Association("Roles").Replace(roles)
+		db.Where("id IN (?)", updateData.RoleIDs).Find(&updatedRoles)
+		db.Model(&user).Association("Roles").Replace(updatedRoles)
 	} else if len(updateData.Roles) > 0 {
-		db.Model(&user).Association("Roles").Replace(updateData.Roles)
+		updatedRoles = updateData.Roles
+		db.Model(&user).Association("Roles").Replace(updatedRoles)
+	}
+
+	// If the healer role was assigned, ensure a Healer record exists for this person
+	if user.PersonID > 0 {
+		isHealer := false
+		for _, r := range updatedRoles {
+			if strings.ToLower(r.Name) == "healer" {
+				isHealer = true
+				break
+			}
+		}
+		if isHealer {
+			var existingHealer models.Healer
+			if db.Where("person_id = ?", user.PersonID).First(&existingHealer).Error != nil {
+				healer := models.Healer{
+					PersonID: user.PersonID,
+					Level:    1,
+				}
+				if err := db.Create(&healer).Error; err != nil {
+					log.Println("dashboard: failed to create healer record:", err)
+				}
+			}
+		}
 	}
 
 	authUser := c.Locals("user").(*models.SuperUser)

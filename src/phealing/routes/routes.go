@@ -142,6 +142,7 @@ func Setup(app *fiber.App) {
 		api.Post("/futureScheduleList", handlers.GetFutureSchedules)
 		api.Get("/schedule/:id", handlers.GetSchedule)
 		api.Post("/createSchedule", handlers.CreateSchedule)
+		api.Post("/createRecurringSchedule", handlers.CreateRecurringSchedule)
 		api.Post("/updateSchedule", handlers.UpdateSchedule)
 
 		api.Post("/GetSchedulesByPersonID", handlers.GetSchedulesByPersonID)
@@ -180,6 +181,9 @@ func Setup(app *fiber.App) {
 		api.Post("/getTreatmentsReportData", handlers.GetTreatmentsReportData)
 		api.Post("/getPatientsReportData", handlers.GetPatientsReportData)
 		api.Post("/exportToExcel", handlers.ExportToExcel)
+
+		// dashboard analytics
+		api.Get("/dashboardStats", handlers.GetDashboardStats)
 
 		// Contact Messages (Inbox)
 		api.Get("/contactMessages", auth.PermissionMiddleware("manage_inbox"), handlers.GetContactMessages)
