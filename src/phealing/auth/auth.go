@@ -44,7 +44,32 @@ func IsValidAuthentication(token string) (bool, *models.SuperUser, error) {
 	return true, user, nil
 }
 
-// basicAuthForRealm Calls the callback function with (realm, user, password) if it returns true, then the user is authenticated, otherwise request is rejected with 401 header
+// BearerAuth is a middleware that validates a JWT Bearer token.
+// It replaces the old per-request Basic Auth to avoid bcrypt DB lookups on every call.
+func BearerAuth() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		authHeader := c.Get("Authorization")
+		if authHeader == "" {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		}
+
+		parts := strings.SplitN(authHeader, " ", 2)
+		if len(parts) != 2 || parts[0] != "Bearer" {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized: expected Bearer token"})
+		}
+
+		user, err := ValidateJWTToken(parts[1])
+		if err != nil {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized: invalid or expired token"})
+		}
+
+		// Store validated user in context for downstream handlers
+		c.Locals("user", user)
+		return c.Next()
+	}
+}
+
+// BasicAuth and BasicAuthEmptyRealm are kept for the legacy SMS desktop-app route only.
 func basicAuthForRealm(callback func(*fiber.Ctx, string, string, string) Result, realm string) fiber.Handler {
 	var realmHeader string
 	if realm != "" {
@@ -52,7 +77,6 @@ func basicAuthForRealm(callback func(*fiber.Ctx, string, string, string) Result,
 	}
 
 	return func(c *fiber.Ctx) error {
-		// Search user in the slice of allowed credentials
 		authHeader := c.Get("Authorization")
 		if authHeader == "" {
 			if realmHeader != "" {
@@ -93,14 +117,13 @@ func basicAuthForRealm(callback func(*fiber.Ctx, string, string, string) Result,
 	}
 }
 
-// BasicAuth Makes BasicAuth function for empty realm
+// BasicAuth wraps basicAuthForRealm with an empty realm
 func BasicAuth(callback func(*fiber.Ctx, string, string, string) Result) fiber.Handler {
 	return basicAuthForRealm(callback, "")
 }
 
-// BasicAuthEmptyRealm Makes BasicAuth function for empty realm
+// BasicAuthEmptyRealm is kept for the legacy SMS desktop-app route only
 func BasicAuthEmptyRealm(context *fiber.Ctx, realm, userName, passWord string) Result {
-
 	var superUser models.SuperUser
 	err := db.Where("user_name = ?", userName).First(&superUser).Error
 	if err != nil {
@@ -124,7 +147,8 @@ func GenerateHashFromPassword(password string) (string, error) {
 	return string(hash), nil
 }
 
-// PermissionMiddleware checks if user has a specific permission
+// PermissionMiddleware validates a Bearer JWT token and optionally checks for a specific permission.
+// Uses JWT validation — no bcrypt DB lookup on every request.
 func PermissionMiddleware(permission string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		authHeader := c.Get("Authorization")
@@ -133,28 +157,24 @@ func PermissionMiddleware(permission string) fiber.Handler {
 		}
 
 		authParts := strings.SplitN(authHeader, " ", 2)
-		if len(authParts) != 2 || authParts[0] != "Basic" {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		if len(authParts) != 2 || authParts[0] != "Bearer" {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized: expected Bearer token"})
 		}
 
-		payload, _ := base64.StdEncoding.DecodeString(authParts[1])
-		pair := strings.SplitN(string(payload), ":", 2)
-		if len(pair) != 2 {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		superUser, err := ValidateJWTToken(authParts[1])
+		if err != nil {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized: invalid or expired token"})
 		}
 
-		var superUser models.SuperUser
-		if err := db.Preload("Roles.Permissions").Where("user_name = ?", pair[0]).First(&superUser).Error; err != nil {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
-		}
-
-		// Check password (simplified, should ideally reuse logic)
-		if err := bcrypt.CompareHashAndPassword([]byte(superUser.PassWord), []byte(pair[1])); err != nil {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+		// Reload with roles/permissions for permission check
+		if permission != "" {
+			if err := db.Preload("Roles.Permissions").Where("id = ?", superUser.ID).First(superUser).Error; err != nil {
+				return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+			}
 		}
 
 		// Store user in context
-		c.Locals("user", &superUser)
+		c.Locals("user", superUser)
 
 		// Check permission
 		if permission != "" {

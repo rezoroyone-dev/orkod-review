@@ -79,8 +79,8 @@ func Setup(app *fiber.App) {
 		smsRoute.Use(license.CheckLicense)
 		smsRoute.Post("/allSMS", sms.GetAllSMS)
 
-		// enabling auth for private routes
-		api.Use(auth.BasicAuth(auth.BasicAuthEmptyRealm))
+		// enabling auth for private routes — Bearer JWT token (no bcrypt on every request)
+		api.Use(auth.BearerAuth())
 		// enabling license checks for each request
 		api.Use(license.CheckLicense)
 

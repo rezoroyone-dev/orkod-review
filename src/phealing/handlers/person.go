@@ -103,7 +103,7 @@ func UpdatePerson(c *fiber.Ctx) error {
 	firstName := person.FirstName
 	lastName := person.LastName
 
-	err := db.Where("UPPER(first_name) LIKE UPPER(?) AND UPPER(last_name) LIKE UPPER(?) AND id != ?", firstName, lastName, id).First(&existingPerson).Error
+	err := db.Where("first_name ILIKE ? AND last_name ILIKE ? AND id != ?", firstName, lastName, id).First(&existingPerson).Error
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
@@ -146,7 +146,7 @@ func CreatePerson(c *fiber.Ctx) error {
 	firstName := person.FirstName
 	lastName := person.LastName
 
-	err := db.Model(&models.Person{}).Where("UPPER(first_name) LIKE UPPER(?) AND UPPER(last_name) LIKE UPPER(?)", firstName, lastName).First(&existingPerson).Error
+	err := db.Model(&models.Person{}).Where("first_name ILIKE ? AND last_name ILIKE ?", firstName, lastName).First(&existingPerson).Error
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
@@ -246,7 +246,7 @@ func Search(c *fiber.Ctx) error {
 	}
 	query := queryInfo.Query + "%"
 	var persons []models.Person
-	if err := db.Where("UPPER(first_name) LIKE UPPER(?)", query).Or("UPPER(last_name) LIKE UPPER(?)", query).Find(&persons).Error; err != nil {
+	if err := db.Where("first_name ILIKE ?", query).Or("last_name ILIKE ?", query).Find(&persons).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}

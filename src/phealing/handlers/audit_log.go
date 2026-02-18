@@ -8,7 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-// GetAuditLogs returns all audit logs for the admin
+// GetAuditLogs returns audit logs for the admin with pagination via ?page=1&limit=100
 func GetAuditLogs(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
@@ -17,15 +17,33 @@ func GetAuditLogs(c *fiber.Ctx) error {
 		})
 	}
 
+	page := c.QueryInt("page", 1)
+	limit := c.QueryInt("limit", 100)
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 || limit > 500 {
+		limit = 100
+	}
+	offset := (page - 1) * limit
+
+	var total int64
+	db.Model(&models.AuditLog{}).Count(&total)
+
 	var logs []models.AuditLog
-	if err := db.Order("created_at desc").Find(&logs).Error; err != nil {
+	if err := db.Order("created_at desc").Limit(limit).Offset(offset).Find(&logs).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: fetching audit logs: " + err.Error(),
 		})
 	}
 
-	return c.JSON(logs)
+	return c.JSON(fiber.Map{
+		"data":  logs,
+		"total": total,
+		"page":  page,
+		"limit": limit,
+	})
 }
 
 // DeleteAuditLog deletes an audit log entry

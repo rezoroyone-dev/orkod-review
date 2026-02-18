@@ -7,3 +7,4 @@ dist/
 vendor/
 *.log
 *.exe
+*.backup

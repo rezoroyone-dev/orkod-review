@@ -1,5 +1,5 @@
 ### Build and install packages
-FROM golang:1.15.7-alpine as build-go
+FROM golang:1.21-alpine as build-go
 RUN apk add git
 
 COPY ./src/phealing /opt/PhealingServer/code

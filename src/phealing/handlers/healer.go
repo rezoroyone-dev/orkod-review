@@ -135,21 +135,41 @@ func GetHealer(c *fiber.Ctx) error {
 	return c.JSON(healer)
 }
 
-// GetAllHealers .....
+// GetAllHealers ..... supports pagination via ?page=1&limit=50
 func GetAllHealers(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	var results []result
+
+	page := c.QueryInt("page", 1)
+	limit := c.QueryInt("limit", 200) // healers list is typically small; default 200
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 || limit > 500 {
+		limit = 200
+	}
+	offset := (page - 1) * limit
+
 	selectStatment := "healers.id,healers.level, persons.id as person_id, persons.first_name, persons.last_name, persons.phone"
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
-	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Scan(&results).Error
+
+	var total int64
+	db.Table("persons").Joins(joinStatment).Count(&total)
+
+	var results []result
+	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Limit(limit).Offset(offset).Scan(&results).Error
 	if err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	return c.JSON(results)
+	return c.JSON(fiber.Map{
+		"data":  results,
+		"total": total,
+		"page":  page,
+		"limit": limit,
+	})
 }
 
 // FindHealers .....
@@ -177,7 +197,7 @@ func FindHealers(c *fiber.Ctx) error {
 
 	var results []result
 
-	if err := db.Table("persons").Select("healers.id as id, healers.level, persons.id as person_id,persons.first_name,persons.last_name,persons.phone").Joins("inner join healers on healers.person_id = persons.id").Where("UPPER(first_name) LIKE UPPER(?)", query).Or("UPPER(last_name) LIKE UPPER(?)", query).Scan(&results).Error; err != nil {
+	if err := db.Table("persons").Select("healers.id as id, healers.level, persons.id as person_id,persons.first_name,persons.last_name,persons.phone").Joins("inner join healers on healers.person_id = persons.id").Where("first_name ILIKE ?", query).Or("last_name ILIKE ?", query).Scan(&results).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}

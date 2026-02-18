@@ -3,6 +3,7 @@ package database
 import (
 	"PranicServer/models"
 	"errors"
+	"os"
 	"time"
 
 	"github.com/jinzhu/gorm"
@@ -10,8 +11,9 @@ import (
 
 // MigrateDB :Migrate the schema
 func MigrateDB(db *gorm.DB) {
-	dropAllTables := false
-	// createDemoData := false
+	// dropAllTables is controlled by the DROP_ALL_TABLES env var.
+	// It must be explicitly set to "true" to take effect — never enabled by default.
+	dropAllTables := os.Getenv("DROP_ALL_TABLES") == "true"
 
 	if dropAllTables {
 		db.DropTableIfExists(&models.ScheduleSicknessNature{})

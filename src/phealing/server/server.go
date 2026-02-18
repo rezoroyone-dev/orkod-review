@@ -4,6 +4,7 @@ import (
 	"PranicServer/config"
 	"PranicServer/logger"
 	"PranicServer/routes"
+	"os"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -28,8 +29,16 @@ func Start(configParams *config.ParamsStruct) {
 
 	// Add middleware
 	app.Use(recover.New())
+
+	// CORS: load allowed origins from CORS_ALLOWED_ORIGINS env var.
+	// In production set this to your actual domain (e.g. "https://yourdomain.com").
+	// Falls back to localhost origins for local development only.
+	corsOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
+	if corsOrigins == "" {
+		corsOrigins = "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173,http://127.0.0.1:9091,http://127.0.0.1:8080"
+	}
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173,http://127.0.0.1:9091,http://127.0.0.1:8080",
+		AllowOrigins:     corsOrigins,
 		AllowMethods:     "GET,POST,DELETE,HEAD,OPTIONS",
 		AllowHeaders:     "Access-control-allow-origin,Access-Control-Allow-Headers,authorization,Origin,Content-Length,Content-Type",
 		ExposeHeaders:    "Content-Length",
