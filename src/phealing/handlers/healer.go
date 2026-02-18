@@ -59,15 +59,22 @@ func DeleteHealer(c *fiber.Ctx) error {
 // okToDelete performs pre delete validation checks, if healer has entries in any of these tables: Treatment, Documents, schedule etc...
 func okToDeleteHealer(healer models.Healer) (bool, error) {
 	db := database.GetConnection()
-	var treatment models.Treatment
-	var schedule models.Schedule
 
-	err := db.Where("healer_id = ?", healer.ID).First(&treatment).Error
+	// Treatments are now linked via the treatments_healers join table
+	var treatmentHealer models.TreatmentHealer
+	err := db.Where("healer_id = ?", healer.ID).First(&treatmentHealer).Error
 	if err != nil && !gorm.IsRecordNotFoundError(err) {
 		return false, err
 	}
 
-	if treatment.ID > 0 || schedule.ID > 0 {
+	// Schedules are now linked via the schedule_healers join table
+	var scheduleHealer models.ScheduleHealer
+	err = db.Where("healer_id = ?", healer.ID).First(&scheduleHealer).Error
+	if err != nil && !gorm.IsRecordNotFoundError(err) {
+		return false, err
+	}
+
+	if treatmentHealer.HealerID > 0 || scheduleHealer.HealerID > 0 {
 		return false, nil
 	}
 	return true, nil
