@@ -1,26 +1,26 @@
 package models
 
 import (
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 // Role represents a user role
 type Role struct {
-	ID          uint32       `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
-	Name        string       `json:"name" gorm:"unique;not null"`
+	ID          uint32       `json:"id" gorm:"primaryKey;autoIncrement"`
+	Name        string       `json:"name" gorm:"uniqueIndex;not null"`
 	Permissions []Permission `json:"permissions" gorm:"many2many:role_permissions"`
 }
 
 // Permission represents a specific action that can be performed
 type Permission struct {
-	ID   uint32 `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
-	Name string `json:"name" gorm:"unique;not null"`
+	ID   uint32 `json:"id" gorm:"primaryKey;autoIncrement"`
+	Name string `json:"name" gorm:"uniqueIndex;not null"`
 }
 
 // RolePermission join table
 type RolePermission struct {
-	RoleID       uint32 `gorm:"primary_key"`
-	PermissionID uint32 `gorm:"primary_key"`
+	RoleID       uint32 `gorm:"primaryKey"`
+	PermissionID uint32 `gorm:"primaryKey"`
 }
 
 // TableName sets the table name

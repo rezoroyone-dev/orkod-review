@@ -6,18 +6,18 @@ import (
 	"log"
 	"strconv"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // CreateTreatment ....
-func CreateTreatment(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func CreateTreatment(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var treatment models.Treatment
 
-	if err := c.BodyParser(&treatment); err != nil {
+	if err := c.Bind().Body(&treatment); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing Treatment: " + err.Error()})
 	}
@@ -35,8 +35,8 @@ func CreateTreatment(c *fiber.Ctx) error {
 }
 
 // GetTreatments for a specific user id
-func GetTreatments(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetTreatments(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -53,8 +53,8 @@ func GetTreatments(c *fiber.Ctx) error {
 }
 
 // GetTreatment .....
-func GetTreatment(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetTreatment(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -77,7 +77,7 @@ func GetTreatment(c *fiber.Ctx) error {
 }
 
 // DeleteTreatment delets a Treatment given its id
-func DeleteTreatment(c *fiber.Ctx) error {
+func DeleteTreatment(c fiber.Ctx) error {
 	var strID = c.Params("id")
 	if len(strID) == 0 {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "id value is empty"})
@@ -89,7 +89,7 @@ func DeleteTreatment(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing string id value to uint32" + err.Error()})
 	}
 
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -107,14 +107,14 @@ func DeleteTreatment(c *fiber.Ctx) error {
 }
 
 // UpdateTreatment ... updates a Treatment
-func UpdateTreatment(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func UpdateTreatment(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var treatment models.Treatment
 
-	if err := c.BodyParser(&treatment); err != nil {
+	if err := c.Bind().Body(&treatment); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing Treatment: " + err.Error()})
 	}
@@ -126,10 +126,10 @@ func UpdateTreatment(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Treatment not found"})
 	}
 
-	if assoc := tx.Model(&dbTreatment).Association("Healers").Replace(treatment.Healers); assoc.Error != nil {
+	if err := tx.Model(&dbTreatment).Association("Healers").Replace(treatment.Healers); err != nil {
 		tx.Rollback()
-		log.Println("Error updating healers for Treatment: ", assoc.Error)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers for Treatment: " + assoc.Error.Error()})
+		log.Println("Error updating healers for Treatment: ", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers for Treatment: " + err.Error()})
 	}
 
 	if err := tx.Save(&treatment).Error; err != nil {

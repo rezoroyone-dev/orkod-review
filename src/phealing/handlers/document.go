@@ -12,12 +12,12 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // DeleteDocument ....
-func DeleteDocument(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteDocument(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -50,14 +50,14 @@ func DeleteDocument(c *fiber.Ctx) error {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to delete document record: " + err.Error()})
 	}
-	
+
 	return c.JSON(fiber.Map{"id #" + id: "deleted"})
 }
 
 // UploadDocuments uploads files to server, each file is stored under
 // ./uploadedFiles/YEAR/MONTH/DAY/DocumentID
-func UploadDocuments(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func UploadDocuments(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -115,8 +115,8 @@ func UploadDocuments(c *fiber.Ctx) error {
 }
 
 // GetDocument ....
-func GetDocument(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetDocument(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -132,8 +132,8 @@ func GetDocument(c *fiber.Ctx) error {
 }
 
 // GetDocumentsByPersonID Gets all Documents for a specific user .....
-func GetDocumentsByPersonID(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetDocumentsByPersonID(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -149,8 +149,8 @@ func GetDocumentsByPersonID(c *fiber.Ctx) error {
 }
 
 // GetDocuments Gets All Documents .....
-func GetDocuments(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetDocuments(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}

@@ -6,18 +6,17 @@ import (
 
 // Treatment is the database table
 type Treatment struct {
-	// gorm.Model
-	ID         uint32    `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
+	ID         uint32    `json:"id" gorm:"primaryKey;autoIncrement"`
 	PersonID   uint32    `json:"personID" gorm:"column:person_id"`
-	Healers    []Healer  `json:"healers" gorm:"many2many:treatments_healers;REFERENCES treatments_healers(treatment_id)"`
-	Nature     uint32    `json:"nature" gorm:"required;Not Null"` // treatment nature de soin, description
-	Diagnostic uint32    `json:"diagnostic" gorm:"required;Not Null"`
-	Status     string    `json:"status" gorm:"required;Not Null"` // closed open inprogress
+	Healers    []Healer  `json:"healers" gorm:"many2many:treatments_healers"`
+	Nature     uint32    `json:"nature" gorm:"not null"`
+	Diagnostic uint32    `json:"diagnostic" gorm:"not null"`
+	Status     string    `json:"status" gorm:"not null"`
 	Comment    string    `json:"comment"`
-	StartDate  time.Time `json:"startDate" gorm:"column:start_date;required;Not Null"`
-	StartTime  string    `json:"startTime" gorm:"column:start_time;required;Not Null"`
-	TotalCost  float32   `json:"totalCost" gorm:"column:total_cost;required;Not Null"`
-	Payed      float32   `json:"payed" gorm:"required;Not Null"`
+	StartDate  time.Time `json:"startDate" gorm:"column:start_date;not null"`
+	StartTime  string    `json:"startTime" gorm:"column:start_time;not null"`
+	TotalCost  float32   `json:"totalCost" gorm:"column:total_cost;not null"`
+	Payed      float32   `json:"payed" gorm:"not null"`
 	Mode       string    `json:"mode"`
 }
 

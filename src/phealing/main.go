@@ -10,7 +10,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 var db *gorm.DB
@@ -37,11 +37,10 @@ func init() {
 }
 
 func main() {
+	// GORM v2 manages the connection pool internally — no db.Close() needed.
 
-	defer db.Close()
-
-	// scheduler implementaion
-	ticker := time.NewTicker(time.Hour * 24) //Hour
+	// scheduler implementation
+	ticker := time.NewTicker(time.Hour * 24)
 	go func() {
 		for range ticker.C {
 			license.PerformLicenseChecks()

@@ -5,20 +5,20 @@ import (
 	"PranicServer/models"
 	"log"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // GetAuditLogs returns audit logs for the admin with pagination via ?page=1&limit=100
-func GetAuditLogs(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetAuditLogs(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
 		})
 	}
 
-	page := c.QueryInt("page", 1)
-	limit := c.QueryInt("limit", 100)
+	page := fiber.Query[int](c, "page", 1)
+	limit := fiber.Query[int](c, "limit", 100)
 	if page < 1 {
 		page = 1
 	}
@@ -47,8 +47,8 @@ func GetAuditLogs(c *fiber.Ctx) error {
 }
 
 // DeleteAuditLog deletes an audit log entry
-func DeleteAuditLog(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteAuditLog(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",

@@ -14,13 +14,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/jinzhu/gorm"
+	"github.com/gofiber/fiber/v3"
+	"gorm.io/gorm"
 )
 
 // DeleteMeditation ....
-func DeleteMeditation(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteMeditation(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error: can not access database, please try again later"})
 	}
@@ -40,9 +40,9 @@ func DeleteMeditation(c *fiber.Ctx) error {
 }
 
 // SaveMeditation ....
-func SaveMeditation(c *fiber.Ctx) error {
+func SaveMeditation(c fiber.Ctx) error {
 	var err error
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -77,7 +77,7 @@ func SaveMeditation(c *fiber.Ctx) error {
 	} else {
 		// Fallback to JSON
 		var jsonMed models.Meditation
-		if err := c.BodyParser(&jsonMed); err == nil {
+		if err := c.Bind().Body(&jsonMed); err == nil {
 			meditationID = int(jsonMed.ID)
 			name = jsonMed.Name
 			path = jsonMed.Path
@@ -161,13 +161,13 @@ func SaveMeditation(c *fiber.Ctx) error {
 }
 
 // Saves the file to server OS file system
-func saveFile(meditationFile *multipart.FileHeader, serverFullFileName string, c *fiber.Ctx) {
+func saveFile(meditationFile *multipart.FileHeader, serverFullFileName string, c fiber.Ctx) {
 	if err := c.SaveFile(meditationFile, serverFullFileName); err != nil {
 		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Error during storing files to server file system")
 	}
 }
 
-func saveLink(meditation *models.Meditation, c *fiber.Ctx, tx *gorm.DB) error {
+func saveLink(meditation *models.Meditation, c fiber.Ctx, tx *gorm.DB) error {
 	if strings.TrimSpace(meditation.Path) == "" { // empty links are not allowed here
 		return fmt.Errorf("Empty links are not allowed")
 	}
@@ -184,7 +184,7 @@ func saveLink(meditation *models.Meditation, c *fiber.Ctx, tx *gorm.DB) error {
 }
 
 // ServeMultimediaFiles .... . . .
-func ServeMultimediaFiles(c *fiber.Ctx) error {
+func ServeMultimediaFiles(c fiber.Ctx) error {
 	path := c.Params("*")
 	parentDir := config.GetDataRoot()
 	pathSep := utilities.GetPathSeparator()
@@ -202,8 +202,8 @@ func ServeMultimediaFiles(c *fiber.Ctx) error {
 }
 
 // GetMeditation ...
-func GetMeditation(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetMeditation(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error: can not access database, please try again later"})
@@ -219,8 +219,8 @@ func GetMeditation(c *fiber.Ctx) error {
 }
 
 // GetAllMeditations collects all meditations in database
-func GetAllMeditations(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetAllMeditations(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not acess database, please try again later"})
 	}

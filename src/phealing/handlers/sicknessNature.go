@@ -6,13 +6,13 @@ import (
 	"PranicServer/resources"
 	"PranicServer/services"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // GetSicknessNatures returns the list of sickness natures by language
-func GetSicknessNatures(c *fiber.Ctx) error {
+func GetSicknessNatures(c fiber.Ctx) error {
 	var err error
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -22,7 +22,7 @@ func GetSicknessNatures(c *fiber.Ctx) error {
 	}
 	var queryInfo QueryInfo
 
-	err = c.BodyParser(&queryInfo)
+	err = c.Bind().Body(&queryInfo)
 	logger.CatchJSONError(fiber.StatusBadRequest, c, err, "Failed to parse language from client")
 	if err != nil {
 		return nil
@@ -36,7 +36,7 @@ func GetSicknessNatures(c *fiber.Ctx) error {
 }
 
 // GetProtocolPDF returns the pdf file contents for a specific language and pdf file name
-func GetProtocolPDF(c *fiber.Ctx) error {
+func GetProtocolPDF(c fiber.Ctx) error {
 	var err error
 
 	type QueryInfo struct {
@@ -45,7 +45,7 @@ func GetProtocolPDF(c *fiber.Ctx) error {
 	}
 	var queryInfo QueryInfo
 
-	err = c.BodyParser(&queryInfo)
+	err = c.Bind().Body(&queryInfo)
 	logger.CatchJSONError(fiber.StatusBadRequest, c, err, "Failed to parse protocol request from client")
 	if err != nil {
 		return nil

@@ -6,12 +6,12 @@ import (
 	"log"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // SaveContactMessage handles the public submission of a contact form
-func SaveContactMessage(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func SaveContactMessage(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -19,7 +19,7 @@ func SaveContactMessage(c *fiber.Ctx) error {
 	}
 
 	var message models.ContactMessage
-	if err := c.BodyParser(&message); err != nil {
+	if err := c.Bind().Body(&message); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: parsing message data: " + err.Error(),
@@ -40,8 +40,8 @@ func SaveContactMessage(c *fiber.Ctx) error {
 }
 
 // GetContactMessages returns all contact messages for the admin
-func GetContactMessages(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetContactMessages(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -60,8 +60,8 @@ func GetContactMessages(c *fiber.Ctx) error {
 }
 
 // DeleteContactMessage deletes a contact message
-func DeleteContactMessage(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteContactMessage(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -80,8 +80,8 @@ func DeleteContactMessage(c *fiber.Ctx) error {
 }
 
 // MarkContactMessageAsRead marks a message as read
-func MarkContactMessageAsRead(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func MarkContactMessageAsRead(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",

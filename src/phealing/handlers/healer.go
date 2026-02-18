@@ -3,11 +3,12 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"errors"
 	"fmt"
 	"log"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/jinzhu/gorm"
+	"github.com/gofiber/fiber/v3"
+	"gorm.io/gorm"
 )
 
 // Result is the response data sent to client with healer info collected from two tables
@@ -21,8 +22,8 @@ type result struct {
 }
 
 // DeleteHealer ....
-func DeleteHealer(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteHealer(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -37,7 +38,7 @@ func DeleteHealer(c *fiber.Ctx) error {
 	}
 
 	// check first for any relatioed table entries before delete
-	ok, err := okToDeleteHealer(healer)
+	ok, err := okToDeleteHealer(db, healer)
 	if err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
@@ -56,21 +57,19 @@ func DeleteHealer(c *fiber.Ctx) error {
 	return c.JSON(fiber.Map{"id #" + id: "deleted"})
 }
 
-// okToDelete performs pre delete validation checks, if healer has entries in any of these tables: Treatment, Documents, schedule etc...
-func okToDeleteHealer(healer models.Healer) (bool, error) {
-	db := database.GetConnection()
-
+// okToDeleteHealer performs pre delete validation checks, if healer has entries in any of these tables: Treatment, Documents, schedule etc...
+func okToDeleteHealer(db *gorm.DB, healer models.Healer) (bool, error) {
 	// Treatments are now linked via the treatments_healers join table
 	var treatmentHealer models.TreatmentHealer
 	err := db.Where("healer_id = ?", healer.ID).First(&treatmentHealer).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return false, err
 	}
 
 	// Schedules are now linked via the schedule_healers join table
 	var scheduleHealer models.ScheduleHealer
 	err = db.Where("healer_id = ?", healer.ID).First(&scheduleHealer).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return false, err
 	}
 
@@ -81,13 +80,13 @@ func okToDeleteHealer(healer models.Healer) (bool, error) {
 }
 
 // CreateHealer ....
-func CreateHealer(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func CreateHealer(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var newHealer models.Healer
-	if err := c.BodyParser(&newHealer); err != nil {
+	if err := c.Bind().Body(&newHealer); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing newHealer information: " + err.Error()})
 	}
@@ -110,8 +109,8 @@ func CreateHealer(c *fiber.Ctx) error {
 }
 
 // GetHealer ...
-func GetHealer(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetHealer(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
@@ -119,7 +118,7 @@ func GetHealer(c *fiber.Ctx) error {
 	var userInfo struct {
 		ID uint32 `json:"id"`
 	}
-	if err := c.BodyParser(&userInfo); err != nil {
+	if err := c.Bind().Body(&userInfo); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing Healer ID: " + err.Error()})
 	}
@@ -136,14 +135,14 @@ func GetHealer(c *fiber.Ctx) error {
 }
 
 // GetAllHealers ..... supports pagination via ?page=1&limit=50
-func GetAllHealers(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetAllHealers(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
-	page := c.QueryInt("page", 1)
-	limit := c.QueryInt("limit", 200) // healers list is typically small; default 200
+	page := fiber.Query[int](c, "page", 1)
+	limit := fiber.Query[int](c, "limit", 200) // healers list is typically small; default 200
 	if page < 1 {
 		page = 1
 	}
@@ -173,8 +172,8 @@ func GetAllHealers(c *fiber.Ctx) error {
 }
 
 // FindHealers .....
-func FindHealers(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func FindHealers(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -184,7 +183,7 @@ func FindHealers(c *fiber.Ctx) error {
 	}
 	var queryInfo QueryInfo
 
-	if err := c.BodyParser(&queryInfo); err != nil {
+	if err := c.Bind().Body(&queryInfo); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing search query: " + err.Error()})
 	}

@@ -3,15 +3,16 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"errors"
 	"log"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/jinzhu/gorm"
+	"github.com/gofiber/fiber/v3"
+	"gorm.io/gorm"
 )
 
 // DeletePerson ....
-func DeletePerson(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeletePerson(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -25,7 +26,7 @@ func DeletePerson(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	ok, err := okToDelete(person)
+	ok, err := okToDelete(db, person)
 	if err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
@@ -42,14 +43,13 @@ func DeletePerson(c *fiber.Ctx) error {
 }
 
 // okToDelete performs pre delete validation checks, if person has entries in any of these tables: Treatment, Documents, schedule,Healer etc...
-func okToDelete(person models.Person) (bool, error) {
-	db := database.GetConnection()
+func okToDelete(db *gorm.DB, person models.Person) (bool, error) {
 	var treatment models.Treatment
 	var document models.Document
 	var healer models.Healer
 
 	err := db.Where("person_id = ?", person.ID).First(&treatment).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return false, err
 	}
 	// persons_schedules is a join table
@@ -60,12 +60,12 @@ func okToDelete(person models.Person) (bool, error) {
 	}
 
 	err = db.Where("person_id = ?", person.ID).First(&document).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return false, err
 	}
 
 	err = db.Where("person_id = ?", person.ID).First(&healer).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return false, err
 	}
 
@@ -76,8 +76,8 @@ func okToDelete(person models.Person) (bool, error) {
 }
 
 // UpdatePerson ....
-func UpdatePerson(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func UpdatePerson(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -91,7 +91,7 @@ func UpdatePerson(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	if err := c.BodyParser(&person); err != nil {
+	if err := c.Bind().Body(&person); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "Unable to bind incoming user information: " + err.Error(),
@@ -104,7 +104,7 @@ func UpdatePerson(c *fiber.Ctx) error {
 	lastName := person.LastName
 
 	err := db.Where("first_name ILIKE ? AND last_name ILIKE ? AND id != ?", firstName, lastName, id).First(&existingPerson).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
@@ -125,8 +125,8 @@ func UpdatePerson(c *fiber.Ctx) error {
 }
 
 // CreatePerson ....
-func CreatePerson(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func CreatePerson(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -134,7 +134,7 @@ func CreatePerson(c *fiber.Ctx) error {
 	}
 	var person models.Person
 
-	if err := c.BodyParser(&person); err != nil {
+	if err := c.Bind().Body(&person); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: parsing person data: " + err.Error(),
@@ -147,7 +147,7 @@ func CreatePerson(c *fiber.Ctx) error {
 	lastName := person.LastName
 
 	err := db.Model(&models.Person{}).Where("first_name ILIKE ? AND last_name ILIKE ?", firstName, lastName).First(&existingPerson).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
@@ -168,8 +168,8 @@ func CreatePerson(c *fiber.Ctx) error {
 }
 
 // GetPerson ...
-func GetPerson(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetPerson(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		log.Println("ERROR: Can not access database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
@@ -186,16 +186,16 @@ func GetPerson(c *fiber.Ctx) error {
 }
 
 // GetPersons ..... supports pagination via ?page=1&limit=50
-func GetPersons(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetPersons(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
 		})
 	}
 
-	page := c.QueryInt("page", 1)
-	limit := c.QueryInt("limit", 50)
+	page := fiber.Query[int](c, "page", 1)
+	limit := fiber.Query[int](c, "limit", 50)
 	if page < 1 {
 		page = 1
 	}
@@ -220,8 +220,8 @@ func GetPersons(c *fiber.Ctx) error {
 }
 
 // Search .....
-func Search(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func Search(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -233,7 +233,7 @@ func Search(c *fiber.Ctx) error {
 	}
 	var queryInfo QueryInfo
 
-	if err := c.BodyParser(&queryInfo); err != nil {
+	if err := c.Bind().Body(&queryInfo); err != nil {
 		log.Println("Error parsing search query: ", err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "Error parsing search query: " + err.Error(),

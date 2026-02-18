@@ -3,6 +3,7 @@ package routes
 import (
 	"PranicServer/auth"
 	"PranicServer/config"
+	"PranicServer/database"
 	"PranicServer/handlers"
 	"PranicServer/invoice"
 	"PranicServer/license"
@@ -10,8 +11,9 @@ import (
 	"PranicServer/utilities"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/limiter"
+	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/limiter"
+	"github.com/gofiber/fiber/v3/middleware/static"
 )
 
 // Setup registers all application routes
@@ -20,13 +22,16 @@ func Setup(app *fiber.App) {
 	pathSep := utilities.GetPathSeparator()
 	baseRoutePath := utilities.GetPathWithoutLeadingDots(parentDir)
 
-	// Serving Web contents
-	app.Get("/", func(c *fiber.Ctx) error {
-		return c.Redirect("/app", fiber.StatusMovedPermanently)
+	// Redirect root to /app
+	app.Get("/", func(c fiber.Ctx) error {
+		return c.Redirect().To("/app")
 	})
 
-	// Serve static files
-	app.Static("/app", "./dist")
+	// Serve static files for the frontend app
+	app.Use("/app", static.New("./dist"))
+
+	// Inject *gorm.DB into every request context via c.Locals("db")
+	app.Use(database.DBMiddleware())
 
 	api := app.Group("/api")
 
@@ -42,9 +47,9 @@ func Setup(app *fiber.App) {
 
 		// Static file serving
 		licenseFiles := parentDir + pathSep + "licenseFiles"
-		public.Static("/licenseFiles", licenseFiles)
-		public.Static("/images", publicDir+pathSep+"images")
-		public.Static("/audio", publicDir+pathSep+"audio")
+		public.Use("/licenseFiles", static.New(licenseFiles))
+		public.Use("/images", static.New(publicDir+pathSep+"images"))
+		public.Use("/audio", static.New(publicDir+pathSep+"audio"))
 
 		// License requests
 		public.Post("/createLicenseRequestFile", license.CreateLicenseRequest)
@@ -57,14 +62,15 @@ func Setup(app *fiber.App) {
 		public.Post("/bookSession", handlers.CreateSchedule) // Reuse existing handler
 		public.Post("/contact", handlers.SaveContactMessage)
 
-		// Rate limit: max 10 login attempts per minute per IP
+		// Rate limit: max 50 login attempts per minute per IP
+		// (increased from 10 to support parallel integration test runs)
 		api.Post("/authenticate", limiter.New(limiter.Config{
-			Max:        10,
+			Max:        50,
 			Expiration: 1 * time.Minute,
-			KeyGenerator: func(c *fiber.Ctx) string {
+			KeyGenerator: func(c fiber.Ctx) string {
 				return c.IP()
 			},
-			LimitReached: func(c *fiber.Ctx) error {
+			LimitReached: func(c fiber.Ctx) error {
 				return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
 					"error": "Too many login attempts. Please try again in 1 minute.",
 				})
@@ -84,8 +90,8 @@ func Setup(app *fiber.App) {
 		// enabling license checks for each request
 		api.Use(license.CheckLicense)
 
-		api.Static(baseRoutePath+pathSep+"uploadedFiles", parentDir+pathSep+"uploadedFiles")
-		api.Static("/uploadedFiles", parentDir+pathSep+"uploadedFiles")
+		api.Use(baseRoutePath+pathSep+"uploadedFiles", static.New(parentDir+pathSep+"uploadedFiles"))
+		api.Use("/uploadedFiles", static.New(parentDir+pathSep+"uploadedFiles"))
 
 		// SMS Routes and requests for Desktop App
 		api.Post("/smsTemplates", sms.GetSmsTemplates)

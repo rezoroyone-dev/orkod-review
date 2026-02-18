@@ -5,12 +5,12 @@ import (
 	"PranicServer/models"
 	"PranicServer/utilities"
 	"fmt"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // GetHealerAvailability returns availability for a specific healer
-func GetHealerAvailability(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetHealerAvailability(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	healerID := c.Params("healerID")
 	var availabilities []models.HealerAvailability
 	db.Where("healer_id = ?", healerID).Find(&availabilities)
@@ -18,12 +18,12 @@ func GetHealerAvailability(c *fiber.Ctx) error {
 }
 
 // SaveHealerAvailability saves or updates availability for a healer
-func SaveHealerAvailability(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func SaveHealerAvailability(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	healerID := c.Params("healerID")
-	
+
 	var availabilities []models.HealerAvailability
-	if err := c.BodyParser(&availabilities); err != nil {
+	if err := c.Bind().Body(&availabilities); err != nil {
 		return c.Status(400).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -42,14 +42,14 @@ func SaveHealerAvailability(c *fiber.Ctx) error {
 }
 
 // GetAvailableHealers returns healers that have configured availability
-func GetAvailableHealers(c *fiber.Ctx) error {
-	db := database.GetConnection()
-	
+func GetAvailableHealers(c fiber.Ctx) error {
+	db := database.GetDB(c)
+
 	var results []result
 	selectStatment := "healers.id, healers.level, persons.id as person_id, persons.first_name, persons.last_name, persons.phone"
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
 	availabilityJoin := "INNER JOIN healer_availabilities ON healer_availabilities.healer_id = healers.id"
-	
+
 	err := db.Table("persons").
 		Select(selectStatment).
 		Joins(joinStatment).
@@ -57,11 +57,11 @@ func GetAvailableHealers(c *fiber.Ctx) error {
 		Where("healer_availabilities.is_active = ?", true).
 		Group("healers.id, healers.level, persons.id, persons.first_name, persons.last_name, persons.phone").
 		Scan(&results).Error
-		
+
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
-	
+
 	return c.JSON(results)
 }
 

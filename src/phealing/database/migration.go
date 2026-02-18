@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 // MigrateDB :Migrate the schema
@@ -16,43 +16,46 @@ func MigrateDB(db *gorm.DB) {
 	dropAllTables := os.Getenv("DROP_ALL_TABLES") == "true"
 
 	if dropAllTables {
-		db.DropTableIfExists(&models.ScheduleSicknessNature{})
-		db.DropTableIfExists(&models.SicknessNature{})
-		db.DropTableIfExists(&models.PersonSchedule{})
-		db.DropTableIfExists(&models.ScheduleHealer{})
-		db.DropTableIfExists(&models.TreatmentHealer{})
-		db.DropTableIfExists(&models.ScheduleMeditation{})
-		db.DropTableIfExists(&models.Schedule{})
-		db.DropTableIfExists(&models.Treatment{})
-		db.DropTableIfExists(&models.Document{})
-		db.DropTableIfExists(&models.Healer{})
-		db.DropTableIfExists(&models.HealerAvailability{})
-		db.DropTableIfExists(&models.RolePermission{})
-		db.DropTableIfExists(&models.Role{})
-		db.DropTableIfExists(&models.Permission{})
-		db.DropTableIfExists(&models.SuperUser{})
-		db.DropTableIfExists(&models.Center{})
-		db.DropTableIfExists(&models.Person{})
-		db.DropTableIfExists(&models.Meditation{})
-		db.DropTableIfExists(&models.AuditLog{})
-		db.DropTableIfExists(&models.ContactMessage{})
+		db.Migrator().DropTable(
+			&models.ScheduleSicknessNature{},
+			&models.SicknessNature{},
+			&models.PersonSchedule{},
+			&models.ScheduleHealer{},
+			&models.TreatmentHealer{},
+			&models.ScheduleMeditation{},
+			&models.Schedule{},
+			&models.Treatment{},
+			&models.Document{},
+			&models.Healer{},
+			&models.HealerAvailability{},
+			&models.RolePermission{},
+			&models.Role{},
+			&models.Permission{},
+			&models.SuperUser{},
+			&models.Center{},
+			&models.Person{},
+			&models.Meditation{},
+			&models.AuditLog{},
+			&models.ContactMessage{},
+		)
 	}
 
 	db.AutoMigrate(&models.Person{})
 	db.AutoMigrate(&models.Permission{})
 	db.AutoMigrate(&models.Role{})
-	
+
 	// Ensure redundant columns are removed if they were accidentally created
-	if db.HasTable(&models.SuperUser{}) {
-		db.Model(&models.SuperUser{}).DropColumn("first_name")
-		db.Model(&models.SuperUser{}).DropColumn("last_name")
+	if db.Migrator().HasTable(&models.SuperUser{}) {
+		db.Migrator().DropColumn(&models.SuperUser{}, "first_name")
+		db.Migrator().DropColumn(&models.SuperUser{}, "last_name")
 	}
-	if db.HasTable(&models.Schedule{}) {
-		db.Model(&models.Schedule{}).DropColumn("healer_id")
+	if db.Migrator().HasTable(&models.Schedule{}) {
+		db.Migrator().DropColumn(&models.Schedule{}, "healer_id")
 	}
-	if db.HasTable(&models.Treatment{}) {
-		db.Model(&models.Treatment{}).DropColumn("healer_id")
+	if db.Migrator().HasTable(&models.Treatment{}) {
+		db.Migrator().DropColumn(&models.Treatment{}, "healer_id")
 	}
+
 	db.AutoMigrate(&models.SuperUser{})
 	db.AutoMigrate(&models.Healer{})
 	db.AutoMigrate(&models.HealerAvailability{})
@@ -69,30 +72,6 @@ func MigrateDB(db *gorm.DB) {
 	db.AutoMigrate(&models.ScheduleSicknessNature{})
 	db.AutoMigrate(&models.AuditLog{})
 	db.AutoMigrate(&models.ContactMessage{})
-
-	if db.Dialect().GetName() != "sqlite3" {
-		// Foreign keys must be defined manually
-		db.Model(&models.SuperUser{}).AddForeignKey("role_id", "roles(id)", "RESTRICT", "RESTRICT")
-		db.Model(&models.SuperUser{}).AddForeignKey("person_id", "persons(id)", "RESTRICT", "RESTRICT")
-		db.Model(&models.Healer{}).AddForeignKey("person_id", "persons(id)", "RESTRICT", "RESTRICT")
-		db.Model(&models.HealerAvailability{}).AddForeignKey("healer_id", "healers(id)", "CASCADE", "RESTRICT")
-		
-		db.Model(&models.Treatment{}).AddForeignKey("person_id", "persons(id)", "RESTRICT", "RESTRICT")
-
-		db.Model(&models.PersonSchedule{}).AddForeignKey("person_id", "persons(id)", "RESTRICT", "RESTRICT")
-		db.Model(&models.PersonSchedule{}).AddForeignKey("schedule_id", "schedules(id)", "CASCADE", "RESTRICT")
-
-		db.Model(&models.ScheduleHealer{}).AddForeignKey("healer_id", "healers(id)", "RESTRICT", "RESTRICT")
-		db.Model(&models.ScheduleHealer{}).AddForeignKey("schedule_id", "schedules(id)", "CASCADE", "RESTRICT")
-
-		db.Model(&models.TreatmentHealer{}).AddForeignKey("healer_id", "healers(id)", "RESTRICT", "RESTRICT")
-		db.Model(&models.TreatmentHealer{}).AddForeignKey("treatment_id", "treatments(id)", "CASCADE", "RESTRICT")
-
-		db.Model(&models.ScheduleMeditation{}).AddForeignKey("schedule_id", "schedules(id)", "CASCADE", "RESTRICT")
-		db.Model(&models.ScheduleMeditation{}).AddForeignKey("meditation_id", "meditations(id)", "CASCADE", "RESTRICT")
-
-		db.Model(&models.Document{}).AddForeignKey("person_id", "persons(id)", "RESTRICT", "RESTRICT")
-	}
 }
 
 // CleanupAuditLogs removes audit logs older than 2 years

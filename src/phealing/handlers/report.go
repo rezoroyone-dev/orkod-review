@@ -10,11 +10,11 @@ import (
 
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // GetTreatmentsReportData returns table data for treatments report
-func GetTreatmentsReportData(c *fiber.Ctx) error {
+func GetTreatmentsReportData(c fiber.Ctx) error {
 
 	// TreatmentsTableEntry is the response structure for treatment report table
 	type TreatmentsTableEntry struct {
@@ -37,15 +37,10 @@ func GetTreatmentsReportData(c *fiber.Ctx) error {
 
 		HealerFN string `json:"healerFN" gorm:"column:healer_fn"`
 		HealerLN string `json:"healerLN" gorm:"column:healer_ln"`
-
-		//End        time.Time `json:"endDate,string"`
-		//DentNumber uint32      `json:"dentNumber"  gorm:"DEFAULT:0"` // N° Dent
-		//Action     string    `json:"action"`                              // treatment Action "Acte"
-		//CalendarID uint32      `json:"calendarId,string"`
 	}
 
 	var err error
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -58,7 +53,7 @@ func GetTreatmentsReportData(c *fiber.Ctx) error {
 	}
 
 	var queryData QueryData
-	if err := c.BodyParser(&queryData); err != nil {
+	if err := c.Bind().Body(&queryData); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing Treatments report query parameters:\n" + err.Error()})
 	}
 	healerID := queryData.HealerID
@@ -68,7 +63,8 @@ func GetTreatmentsReportData(c *fiber.Ctx) error {
 
 	var tableData []TreatmentsTableEntry
 	var queryStr string
-	if db.Dialect().GetName() == "postgres" {
+	// SQLite support was removed; always use PostgreSQL query
+	if true {
 		queryStr = "SELECT A.id, A.status , A.total_cost, A.payed, A.start_date,A.nature,A.diagnostic,"
 		queryStr += " STRING_AGG(B.healer_fn || ' ' || B.healer_ln, ', ') as healer_fn,"
 		queryStr += " C.first_name as patient_fn, C.last_name as patient_ln"
@@ -84,23 +80,6 @@ func GetTreatmentsReportData(c *fiber.Ctx) error {
 			queryStr += " AND EXISTS (SELECT 1 FROM treatments_healers WHERE treatment_id = A.id AND healer_id = ?)"
 		}
 		queryStr += " GROUP BY A.id, C.first_name, C.last_name"
-	} else {
-		// SQLite/MySQL fallback
-		queryStr = "SELECT A.id, A.status , A.total_cost, A.payed, A.start_date,A.nature,A.diagnostic,"
-		queryStr += " GROUP_CONCAT(B.healer_fn || ' ' || B.healer_ln, ', ') as healer_fn,"
-		queryStr += " C.first_name as patient_fn, C.last_name as patient_ln"
-		queryStr += "     FROM treatments A"
-		queryStr += " LEFT OUTER JOIN treatments_healers TH on A.id = TH.treatment_id"
-		queryStr += " LEFT OUTER JOIN (SELECT healers.id, persons.first_name as healer_fn, persons.last_name as healer_ln FROM healers JOIN persons ON healers.person_id = persons.id) B ON TH.healer_id = B.id"
-		queryStr += " LEFT OUTER JOIN persons C ON C.id = A.person_id"
-		queryStr += " WHERE A.start_date >= ? AND A.start_date <= ?"
-		if !strings.EqualFold(status, "All") {
-			queryStr += " AND UPPER(A.status) LIKE UPPER(?)"
-		}
-		if healerID != -1 {
-			queryStr += " AND EXISTS (SELECT 1 FROM treatments_healers WHERE treatment_id = A.id AND healer_id = ?)"
-		}
-		queryStr += " GROUP BY A.id"
 	}
 
 	if !strings.EqualFold(status, "All") && healerID != -1 { // -1 is for the case when no user is selected
@@ -121,7 +100,7 @@ func GetTreatmentsReportData(c *fiber.Ctx) error {
 }
 
 // GetPatientsReportData returns table data for Patients report
-func GetPatientsReportData(c *fiber.Ctx) error {
+func GetPatientsReportData(c fiber.Ctx) error {
 
 	// PatientsTableEntry is the response structure for Patients report table
 	type PatientsTableEntry struct {
@@ -130,7 +109,7 @@ func GetPatientsReportData(c *fiber.Ctx) error {
 		Phone     string `json:"phone" gorm:"column:phone"`
 	}
 	var err error
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -146,13 +125,13 @@ func GetPatientsReportData(c *fiber.Ctx) error {
 }
 
 // ExportToExcel exports data to excel file and sends back the file to client
-func ExportToExcel(c *fiber.Ctx) error {
+func ExportToExcel(c fiber.Ctx) error {
 	type QueryData struct {
 		Cels [][]string `json:"cels"`
 	}
 
 	var data QueryData
-	if err := c.BodyParser(&data); err != nil {
+	if err := c.Bind().Body(&data); err != nil {
 		logger.CatchJSONError(fiber.StatusBadRequest, c, err, "error parsing report data")
 		return nil
 	}

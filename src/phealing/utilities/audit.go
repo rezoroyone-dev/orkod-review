@@ -2,8 +2,9 @@ package utilities
 
 import (
 	"PranicServer/models"
-	"github.com/jinzhu/gorm"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 // RecordAudit saves an action to the audit log
@@ -11,10 +12,10 @@ func RecordAudit(db *gorm.DB, user *models.SuperUser, action, target string, tar
 	if db == nil {
 		return
 	}
-	
+
 	userName := "System"
 	userID := uint32(0)
-	
+
 	if user != nil {
 		userName = user.UserName
 		userID = user.ID

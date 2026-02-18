@@ -3,9 +3,10 @@ package auth
 import (
 	"PranicServer/logger"
 	"PranicServer/models"
+	"errors"
 	"log"
 
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 // SeedRolesAndPermissions ensures default roles and permissions exist
@@ -26,8 +27,10 @@ func SeedRolesAndPermissions(db *gorm.DB) {
 
 	for _, pName := range permissions {
 		var p models.Permission
-		if db.Where("name = ?", pName).First(&p).Error != nil {
-			db.Create(&models.Permission{Name: pName})
+		if err := db.Where("name = ?", pName).First(&p).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				db.Create(&models.Permission{Name: pName})
+			}
 		}
 	}
 
@@ -40,18 +43,22 @@ func SeedRolesAndPermissions(db *gorm.DB) {
 
 	for rName, pNames := range roles {
 		var role models.Role
-		if db.Where("name = ?", rName).First(&role).Error != nil {
-			role = models.Role{Name: rName}
-			db.Create(&role)
+		if err := db.Where("name = ?", rName).First(&role).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				role = models.Role{Name: rName}
+				db.Create(&role)
+			}
 		}
 
 		for _, pName := range pNames {
 			var p models.Permission
 			db.Where("name = ?", pName).First(&p)
-			
+
 			var rp models.RolePermission
-			if db.Where("role_id = ? AND permission_id = ?", role.ID, p.ID).First(&rp).Error != nil {
-				db.Model(&role).Association("Permissions").Append(&p)
+			if err := db.Where("role_id = ? AND permission_id = ?", role.ID, p.ID).First(&rp).Error; err != nil {
+				if errors.Is(err, gorm.ErrRecordNotFound) {
+					db.Model(&role).Association("Permissions").Append(&p)
+				}
 			}
 		}
 	}
@@ -64,7 +71,7 @@ func SeedAdminUser(db *gorm.DB, adminPassword string) {
 
 	var superUser models.SuperUser
 	err := db.Table("super_users").Where("user_name = ?", "admin").First(&superUser).Error
-	if err != nil && !gorm.IsRecordNotFoundError(err) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		panic(err)
 	}
 
@@ -91,7 +98,7 @@ func SeedAdminUser(db *gorm.DB, adminPassword string) {
 		superUser.PassWord = pass
 		err = db.Save(&superUser).Error
 		logger.CatchError(err)
-		
+
 		// Assign admin role
 		db.Model(&superUser).Association("Roles").Append(&adminRole)
 	} else {

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"github.com/jaypipes/ghw"
 )
 
@@ -44,7 +44,7 @@ func init() {
 }
 
 // UploadLicenseFile uploads license file to server, as ./licenseFiles/license.dat
-func UploadLicenseFile(c *fiber.Ctx) error {
+func UploadLicenseFile(c fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
@@ -91,7 +91,7 @@ func UploadLicenseFile(c *fiber.Ctx) error {
 
 /*Status returns license status as a string
  */
-func Status(c *fiber.Ctx) error {
+func Status(c fiber.Ctx) error {
 	type License struct {
 		Status         string `json:"status"`
 		ExpirationDate string `json:"expirationDate"`
@@ -108,7 +108,7 @@ func Status(c *fiber.Ctx) error {
 }
 
 // CheckLicense small license check based on last boolean state only
-func CheckLicense(c *fiber.Ctx) error {
+func CheckLicense(c fiber.Ctx) error {
 	if !IsLicenseOK {
 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "license is expired"})
 	}
@@ -300,7 +300,7 @@ func createLicenseRequestFile() {
 	encryptToFile(licenseRequestFile, []byte(contents), passPhrase)
 }
 
-func CreateLicenseRequest(c *fiber.Ctx) error {
+func CreateLicenseRequest(c fiber.Ctx) error {
 	createLicenseRequestFile()
 	return c.JSON(fiber.Map{"message": "License request file created"})
 }

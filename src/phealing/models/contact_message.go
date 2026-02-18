@@ -6,7 +6,7 @@ import (
 
 // ContactMessage is the database table for contact us messages
 type ContactMessage struct {
-	ID        uint32    `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
+	ID        uint32    `json:"id" gorm:"primaryKey;autoIncrement"`
 	Name      string    `json:"name" gorm:"not null"`
 	Email     string    `json:"email" gorm:"not null"`
 	Subject   string    `json:"subject" gorm:"not null"`

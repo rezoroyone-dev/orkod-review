@@ -2,13 +2,12 @@ package models
 
 // SicknessNature is the database table
 type SicknessNature struct {
-	// gorm.Model
-	ID uint32 `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
+	ID uint32 `json:"id" gorm:"primaryKey;autoIncrement"`
 }
 
 // Diagnostic is the sickness nature
 type Diagnostic struct {
-	ID               uint32 `json:"id" gorm:"primary_key;AUTO_INCREMENT"`
+	ID               uint32 `json:"id" gorm:"primaryKey;autoIncrement"`
 	Description      string `json:"description" gorm:"not null"`
 	HealingFrequency string `json:"healingFrequency" gorm:"not null"`
 	Protocol         string `json:"protocol" gorm:"not null"`
@@ -21,8 +20,7 @@ func (SicknessNature) TableName() string {
 
 // JSONSicknessNature is the struct
 type JSONSicknessNature struct {
-	// gorm.Model
 	ID          uint32       `json:"id"`
 	Description string       `json:"description"`
-	Items       []Diagnostic `json:"items" `
+	Items       []Diagnostic `json:"items"`
 }

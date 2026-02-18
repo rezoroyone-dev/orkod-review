@@ -5,18 +5,19 @@ import (
 	"PranicServer/logger"
 	"PranicServer/routes"
 	"os"
+	"strings"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/cors"
-	"github.com/gofiber/fiber/v2/middleware/recover"
+	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/cors"
+	"github.com/gofiber/fiber/v3/middleware/recover"
 )
 
 // Start initializes and starts the Fiber server
 func Start(configParams *config.ParamsStruct) {
 	// Create Fiber app
 	app := fiber.New(fiber.Config{
-		ErrorHandler: func(c *fiber.Ctx, err error) error {
+		ErrorHandler: func(c fiber.Ctx, err error) error {
 			code := fiber.StatusInternalServerError
 			if e, ok := err.(*fiber.Error); ok {
 				code = e.Code
@@ -33,15 +34,18 @@ func Start(configParams *config.ParamsStruct) {
 	// CORS: load allowed origins from CORS_ALLOWED_ORIGINS env var.
 	// In production set this to your actual domain (e.g. "https://yourdomain.com").
 	// Falls back to localhost origins for local development only.
-	corsOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
-	if corsOrigins == "" {
-		corsOrigins = "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173,http://127.0.0.1:9091,http://127.0.0.1:8080"
+	corsOriginsStr := os.Getenv("CORS_ALLOWED_ORIGINS")
+	if corsOriginsStr == "" {
+		corsOriginsStr = "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173,http://127.0.0.1:9091,http://127.0.0.1:8080"
 	}
+	// Fiber v3 AllowOrigins is []string
+	corsOrigins := strings.Split(corsOriginsStr, ",")
+
 	app.Use(cors.New(cors.Config{
 		AllowOrigins:     corsOrigins,
-		AllowMethods:     "GET,POST,DELETE,HEAD,OPTIONS",
-		AllowHeaders:     "Access-control-allow-origin,Access-Control-Allow-Headers,authorization,Origin,Content-Length,Content-Type",
-		ExposeHeaders:    "Content-Length",
+		AllowMethods:     []string{"GET", "POST", "DELETE", "HEAD", "OPTIONS"},
+		AllowHeaders:     []string{"Access-control-allow-origin", "Access-Control-Allow-Headers", "authorization", "Origin", "Content-Length", "Content-Type"},
+		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		MaxAge:           int(12 * time.Hour / time.Second),
 	}))
@@ -53,7 +57,11 @@ func Start(configParams *config.ParamsStruct) {
 	var err error
 	var httpsEnabled bool = configParams.HTTPS_ENABLED == "true"
 	if httpsEnabled {
-		err = app.ListenTLS(":"+configParams.HTTPSPort, configParams.TLSCertLocation, configParams.TLSKeyLocation)
+		// Fiber v3: ListenTLS replaced by Listen with ListenConfig
+		err = app.Listen(":"+configParams.HTTPSPort, fiber.ListenConfig{
+			CertFile:    configParams.TLSCertLocation,
+			CertKeyFile: configParams.TLSKeyLocation,
+		})
 	} else {
 		// For HTTP:
 		err = app.Listen(":" + configParams.HTTPPort)

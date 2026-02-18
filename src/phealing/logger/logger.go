@@ -4,7 +4,7 @@ import (
 	"PranicServer/config"
 	"log"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 var configParams *config.ParamsStruct
@@ -60,7 +60,7 @@ func CatchFatalError(err error) {
 }
 
 // CatchJSONError ...
-func CatchJSONError(errorCode int, c *fiber.Ctx, err error, msg string) {
+func CatchJSONError(errorCode int, c fiber.Ctx, err error, msg string) {
 	if err != nil {
 		if msg != "" {
 			msg += "\n"

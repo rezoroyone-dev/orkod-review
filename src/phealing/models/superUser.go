@@ -2,13 +2,12 @@ package models
 
 // SuperUser is the database table
 type SuperUser struct {
-	//gorm.Model
-	ID        uint32   `json:"id"       gorm:"primary_key;AUTO_INCREMENT"`
-	UserName  string   `json:"userName" gorm:"column:user_name;unique"`
-	PassWord  string   `json:"passWord" gorm:"pass_word"`
-	Roles     []Role   `json:"roles"     gorm:"many2many:user_roles"`
-	PersonID  uint32   `json:"personID"  gorm:"column:person_id"`
-	Person    Person   `json:"person"`
+	ID       uint32 `json:"id"       gorm:"primaryKey;autoIncrement"`
+	UserName string `json:"userName" gorm:"column:user_name;uniqueIndex"`
+	PassWord string `json:"passWord" gorm:"column:pass_word"`
+	Roles    []Role `json:"roles"    gorm:"many2many:user_roles"`
+	PersonID uint32 `json:"personID" gorm:"column:person_id"`
+	Person   Person `json:"person"`
 
 	// Virtual fields for API requests - not stored in super_users table
 	FirstName string   `json:"firstName" gorm:"-"`

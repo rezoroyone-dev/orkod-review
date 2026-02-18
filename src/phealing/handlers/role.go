@@ -5,43 +5,43 @@ import (
 	"PranicServer/models"
 	"PranicServer/utilities"
 	"fmt"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // GetRoles returns all roles with their permissions
-func GetRoles(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetRoles(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	var roles []models.Role
 	db.Preload("Permissions").Find(&roles)
 	return c.JSON(roles)
 }
 
 // GetPermissions returns all available permissions
-func GetPermissions(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetPermissions(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	var permissions []models.Permission
 	db.Find(&permissions)
 	return c.JSON(permissions)
 }
 
 // CreateRole creates a new role
-func CreateRole(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func CreateRole(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	role := new(models.Role)
-	if err := c.BodyParser(role); err != nil {
+	if err := c.Bind().Body(role); err != nil {
 		return c.Status(400).JSON(fiber.Map{"error": err.Error()})
 	}
 	db.Create(&role)
-	
+
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Create", "Role", role.ID, fmt.Sprintf("Created role: %s", role.Name))
-	
+
 	return c.JSON(role)
 }
 
 // UpdateRole updates an existing role
-func UpdateRole(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func UpdateRole(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	id := c.Params("id")
 	var role models.Role
 	if err := db.First(&role, id).Error; err != nil {
@@ -53,7 +53,7 @@ func UpdateRole(c *fiber.Ctx) error {
 	}
 
 	updateData := new(models.Role)
-	if err := c.BodyParser(updateData); err != nil {
+	if err := c.Bind().Body(updateData); err != nil {
 		return c.Status(400).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -70,8 +70,8 @@ func UpdateRole(c *fiber.Ctx) error {
 }
 
 // DeleteRole deletes a role
-func DeleteRole(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteRole(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	id := c.Params("id")
 	var role models.Role
 	if err := db.First(&role, id).Error; err != nil {
@@ -83,9 +83,9 @@ func DeleteRole(c *fiber.Ctx) error {
 	}
 
 	db.Delete(&role)
-	
+
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Delete", "Role", role.ID, fmt.Sprintf("Deleted role: %s", role.Name))
-	
+
 	return c.SendStatus(204)
 }

@@ -11,10 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
-	jwtware "github.com/gofiber/jwt/v3"
+	"github.com/gofiber/fiber/v3"
 	"github.com/golang-jwt/jwt/v4"
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -47,7 +46,7 @@ func IsValidAuthentication(token string) (bool, *models.SuperUser, error) {
 // BearerAuth is a middleware that validates a JWT Bearer token.
 // It replaces the old per-request Basic Auth to avoid bcrypt DB lookups on every call.
 func BearerAuth() fiber.Handler {
-	return func(c *fiber.Ctx) error {
+	return func(c fiber.Ctx) error {
 		authHeader := c.Get("Authorization")
 		if authHeader == "" {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
@@ -70,13 +69,13 @@ func BearerAuth() fiber.Handler {
 }
 
 // BasicAuth and BasicAuthEmptyRealm are kept for the legacy SMS desktop-app route only.
-func basicAuthForRealm(callback func(*fiber.Ctx, string, string, string) Result, realm string) fiber.Handler {
+func basicAuthForRealm(callback func(fiber.Ctx, string, string, string) Result, realm string) fiber.Handler {
 	var realmHeader string
 	if realm != "" {
 		realmHeader = "Basic realm=" + strconv.Quote(realm)
 	}
 
-	return func(c *fiber.Ctx) error {
+	return func(c fiber.Ctx) error {
 		authHeader := c.Get("Authorization")
 		if authHeader == "" {
 			if realmHeader != "" {
@@ -118,12 +117,12 @@ func basicAuthForRealm(callback func(*fiber.Ctx, string, string, string) Result,
 }
 
 // BasicAuth wraps basicAuthForRealm with an empty realm
-func BasicAuth(callback func(*fiber.Ctx, string, string, string) Result) fiber.Handler {
+func BasicAuth(callback func(fiber.Ctx, string, string, string) Result) fiber.Handler {
 	return basicAuthForRealm(callback, "")
 }
 
 // BasicAuthEmptyRealm is kept for the legacy SMS desktop-app route only
-func BasicAuthEmptyRealm(context *fiber.Ctx, realm, userName, passWord string) Result {
+func BasicAuthEmptyRealm(context fiber.Ctx, realm, userName, passWord string) Result {
 	var superUser models.SuperUser
 	err := db.Where("user_name = ?", userName).First(&superUser).Error
 	if err != nil {
@@ -150,7 +149,7 @@ func GenerateHashFromPassword(password string) (string, error) {
 // PermissionMiddleware validates a Bearer JWT token and optionally checks for a specific permission.
 // Uses JWT validation — no bcrypt DB lookup on every request.
 func PermissionMiddleware(permission string) fiber.Handler {
-	return func(c *fiber.Ctx) error {
+	return func(c fiber.Ctx) error {
 		authHeader := c.Get("Authorization")
 		if authHeader == "" {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
@@ -213,19 +212,6 @@ func getJWTSecret() []byte {
 	return []byte(secret)
 }
 
-// JWTMiddleware creates a Fiber JWT middleware
-func JWTMiddleware() fiber.Handler {
-	return jwtware.New(jwtware.Config{
-		SigningKey: getJWTSecret(),
-		ErrorHandler: func(c *fiber.Ctx, err error) error {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-				"code":    fiber.StatusUnauthorized,
-				"message": "Unauthorized",
-			})
-		},
-	})
-}
-
 // CreateJWTToken creates a JWT token for a user
 func CreateJWTToken(user *models.SuperUser) (string, error) {
 	token := jwt.New(jwt.SigningMethodHS256)
@@ -257,7 +243,7 @@ func ValidateJWTToken(tokenString string) (*models.SuperUser, error) {
 }
 
 // Authenticate ... checks if user name and password are correct and returns a JWT token
-func Authenticate(c *fiber.Ctx) error {
+func Authenticate(c fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
 		log.Println("ERROR: Can not access database, please try again later")
@@ -292,7 +278,7 @@ func Authenticate(c *fiber.Ctx) error {
 	var superUser models.SuperUser
 	err = db.Where("user_name = ?", userName).First(&superUser).Error
 	if err != nil {
-		if gorm.IsRecordNotFoundError(err) {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
 		}
 		log.Println("Error querying super user:", err)

@@ -8,18 +8,18 @@ import (
 	"log"
 	"strings"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"golang.org/x/crypto/bcrypt"
 )
 
 // GetMe returns current authenticated user profile
-func GetMe(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetMe(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	user := c.Locals("user").(*models.SuperUser)
-	
+
 	var superUser models.SuperUser
 	db.Preload("Roles.Permissions").Preload("Person").Where("id = ?", user.ID).First(&superUser)
-	
+
 	// Check if this person is also a healer
 	var healer models.Healer
 	healerID := uint32(0)
@@ -46,8 +46,8 @@ func GetMe(c *fiber.Ctx) error {
 }
 
 // DeleteUser ....
-func DeleteUser(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteUser(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not acess database, please try again later",
@@ -55,24 +55,24 @@ func DeleteUser(c *fiber.Ctx) error {
 	}
 	id := c.Params("id")
 	var user models.SuperUser
-	
+
 	db.Where("id = ?", id).First(&user)
-	
+
 	// Delete associations first
 	db.Model(&user).Association("Roles").Clear()
-	
+
 	d := db.Where("id = ?", id).Delete(&user)
 	fmt.Println(d)
-	
+
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Delete", "User", user.ID, fmt.Sprintf("Deleted user: %s", user.UserName))
-	
+
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{"id #": id, "status": "deleted"})
 }
 
 // UpdateUser ....
-func UpdateUser(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func UpdateUser(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
@@ -87,7 +87,7 @@ func UpdateUser(c *fiber.Ctx) error {
 	}
 
 	var updateData models.SuperUser
-	if err := c.BodyParser(&updateData); err != nil {
+	if err := c.Bind().Body(&updateData); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "Unable to bind incoming user information: " + err.Error(),
@@ -129,8 +129,8 @@ func UpdateUser(c *fiber.Ctx) error {
 }
 
 // CreateUser ....
-func CreateUser(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func CreateUser(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not acess database, please try again later",
@@ -138,7 +138,7 @@ func CreateUser(c *fiber.Ctx) error {
 	}
 
 	var user models.SuperUser
-	if err := c.BodyParser(&user); err != nil {
+	if err := c.Bind().Body(&user); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: parsing user data:" + err.Error(),
@@ -185,7 +185,7 @@ func CreateUser(c *fiber.Ctx) error {
 		db.Where("id IN (?)", user.RoleIDs).Find(&roles)
 		if len(roles) > 0 {
 			db.Model(&user).Association("Roles").Append(roles)
-			
+
 			// If any role is 'healer', automatically create a Healer record
 			isHealer := false
 			for _, r := range roles {
@@ -215,8 +215,8 @@ func CreateUser(c *fiber.Ctx) error {
 }
 
 // GetUser ... get user by ID
-func GetUser(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetUser(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
@@ -242,8 +242,8 @@ func GetUser(c *fiber.Ctx) error {
 }
 
 // GetUsers collects all users
-func GetUsers(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetUsers(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not acess database, please try again later",

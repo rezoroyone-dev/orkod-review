@@ -10,12 +10,12 @@ import (
 	"mime/multipart"
 	"strconv"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // DeleteCenter ....
-func DeleteCenter(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func DeleteCenter(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -35,9 +35,9 @@ func DeleteCenter(c *fiber.Ctx) error {
 }
 
 // SaveCenter ....
-func SaveCenter(c *fiber.Ctx) error {
+func SaveCenter(c fiber.Ctx) error {
 	var err error
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -83,7 +83,7 @@ func SaveCenter(c *fiber.Ctx) error {
 	} else {
 		// Fallback to JSON if not multipart
 		var jsonCenter models.Center
-		if err := c.BodyParser(&jsonCenter); err == nil {
+		if err := c.Bind().Body(&jsonCenter); err == nil {
 			name = jsonCenter.Name
 			city = jsonCenter.City
 			managerName = jsonCenter.ManagerName
@@ -153,8 +153,8 @@ func SaveCenter(c *fiber.Ctx) error {
 }
 
 // GetCenter ...
-func GetCenter(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetCenter(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		log.Println("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not acess database, please try again later"})
@@ -170,8 +170,8 @@ func GetCenter(c *fiber.Ctx) error {
 }
 
 // GetAllCenters collects all centers in database
-func GetAllCenters(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetAllCenters(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"github.com/rakyll/statik/fs"
 )
 
@@ -53,7 +53,7 @@ func Test(filePath string) {
 }
 
 // StaticHandler is a .....
-func StaticHandler(c *fiber.Ctx) error {
+func StaticHandler(c fiber.Ctx) error {
 	p := c.Params("filepath")
 	if p == "/" || p == "/app/" {
 		p = "/app"

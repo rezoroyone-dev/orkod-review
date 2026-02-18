@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 var jsonFileName string = config.GetDataRoot() + utilities.GetPathSeparator() + "smsTemplates.json"
@@ -51,7 +51,7 @@ type Template struct {
 }
 
 //GetServerIP returns server IP Address to be used in the SMS APP
-func GetServerIP(c *fiber.Ctx) error {
+func GetServerIP(c fiber.Ctx) error {
 	conn, err := net.Dial("udp", "8.8.8.8:80")
 	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to get server IP, Make sure you are connected to local network or the internet")
 	if err != nil {
@@ -66,7 +66,7 @@ func GetServerIP(c *fiber.Ctx) error {
 }
 
 // GetAllSMS collects all sms messages to be sent to the mobile app
-func GetAllSMS(c *fiber.Ctx) error {
+func GetAllSMS(c fiber.Ctx) error {
 	var err error
 	db := database.GetConnection()
 	if db == nil {
@@ -268,7 +268,7 @@ func getDefaultTemplate() (Template, error) {
 }
 
 //GetSmsTemplates returns the JSON representation of the SMS Templates file smsTemplates.json
-func GetSmsTemplates(c *fiber.Ctx) error {
+func GetSmsTemplates(c fiber.Ctx) error {
 	var err error
 
 	type Template struct {
@@ -308,7 +308,7 @@ func GetSmsTemplates(c *fiber.Ctx) error {
 }
 
 //SaveSmsTemplates Writes the SMS Templates file smsTemplates.json based on the incoming JSON representation from client
-func SaveSmsTemplates(c *fiber.Ctx) error {
+func SaveSmsTemplates(c fiber.Ctx) error {
 	var err error
 
 	type Template struct {
@@ -324,7 +324,7 @@ func SaveSmsTemplates(c *fiber.Ctx) error {
 
 	var smsTemplates SmsTemplates
 
-	if err := c.BodyParser(&smsTemplates); err != nil {
+	if err := c.Bind().Body(&smsTemplates); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing smsTemplates: " + err.Error()})
 	}

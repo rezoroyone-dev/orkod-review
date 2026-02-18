@@ -8,13 +8,13 @@ import (
 	"log"
 	"os"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 var jsonFileName string = config.GetDataRoot() + utilities.GetPathSeparator() + "invoiceTemplate.json"
 
 //SaveTemplate Writes the Invoice Template file invoiceTemplate.json based on the incoming JSON from client
-func SaveTemplate(c *fiber.Ctx) error {
+func SaveTemplate(c fiber.Ctx) error {
 	var err error
 
 	type InvoiceTemplate struct {
@@ -23,7 +23,7 @@ func SaveTemplate(c *fiber.Ctx) error {
 
 	var invoiceTemplate InvoiceTemplate
 
-	if err := c.BodyParser(&invoiceTemplate); err != nil {
+	if err := c.Bind().Body(&invoiceTemplate); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing invoiceTemplate: " + err.Error()})
 	}
@@ -44,7 +44,7 @@ func SaveTemplate(c *fiber.Ctx) error {
 }
 
 //FetchTemplate sends the Invoice Template file invoiceTemplate.json contents
-func FetchTemplate(c *fiber.Ctx) error {
+func FetchTemplate(c fiber.Ctx) error {
 	jsonFileContents, err := ioutil.ReadFile(jsonFileName)
 	if err != nil {
 		log.Println("Error reading Invoice Templates JSON file in server" + err.Error())

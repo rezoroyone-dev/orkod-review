@@ -8,18 +8,18 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // CreateSchedule ....
-func CreateSchedule(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func CreateSchedule(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var schedule models.Schedule
 
-	if err := c.BodyParser(&schedule); err != nil {
+	if err := c.Bind().Body(&schedule); err != nil {
 		log.Printf("CreateSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing schedule: " + err.Error()})
 	}
@@ -132,13 +132,13 @@ func CreateSchedule(c *fiber.Ctx) error {
 }
 
 // GetSchedules .....
-func GetSchedules(c *fiber.Ctx) error {
+func GetSchedules(c fiber.Ctx) error {
 	var err error
 	var dateInfo struct {
 		Start time.Time `json:"start"`
 		End   time.Time `json:"end"`
 	}
-	if err = c.BodyParser(&dateInfo); err != nil {
+	if err = c.Bind().Body(&dateInfo); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing schedule date info: " + err.Error()})
 	}
@@ -172,8 +172,8 @@ func GetSchedulesByRange(startDate time.Time, endDate time.Time) ([]models.Sched
 }
 
 // GetFutureSchedules .....
-func GetFutureSchedules(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetFutureSchedules(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -182,7 +182,7 @@ func GetFutureSchedules(c *fiber.Ctx) error {
 		Start    time.Time `json:"start"`
 		End      time.Time `json:"end"`
 	}
-	if err := c.BodyParser(&dateInfo); err != nil {
+	if err := c.Bind().Body(&dateInfo); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing schedule date info: " + err.Error()})
 	}
@@ -198,15 +198,15 @@ func GetFutureSchedules(c *fiber.Ctx) error {
 }
 
 // GetSchedulesByPersonID .....
-func GetSchedulesByPersonID(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetSchedulesByPersonID(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var userInfo struct {
 		PersonID uint32 `json:"personID"`
 	}
-	if err := c.BodyParser(&userInfo); err != nil {
+	if err := c.Bind().Body(&userInfo); err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing schedule personID: " + err.Error()})
 	}
@@ -221,8 +221,8 @@ func GetSchedulesByPersonID(c *fiber.Ctx) error {
 }
 
 // GetSchedule .....
-func GetSchedule(c *fiber.Ctx) error {
-	db := database.GetConnection()
+func GetSchedule(c fiber.Ctx) error {
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -245,7 +245,7 @@ func GetSchedule(c *fiber.Ctx) error {
 }
 
 // DeleteSchedule delets a schedule given its id
-func DeleteSchedule(c *fiber.Ctx) error {
+func DeleteSchedule(c fiber.Ctx) error {
 	var strID = c.Params("id")
 	if len(strID) == 0 {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "id value is empty"})
@@ -257,7 +257,7 @@ func DeleteSchedule(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing string id value to uint32" + err.Error()})
 	}
 
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
@@ -275,15 +275,15 @@ func DeleteSchedule(c *fiber.Ctx) error {
 }
 
 // UpdateSchedule ... updates a schedule
-func UpdateSchedule(c *fiber.Ctx) error {
+func UpdateSchedule(c fiber.Ctx) error {
 	var err error
-	db := database.GetConnection()
+	db := database.GetDB(c)
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var schedule models.Schedule
 
-	if err = c.BodyParser(&schedule); err != nil {
+	if err = c.Bind().Body(&schedule); err != nil {
 		log.Printf("UpdateSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing schedule: " + err.Error()})
 	}
@@ -308,25 +308,25 @@ func UpdateSchedule(c *fiber.Ctx) error {
 	}
 
 	// Update many-to-many associations
-	if err = tx.Model(&dbSchedule).Association("Healers").Replace(schedule.Healers).Error; err != nil {
+	if err = tx.Model(&dbSchedule).Association("Healers").Replace(schedule.Healers); err != nil {
 		tx.Rollback()
 		log.Println("Error updating healers: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers: " + err.Error()})
 	}
 
-	if err = tx.Model(&dbSchedule).Association("Attendees").Replace(schedule.Attendees).Error; err != nil {
+	if err = tx.Model(&dbSchedule).Association("Attendees").Replace(schedule.Attendees); err != nil {
 		tx.Rollback()
 		log.Println("Error updating attendees: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating attendees: " + err.Error()})
 	}
 
-	if err = tx.Model(&dbSchedule).Association("Meditations").Replace(schedule.Meditations).Error; err != nil {
+	if err = tx.Model(&dbSchedule).Association("Meditations").Replace(schedule.Meditations); err != nil {
 		tx.Rollback()
 		log.Println("Error updating meditations: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating meditations: " + err.Error()})
 	}
 
-	if err = tx.Model(&dbSchedule).Association("SicknessNatures").Replace(schedule.SicknessNatures).Error; err != nil {
+	if err = tx.Model(&dbSchedule).Association("SicknessNatures").Replace(schedule.SicknessNatures); err != nil {
 		tx.Rollback()
 		log.Println("Error updating sickness natures: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating sickness natures: " + err.Error()})
