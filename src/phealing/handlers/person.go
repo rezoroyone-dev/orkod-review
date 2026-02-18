@@ -185,7 +185,7 @@ func GetPerson(c *fiber.Ctx) error {
 	return c.JSON(person)
 }
 
-// GetPersons .....
+// GetPersons ..... supports pagination via ?page=1&limit=50
 func GetPersons(c *fiber.Ctx) error {
 	db := database.GetConnection()
 	if db == nil {
@@ -193,12 +193,30 @@ func GetPersons(c *fiber.Ctx) error {
 			"error": "ERROR: Can not access database, please try again later",
 		})
 	}
+
+	page := c.QueryInt("page", 1)
+	limit := c.QueryInt("limit", 50)
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 || limit > 500 {
+		limit = 50
+	}
+	offset := (page - 1) * limit
+
 	var persons []models.Person
-	if err := db.Find(&persons).Error; err != nil {
+	var total int64
+	db.Model(&models.Person{}).Count(&total)
+	if err := db.Limit(limit).Offset(offset).Find(&persons).Error; err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
-	return c.JSON(persons)
+	return c.JSON(fiber.Map{
+		"data":  persons,
+		"total": total,
+		"page":  page,
+		"limit": limit,
+	})
 }
 
 // Search .....

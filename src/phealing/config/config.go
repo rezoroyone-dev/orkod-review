@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"log"
 	"os"
 	"strconv"
@@ -63,7 +62,7 @@ func init() {
 	}
 	fmt.Println("configFileName = ", configFileName)
 	//log.Println("Config.init() invoked")
-	file, err := ioutil.ReadFile(configFileName)
+	file, err := os.ReadFile(configFileName)
 
 	if err != nil {
 		fmt.Println("Error reading configuration file: ", err)

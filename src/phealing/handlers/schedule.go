@@ -226,15 +226,22 @@ func GetSchedule(c *fiber.Ctx) error {
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	var schedule models.Schedule
 
-	if err := db.Find(&schedule).Error; err != nil {
-		log.Println(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
-	} else {
-		return c.JSON(schedule)
+	strID := c.Params("id")
+	if len(strID) == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "id value is empty"})
+	}
+	id, err := strconv.ParseUint(strID, 10, 32)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing id: " + err.Error()})
 	}
 
+	var schedule models.Schedule
+	if err := db.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("id = ?", id).First(&schedule).Error; err != nil {
+		log.Println(err)
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(schedule)
 }
 
 // DeleteSchedule delets a schedule given its id

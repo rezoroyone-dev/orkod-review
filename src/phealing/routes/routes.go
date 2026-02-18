@@ -8,8 +8,10 @@ import (
 	"PranicServer/license"
 	"PranicServer/sms"
 	"PranicServer/utilities"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/limiter"
 )
 
 // Setup registers all application routes
@@ -55,7 +57,19 @@ func Setup(app *fiber.App) {
 		public.Post("/bookSession", handlers.CreateSchedule) // Reuse existing handler
 		public.Post("/contact", handlers.SaveContactMessage)
 
-		api.Post("/authenticate", auth.Authenticate)
+		// Rate limit: max 10 login attempts per minute per IP
+		api.Post("/authenticate", limiter.New(limiter.Config{
+			Max:        10,
+			Expiration: 1 * time.Minute,
+			KeyGenerator: func(c *fiber.Ctx) string {
+				return c.IP()
+			},
+			LimitReached: func(c *fiber.Ctx) error {
+				return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
+					"error": "Too many login attempts. Please try again in 1 minute.",
+				})
+			},
+		}), auth.Authenticate)
 
 		api.Get("/me", auth.PermissionMiddleware(""), handlers.GetMe)
 
@@ -132,6 +146,7 @@ func Setup(app *fiber.App) {
 		api.Post("/updateTreatment", handlers.UpdateTreatment)
 		api.Delete("/deleteTreatment/:id", handlers.DeleteTreatment)
 		api.Get("/treatmentList/:status/:id", handlers.GetTreatments)
+		api.Get("/treatment/:id", handlers.GetTreatment)
 
 		// SicknessNatures
 		api.Post("/sicknessNatures", handlers.GetSicknessNatures)

@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"log"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -183,10 +184,19 @@ func PermissionMiddleware(permission string) fiber.Handler {
 	}
 }
 
+// getJWTSecret returns the JWT signing secret from environment variable
+func getJWTSecret() []byte {
+	secret := os.Getenv("JWT_SECRET")
+	if secret == "" {
+		log.Fatal("FATAL: JWT_SECRET environment variable is not set. Server cannot start without a secure JWT secret.")
+	}
+	return []byte(secret)
+}
+
 // JWTMiddleware creates a Fiber JWT middleware
 func JWTMiddleware() fiber.Handler {
 	return jwtware.New(jwtware.Config{
-		SigningKey: []byte("secret key"),
+		SigningKey: getJWTSecret(),
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
 				"code":    fiber.StatusUnauthorized,
@@ -203,13 +213,13 @@ func CreateJWTToken(user *models.SuperUser) (string, error) {
 	claims["username"] = user.UserName
 	claims["exp"] = time.Now().Add(time.Hour * 24).Unix()
 
-	return token.SignedString([]byte("secret key"))
+	return token.SignedString(getJWTSecret())
 }
 
 // ValidateJWTToken validates a JWT token
 func ValidateJWTToken(tokenString string) (*models.SuperUser, error) {
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-		return []byte("secret key"), nil
+		return getJWTSecret(), nil
 	})
 
 	if err != nil {

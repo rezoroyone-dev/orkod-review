@@ -58,15 +58,22 @@ func GetTreatment(c *fiber.Ctx) error {
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
-	var treatment models.Treatment
 
-	if err := db.Preload("Healers.Person").Find(&treatment).Error; err != nil {
-		log.Println(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
-	} else {
-		return c.JSON(treatment)
+	strID := c.Params("id")
+	if len(strID) == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "id value is empty"})
+	}
+	id, err := strconv.ParseUint(strID, 10, 32)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing id: " + err.Error()})
 	}
 
+	var treatment models.Treatment
+	if err := db.Preload("Healers.Person").Where("id = ?", id).First(&treatment).Error; err != nil {
+		log.Println(err)
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(treatment)
 }
 
 // DeleteTreatment delets a Treatment given its id
@@ -119,7 +126,11 @@ func UpdateTreatment(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Treatment not found"})
 	}
 
-	tx.Model(&dbTreatment).Association("Healers").Replace(treatment.Healers)
+	if assoc := tx.Model(&dbTreatment).Association("Healers").Replace(treatment.Healers); assoc.Error != nil {
+		tx.Rollback()
+		log.Println("Error updating healers for Treatment: ", assoc.Error)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers for Treatment: " + assoc.Error.Error()})
+	}
 
 	if err := tx.Save(&treatment).Error; err != nil {
 		tx.Rollback()

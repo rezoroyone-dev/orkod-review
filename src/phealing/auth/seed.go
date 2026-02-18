@@ -81,7 +81,7 @@ func SeedAdminUser(db *gorm.DB, adminPassword string) {
 		superUser.UserName = "admin"
 		superUser.PassWord = adminPassword
 		if superUser.PassWord == "" {
-			superUser.PassWord = "R8g9f6T@21/N" // Fallback for backward compatibility
+			log.Fatalln("FATAL: ADMIN_PASSWORD environment variable is not set. Server cannot start without a configured admin password.")
 		}
 		superUser.PersonID = adminPerson.ID
 		pass, err := GenerateHashFromPassword(superUser.PassWord)
