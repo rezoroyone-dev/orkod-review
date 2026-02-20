@@ -2,7 +2,6 @@ package database
 
 import (
 	"PranicServer/config"
-	"PranicServer/utilities"
 	"fmt"
 	"log"
 
@@ -13,8 +12,6 @@ import (
 )
 
 var db *gorm.DB
-
-var dbFileName string = config.GetDataRoot() + utilities.GetPathSeparator() + "database/PranicHealing.db"
 
 func init() {
 	configParams := config.GetConfigParams()

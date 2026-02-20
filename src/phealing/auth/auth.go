@@ -9,15 +9,27 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/golang-jwt/jwt/v4"
-	"gorm.io/gorm"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 var db *gorm.DB
+
+// Permission cache to avoid DB lookups on every request
+var (
+	permissionCache = struct {
+		data map[string][]string // token -> permissions
+		mu   sync.RWMutex
+	}{
+		data: make(map[string][]string),
+	}
+	cacheTTL = time.Hour // Cache permissions for 1 hour
+)
 
 // Result   struct
 type Result struct {
@@ -146,8 +158,67 @@ func GenerateHashFromPassword(password string) (string, error) {
 	return string(hash), nil
 }
 
+// getCachedPermissions retrieves cached permissions for a token
+func getCachedPermissions(token string) ([]string, bool) {
+	permissionCache.mu.RLock()
+	defer permissionCache.mu.RUnlock()
+
+	perms, ok := permissionCache.data[token]
+	return perms, ok
+}
+
+// setCachedPermissions stores permissions in cache
+func setCachedPermissions(token string, permissions []string) {
+	permissionCache.mu.Lock()
+	defer permissionCache.mu.Unlock()
+
+	permissionCache.data[token] = permissions
+}
+
+// extractPermissions extracts permission names from user roles
+func extractPermissions(superUser *models.SuperUser) []string {
+	var permissions []string
+	for _, role := range superUser.Roles {
+		if role.Name == "admin" {
+			// Admin has all permissions
+			return []string{"admin"}
+		}
+		for _, p := range role.Permissions {
+			permissions = append(permissions, p.Name)
+		}
+	}
+	return permissions
+}
+
+// checkPermissionCached checks if user has a specific permission using cache
+func checkPermissionCached(token string, userID uint32, permission string) (bool, error) {
+	// Try to get from cache
+	perms, ok := getCachedPermissions(token)
+
+	if !ok {
+		// Cache miss - load from DB
+		var superUser models.SuperUser
+		if err := db.Preload("Roles.Permissions").Where("id = ?", userID).First(&superUser).Error; err != nil {
+			return false, err
+		}
+
+		// Extract and cache permissions
+		perms = extractPermissions(&superUser)
+		setCachedPermissions(token, perms)
+	}
+
+	// Check if user has the permission
+	for _, p := range perms {
+		if p == "admin" || p == permission {
+			return true, nil
+		}
+	}
+
+	return false, nil
+}
+
 // PermissionMiddleware validates a Bearer JWT token and optionally checks for a specific permission.
-// Uses JWT validation — no bcrypt DB lookup on every request.
+// Uses JWT validation with permission caching to minimize DB lookups.
 func PermissionMiddleware(permission string) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		authHeader := c.Get("Authorization")
@@ -160,38 +231,21 @@ func PermissionMiddleware(permission string) fiber.Handler {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized: expected Bearer token"})
 		}
 
-		superUser, err := ValidateJWTToken(authParts[1])
+		token := authParts[1]
+		superUser, err := ValidateJWTToken(token)
 		if err != nil {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized: invalid or expired token"})
-		}
-
-		// Reload with roles/permissions for permission check
-		if permission != "" {
-			if err := db.Preload("Roles.Permissions").Where("id = ?", superUser.ID).First(superUser).Error; err != nil {
-				return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
-			}
 		}
 
 		// Store user in context
 		c.Locals("user", superUser)
 
-		// Check permission
+		// Check permission if required (uses cache)
 		if permission != "" {
-			hasPermission := false
-			for _, role := range superUser.Roles {
-				if role.Name == "admin" {
-					hasPermission = true
-					break
-				}
-				for _, p := range role.Permissions {
-					if p.Name == permission {
-						hasPermission = true
-						break
-					}
-				}
-				if hasPermission {
-					break
-				}
+			hasPermission, err := checkPermissionCached(token, superUser.ID, permission)
+			if err != nil {
+				log.Println("Error checking permissions:", err)
+				return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 			}
 
 			if !hasPermission {

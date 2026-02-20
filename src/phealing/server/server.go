@@ -13,6 +13,9 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/recover"
 )
 
+// serverInstance holds the Fiber app for graceful shutdown
+var serverInstance *fiber.App
+
 // Start initializes and starts the Fiber server
 func Start(configParams *config.ParamsStruct) {
 	// Create Fiber app
@@ -28,11 +31,14 @@ func Start(configParams *config.ParamsStruct) {
 		},
 	})
 
+	// Store reference for graceful shutdown
+	serverInstance = app
+
 	// Add middleware
 	app.Use(recover.New())
 
 	// CORS: load allowed origins from CORS_ALLOWED_ORIGINS env var.
-	// In production set this to your actual domain (e.g. "https://yourdomain.com").
+	// In production set this to your actual domain (e.g., "https://yourdomain.com").
 	// Falls back to localhost origins for local development only.
 	corsOriginsStr := os.Getenv("CORS_ALLOWED_ORIGINS")
 	if corsOriginsStr == "" {
@@ -68,4 +74,12 @@ func Start(configParams *config.ParamsStruct) {
 	}
 
 	logger.CatchFatalError(err)
+}
+
+// Stop gracefully shuts down the Fiber server
+func Stop() error {
+	if serverInstance != nil {
+		return serverInstance.Shutdown()
+	}
+	return nil
 }

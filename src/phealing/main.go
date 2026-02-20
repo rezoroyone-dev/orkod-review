@@ -7,7 +7,11 @@ import (
 	"PranicServer/license"
 	"PranicServer/logger"
 	"PranicServer/server"
+	"context"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"gorm.io/gorm"
@@ -17,7 +21,6 @@ var db *gorm.DB
 var configParams *config.ParamsStruct
 
 func init() {
-	// ensureAsingleInstance(os.Args[0])
 	logger.Start()
 
 	configParams = config.GetConfigParams()
@@ -37,17 +40,57 @@ func init() {
 }
 
 func main() {
-	// GORM v2 manages the connection pool internally — no db.Close() needed.
+	// Create a context for graceful shutdown
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 
-	// scheduler implementation
+	// Channel to catch OS signals
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+
+	// Start background scheduler
 	ticker := time.NewTicker(time.Hour * 24)
 	go func() {
-		for range ticker.C {
-			license.PerformLicenseChecks()
-			database.CleanupAuditLogs(db)
+		for {
+			select {
+			case <-ticker.C:
+				license.PerformLicenseChecks()
+				database.CleanupAuditLogs(db)
+			case <-ctx.Done():
+				ticker.Stop()
+				return
+			}
 		}
 	}()
 
-	// Start server
-	server.Start(configParams)
+	// Start server in a goroutine
+	go func() {
+		log.Printf("Starting server on port %s (HTTP) and %s (HTTPS)",
+			configParams.HTTPPort, configParams.HTTPSPort)
+		server.Start(configParams)
+	}()
+
+	// Wait for shutdown signal
+	<-stop
+	log.Println("Shutting down gracefully...")
+
+	// Cancel context to stop background tasks
+	cancel()
+
+	// Give outstanding requests time to complete
+	time.Sleep(2 * time.Second)
+
+	// Close database connection
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Printf("Error getting underlying sql.DB: %v", err)
+	} else {
+		if err := sqlDB.Close(); err != nil {
+			log.Printf("Error closing database connection: %v", err)
+		} else {
+			log.Println("Database connection closed")
+		}
+	}
+
+	log.Println("Server stopped")
 }

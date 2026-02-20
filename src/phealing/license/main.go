@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
@@ -34,13 +35,46 @@ var parentDir string
 var licenseFile string
 var licenseRequestFile string
 
+// License cache variables
+var (
+	licenseCache struct {
+		isValid    bool
+		expiration string
+		timestamp  time.Time
+		mu         sync.RWMutex
+	}
+	cacheTTL = time.Hour // Cache TTL: 1 hour
+)
+
 func init() {
 	parentDir = config.GetDataRoot() + pathSep + "licenseFiles" + pathSep
 	licenseFile = parentDir + "license.dat"
 	licenseRequestFile = parentDir + "licenseRequest.dat"
 
-	// check the license
-	// IsExpired() // This line is commented out
+	// Initialize cache timestamp to trigger first-time check
+	licenseCache.timestamp = time.Time{}
+}
+
+// getCachedLicense checks the cache first, returns cached value if valid
+func getCachedLicense() (isValid bool, expiration string, isCached bool) {
+	licenseCache.mu.RLock()
+	defer licenseCache.mu.RUnlock()
+
+	// Check if cache is valid
+	if time.Since(licenseCache.timestamp) < cacheTTL && !licenseCache.timestamp.IsZero() {
+		return licenseCache.isValid, licenseCache.expiration, true
+	}
+	return false, "", false
+}
+
+// setCachedLicense updates the license cache
+func setCachedLicense(isValid bool, expiration string) {
+	licenseCache.mu.Lock()
+	defer licenseCache.mu.Unlock()
+
+	licenseCache.isValid = isValid
+	licenseCache.expiration = expiration
+	licenseCache.timestamp = time.Now()
 }
 
 // UploadLicenseFile uploads license file to server, as ./licenseFiles/license.dat
@@ -107,8 +141,20 @@ func Status(c fiber.Ctx) error {
 	return c.JSON(license)
 }
 
-// CheckLicense small license check based on last boolean state only
+// CheckLicense small license check based on last boolean state only (uses cache)
 func CheckLicense(c fiber.Ctx) error {
+	// Try to get from cache first
+	if isCached, expiration, ok := getCachedLicense(); ok {
+		if !isCached {
+			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "license is expired"})
+		}
+		// Update the global variables for backward compatibility
+		IsLicenseOK = isCached
+		expirationDate = expiration
+		return c.Next()
+	}
+
+	// Cache miss - perform actual check
 	if !IsLicenseOK {
 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "license is expired"})
 	}
@@ -116,19 +162,37 @@ func CheckLicense(c fiber.Ctx) error {
 }
 
 // PerformLicenseChecks heavy license checks, to be carried out every 24 hours
+// Uses caching to avoid repeated expensive checks
 func PerformLicenseChecks() {
 	log.Println("Performing license validation checks...")
+
+	// Check if we have a valid cache
+	if isCached, _, ok := getCachedLicense(); ok {
+		log.Printf("Using cached license status: valid=%v", isCached)
+		IsLicenseOK = isCached
+		return
+	}
+
+	// Perform full license check
 	isExpired, licenseFileFound := IsExpired()
+	var isValid bool
+
 	if !licenseFileFound {
 		log.Println("License file not found. Running in unlicensed mode.")
-		IsLicenseOK = true // Allow the app to run if license file is missing
+		isValid = true // Allow the app to run if license file is missing
 	} else if isExpired {
 		log.Println("License is expired or not valid.")
-		IsLicenseOK = false
+		isValid = false
 	} else {
-		IsLicenseOK = true
+		isValid = true
 		log.Println("License is OK.")
 	}
+
+	// Update global state
+	IsLicenseOK = isValid
+
+	// Update cache
+	setCachedLicense(isValid, expirationDate)
 }
 
 func IsExpired() (bool, bool) {
