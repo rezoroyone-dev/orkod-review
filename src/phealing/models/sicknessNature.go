@@ -1,8 +1,9 @@
 package models
 
-// SicknessNature is the database table
+// SicknessNature is the database table (categories of illnesses)
 type SicknessNature struct {
-	ID uint32 `json:"id" gorm:"primaryKey;autoIncrement"`
+	ID          uint32 `json:"id" gorm:"primaryKey;autoIncrement"`
+	Description string `json:"description" gorm:"column:description"`
 }
 
 // Diagnostic is the sickness nature

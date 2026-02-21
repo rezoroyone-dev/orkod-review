@@ -31,6 +31,12 @@ func CreateTreatment(c fiber.Ctx) error {
 		db.Model(&treatment).Association("Healers").Append(treatment.Healers)
 	}
 
+	// Reload treatment with healers and their person data
+	if err := db.Preload("Healers.Person").Where("id = ?", treatment.ID).First(&treatment).Error; err != nil {
+		log.Println("Error preloading healers:", err)
+		// Continue anyway - at least the treatment was created
+	}
+
 	return c.JSON(treatment)
 }
 
@@ -138,5 +144,11 @@ func UpdateTreatment(c fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating a Treatment in Database: " + err.Error()})
 	}
 	tx.Commit()
+
+	// Reload treatment with healers and their person data for the response
+	if err := db.Preload("Healers.Person").Where("id = ?", treatment.ID).First(&treatment).Error; err != nil {
+		log.Println("Error preloading healers after update:", err)
+	}
+
 	return c.JSON(treatment)
 }

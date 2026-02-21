@@ -7,7 +7,6 @@ require (
 	github.com/gofiber/fiber/v3 v3.0.0
 	github.com/golang-jwt/jwt/v4 v4.5.0
 	github.com/jaypipes/ghw v0.8.0
-	github.com/jinzhu/gorm v1.9.16
 	github.com/joho/godotenv v1.5.1
 	github.com/rakyll/statik v0.1.7
 	golang.org/x/crypto v0.47.0

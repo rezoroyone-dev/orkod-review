@@ -74,6 +74,11 @@ func main() {
 	<-stop
 	log.Println("Shutting down gracefully...")
 
+	// Stop the server first to stop accepting new requests
+	if err := server.Stop(); err != nil {
+		log.Printf("Error shutting down server: %v", err)
+	}
+
 	// Cancel context to stop background tasks
 	cancel()
 

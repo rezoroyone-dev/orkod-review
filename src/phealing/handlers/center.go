@@ -42,7 +42,7 @@ func SaveCenter(c fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
-	var centerID int
+	var centerID uint32
 	var name, city, managerName, phone, email, address, photo string
 	var serverFullFileName string = ""
 	var photoFile *multipart.FileHeader
@@ -55,7 +55,8 @@ func SaveCenter(c fiber.Ctx) error {
 		if id == "" {
 			id = "-1"
 		}
-		centerID, _ = strconv.Atoi(id)
+		idNum, _ := strconv.ParseUint(id, 10, 32)
+		centerID = uint32(idNum)
 		name = c.FormValue("name")
 		city = c.FormValue("city")
 		managerName = c.FormValue("managerName")

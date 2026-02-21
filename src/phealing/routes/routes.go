@@ -77,6 +77,9 @@ func Setup(app *fiber.App) {
 			},
 		}), auth.Authenticate)
 
+		// Token refresh endpoint
+		api.Post("/auth/refresh", auth.RefreshToken)
+
 		api.Get("/me", auth.PermissionMiddleware(""), handlers.GetMe)
 
 		// SMS Routes and requests for Mobile App go here

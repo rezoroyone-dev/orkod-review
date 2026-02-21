@@ -56,6 +56,11 @@ func MigrateDB(db *gorm.DB) {
 		db.Migrator().DropColumn(&models.Treatment{}, "healer_id")
 	}
 
+	// Ensure refresh_token column exists (added for JWT refresh token support)
+	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "refresh_token") {
+		db.Migrator().AddColumn(&models.SuperUser{}, "refresh_token")
+	}
+
 	db.AutoMigrate(&models.SuperUser{})
 	db.AutoMigrate(&models.Healer{})
 	db.AutoMigrate(&models.HealerAvailability{})

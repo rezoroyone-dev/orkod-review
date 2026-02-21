@@ -3,6 +3,7 @@ package auth
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"crypto/rand"
 	"encoding/base64"
 	"errors"
 	"log"
@@ -352,8 +353,24 @@ func Authenticate(c fiber.Ctx) error {
 		// Non-fatal — continue without roles rather than failing login
 	}
 
+	// Generate Refresh Token
+	refreshToken, err := GenerateRefreshToken()
+	if err != nil {
+		log.Println("Error creating refresh token:", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create refresh token"})
+	}
+
+	// Save refresh token to database
+	// We need to update the record in the database.
+	// Note: We must use the ID to update the correct record.
+	if err := db.Model(&models.SuperUser{}).Where("id = ?", superUser.ID).Update("refresh_token", refreshToken).Error; err != nil {
+		log.Println("Error saving refresh token:", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to save refresh token"})
+	}
+
 	// Strip password hash before sending to client
 	superUser.PassWord = ""
+	superUser.RefreshToken = refreshToken
 
 	token, err := CreateJWTToken(&superUser)
 	if err != nil {
@@ -362,4 +379,51 @@ func Authenticate(c fiber.Ctx) error {
 	}
 
 	return c.JSON(fiber.Map{"token": token, "user": superUser})
+}
+
+// GenerateRefreshToken creates a random string for refresh token
+func GenerateRefreshToken() (string, error) {
+	b := make([]byte, 32)
+	_, err := rand.Read(b)
+	if err != nil {
+		return "", err
+	}
+	return base64.URLEncoding.EncodeToString(b), nil
+}
+
+// RefreshToken handles token refresh requests
+func RefreshToken(c fiber.Ctx) error {
+	type RefreshRequest struct {
+		RefreshToken string `json:"refreshToken"`
+	}
+
+	var req RefreshRequest
+	if err := c.Bind().Body(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
+	}
+
+	if req.RefreshToken == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Refresh token is required"})
+	}
+
+	var superUser models.SuperUser
+	// Find user by refresh token
+	if err := db.Where("refresh_token = ?", req.RefreshToken).First(&superUser).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid refresh token"})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Database error"})
+	}
+
+	// Generate new JWT token
+	token, err := CreateJWTToken(&superUser)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create token"})
+	}
+
+	// Optionally rotate refresh token here for extra security
+	// newRefreshToken, _ := GenerateRefreshToken()
+	// db.Model(&superUser).Update("refresh_token", newRefreshToken)
+
+	return c.JSON(fiber.Map{"token": token})
 }
