@@ -114,6 +114,7 @@ func Setup(app *fiber.App) {
 		api.Delete("/people/:id", handlers.DeletePerson)
 
 		// User routes
+		api.Get("/users/:id", auth.PermissionMiddleware("manage_users"), handlers.GetUser)
 		api.Post("/users/:id", auth.PermissionMiddleware("manage_users"), handlers.UpdateUser)
 		api.Get("/users", auth.PermissionMiddleware("manage_users"), handlers.GetUsers)
 		api.Post("/users", auth.PermissionMiddleware("manage_users"), handlers.CreateUser)
