@@ -24,6 +24,17 @@ func CreateSchedule(c fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing schedule: " + err.Error()})
 	}
 
+	// Input validation
+	if schedule.StartDate.IsZero() {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "start_date is required"})
+	}
+	if schedule.EndDate.IsZero() {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "end_date is required"})
+	}
+	if schedule.EndDate.Before(schedule.StartDate) {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "end_date must be after start_date"})
+	}
+
 	// 0. Public Booking Restriction: Prevent multiple future bookings by same person (email/phone)
 	if c.Locals("user") == nil {
 		for _, p := range schedule.Attendees {

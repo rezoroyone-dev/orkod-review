@@ -24,24 +24,50 @@ var db *gorm.DB
 // Permission cache to avoid DB lookups on every request
 var (
 	permissionCache = struct {
-		data map[string][]string // token -> permissions
-		mu   sync.RWMutex
+		data    map[string][]string // token -> permissions
+		expires map[string]time.Time // token -> expiry time
+		mu      sync.RWMutex
 	}{
-		data: make(map[string][]string),
+		data:    make(map[string][]string),
+		expires: make(map[string]time.Time),
 	}
 	cacheTTL = time.Hour // Cache permissions for 1 hour
 )
+
+// cleanupPermissionCache removes expired entries from the cache
+func cleanupPermissionCache() {
+	permissionCache.mu.Lock()
+	defer permissionCache.mu.Unlock()
+
+	now := time.Now()
+	for token, expiry := range permissionCache.expires {
+		if now.After(expiry) {
+			delete(permissionCache.data, token)
+			delete(permissionCache.expires, token)
+		}
+	}
+}
+
+func init() {
+	// Initialize database connection
+	if db == nil {
+		db = database.GetConnection()
+	}
+
+	// Start periodic cache cleanup every 10 minutes
+	go func() {
+		ticker := time.NewTicker(10 * time.Minute)
+		defer ticker.Stop()
+		for range ticker.C {
+			cleanupPermissionCache()
+		}
+	}()
+}
 
 // Result   struct
 type Result struct {
 	Success bool
 	Text    string
-}
-
-func init() {
-	if db == nil {
-		db = database.GetConnection()
-	}
 }
 
 // IsValidAuthentication checks if the token is valid
@@ -347,9 +373,9 @@ func Authenticate(c fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
 	}
 
-	// Reload with roles so the frontend can do role-based UI filtering
-	if err := db.Preload("Roles").Where("id = ?", superUser.ID).First(&superUser).Error; err != nil {
-		log.Println("Error preloading roles for user:", err)
+	// Reload with roles and person so the frontend can do role-based UI filtering and display user name
+	if err := db.Preload("Roles").Preload("Person").Where("id = ?", superUser.ID).First(&superUser).Error; err != nil {
+		log.Println("Error preloading roles/person for user:", err)
 		// Non-fatal — continue without roles rather than failing login
 	}
 

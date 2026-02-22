@@ -179,7 +179,7 @@ func GetPerson(c fiber.Ctx) error {
 	id := c.Params("id")
 	var person models.Person
 	if err := db.Where("id = ?", id).First(&person).Error; err != nil {
-		log.Println(err)
+		log.Println("Error fetching person:", err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(person)

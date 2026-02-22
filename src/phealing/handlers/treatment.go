@@ -23,6 +23,14 @@ func CreateTreatment(c fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing Treatment: " + err.Error()})
 	}
 
+	// Input validation
+	if treatment.PersonID == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "person_id is required"})
+	}
+	if treatment.StartDate.IsZero() {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "start_date is required"})
+	}
+
 	// Save the healers from the request before creating treatment
 	// We need to find existing healers by PersonID to avoid creating duplicates
 	requestHealers := treatment.Healers
