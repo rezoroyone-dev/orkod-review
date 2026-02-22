@@ -56,17 +56,33 @@ func DeleteUser(c fiber.Ctx) error {
 	id := c.Params("id")
 	var user models.SuperUser
 
-	db.Where("id = ?", id).First(&user)
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Where("id = ?", id).First(&user).Error; err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "User not found"})
+	}
 
 	// Delete associations first
-	db.Model(&user).Association("Roles").Clear()
+	if err := tx.Model(&user).Association("Roles").Clear(); err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
 
-	d := db.Where("id = ?", id).Delete(&user)
-	fmt.Println(d)
+	if err := tx.Where("id = ?", id).Delete(&user).Error; err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
 
 	authUser := c.Locals("user").(*models.SuperUser)
-	utilities.RecordAudit(db, authUser, "Delete", "User", user.ID, fmt.Sprintf("Deleted user: %s", user.UserName))
+	utilities.RecordAudit(tx, authUser, "Delete", "User", user.ID, fmt.Sprintf("Deleted user: %s", user.UserName))
 
+	tx.Commit()
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{"id #": id, "status": "deleted"})
 }
 

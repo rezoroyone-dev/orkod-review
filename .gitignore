@@ -8,3 +8,12 @@ vendor/
 *.log
 *.exe
 *.backup
+tmp/
+bin/
+
+# Ignore everything under volumes/
+volumes/**/*
+# But allow the caddy directory to be traversed
+!volumes/caddy/
+# And specifically allow the Caddyfile inside it
+!volumes/caddy/Caddyfile

@@ -14,48 +14,67 @@ services:
       - POSTGRES_PORT=${DB_PORT:-5432}
       - POSTGRES_USER=${DB_USER:-abdo}
       - POSTGRES_PASSWORD=${DB_PASSWORD:-ABDO}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-U",
+          "${DB_USER:-abdo}",
+          "-d",
+          "${DB_NAME:-phealing}",
+        ]
+      interval: 2s
+      timeout: 2s
+      retries: 30
 
-  # app:
-  #   image: phealing-server:1.15.7
-  #   build:
-  #     context: ./
-  #     dockerfile: Dockerfile.app
-  #   restart: always
-  #   container_name: Phealing_Server
-  #   # command: /opt/PhealingServer/bin/PranicServer -config=/opt/PhealingServer/dataRoot/config.json
-  #   # command: ping 192.168.5.136
-  #   volumes:
-  #     - ./volumes/PhealingServer/dataRoot:/opt/PhealingServer/dataRoot
-  #     - ./volumes/caddy/data/caddy/certificates/acme-v02.api.letsencrypt.org-directory/orkodcenter.com:/opt/certificates:ro
-  #     # - ./volumes/certbot/conf/archive/orkodcenter.com/:/opt/certbot/:ro
-  #   expose:
-  #     - 9091
-  #   depends_on:
-  #     - db
-  #   links:
-  #     - db
-
-  web:
-    image: caddy:2-alpine
-    container_name: caddy
-    restart: unless-stopped
-    ports:
-      - 80:80
-      - 443:443
-      # - "443:443/udp"
-      # - "2019:2019"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"  
+  app:
+    image: phealing-server:1.25
+    build:
+      context: ./
+      dockerfile: Dockerfile.app-prod
+      # dockerfile: Dockerfile.app-dev
+    restart: no
+    container_name: Phealing_Server
+    # command: /opt/PhealingServer/bin/PranicServer -config=/opt/PhealingServer/dataRoot/config.json
+    # command: ping 192.168.5.136
+    env_file:
+      - ./src/phealing/.env
     volumes:
-      - ./volumes/sites:/srv
-      - ./volumes/caddy/Caddyfile:/etc/caddy/Caddyfile
-      - ./volumes/caddy/data:/data
-      - ./volumes/caddy/config:/config
-      - ./volumes/caddy/logs:/logs
-    # depends_on:
-    #   - app
-    # links:
-    #   - app
+      - ./volumes/pranicHealing/dataRoot:/opt/PhealingServer/dataRoot
+      - ./volumes/caddy/data/caddy/certificates/local/orkodcenter.local:/opt/certificates:ro
+      # - ./volumes/certbot/conf/archive/orkodcenter.com/:/opt/certbot/:ro
+      - ./src/phealing/bin/PranicServer:/opt/PhealingServer/bin/PranicServer
+    ports:
+      - 443:443
+      - 9091:9091
+    expose:
+      - 9091
+      - 443
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # web:
+  #   image: caddy:2-alpine
+  #   container_name: caddy
+  #   restart: unless-stopped
+  #   # command: ["ping", "192.168.5.136"]
+  #   ports:
+  #     - 80:80
+  #     - 443:443
+  #     # - "443:443/udp"
+  #     # - "2019:2019"
+  #   extra_hosts:
+  #     - "host.docker.internal:host-gateway"
+  #   volumes:
+  #     - ./volumes/sites:/srv
+  #     - ./volumes/caddy/Caddyfile:/etc/caddy/Caddyfile
+  #     - ./volumes/caddy/data:/data
+  #     - ./volumes/caddy/config:/config
+  #     - ./volumes/caddy/logs:/logs
+  #   depends_on:
+  #     - app
 
   # zenAgenda:
   #   image: zen_agenda_server:1.15.7

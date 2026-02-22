@@ -66,7 +66,7 @@ func GetTreatmentsReportData(c fiber.Ctx) error {
 	// SQLite support was removed; always use PostgreSQL query
 	if true {
 		queryStr = "SELECT A.id, A.status , A.total_cost, A.payed, A.start_date,A.nature,A.diagnostic,"
-		queryStr += " STRING_AGG(B.healer_fn || ' ' || B.healer_ln, ', ') as healer_fn,"
+		queryStr += " STRING_AGG(COALESCE(B.healer_fn, '') || ' ' || COALESCE(B.healer_ln, ''), ', ') as healer_fn,"
 		queryStr += " C.first_name as patient_fn, C.last_name as patient_ln"
 		queryStr += "     FROM treatments A"
 		queryStr += " LEFT OUTER JOIN treatments_healers TH on A.id = TH.treatment_id"

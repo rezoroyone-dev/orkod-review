@@ -3,12 +3,12 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
-	"errors"
 	"log"
 	"strconv"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
+	"gorm.io/gorm"
 )
 
 // CreateSchedule ....
@@ -35,9 +35,9 @@ func CreateSchedule(c fiber.Ctx) error {
 					FROM schedules s 
 					INNER JOIN persons_schedules ps ON s.id = ps.schedule_id 
 					INNER JOIN persons p ON ps.person_id = p.id 
-					WHERE (p.email = ? OR p.phone = ?) AND s.end_date > ?`, 
+					WHERE (p.email = ? OR p.phone = ?) AND s.end_date > ?`,
 					p.Email, p.Phone, time.Now()).Row().Scan(&count)
-				
+
 				if count > 0 {
 					return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 						"error": "Already_has_upcoming_booking",
@@ -133,6 +133,10 @@ func CreateSchedule(c fiber.Ctx) error {
 
 // GetSchedules .....
 func GetSchedules(c fiber.Ctx) error {
+	db := database.GetDB(c)
+	if db == nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
+	}
 	var err error
 	var dateInfo struct {
 		Start time.Time `json:"start"`
@@ -144,7 +148,7 @@ func GetSchedules(c fiber.Ctx) error {
 	}
 	var schedules []models.Schedule
 
-	schedules, err = GetSchedulesByRange(dateInfo.Start, dateInfo.End)
+	schedules, err = GetSchedulesByRange(db, dateInfo.Start, dateInfo.End)
 
 	if err != nil {
 		log.Println(err)
@@ -154,15 +158,9 @@ func GetSchedules(c fiber.Ctx) error {
 }
 
 // GetSchedulesByRange returns the schedules for a specific range
-func GetSchedulesByRange(startDate time.Time, endDate time.Time) ([]models.Schedule, error) {
+func GetSchedulesByRange(db *gorm.DB, startDate time.Time, endDate time.Time) ([]models.Schedule, error) {
 	var err error = nil
 	var schedules []models.Schedule
-
-	db := database.GetConnection()
-	if db == nil {
-		err = errors.New("ERROR: Can not acess database, please try again later")
-		return schedules, err
-	}
 
 	err = db.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("start_date >= ? AND end_date <= ?", startDate, endDate).Find(&schedules).Error
 	if err != nil {
@@ -261,15 +259,45 @@ func DeleteSchedule(c fiber.Ctx) error {
 	if db == nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
 	var schedule models.Schedule
-	if err := db.Where("id = ?", id).First(&schedule).Error; err != nil {
+	if err := tx.Where("id = ?", id).First(&schedule).Error; err != nil {
+		tx.Rollback()
 		log.Println(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
-	if err := db.Delete(&schedule).Error; err != nil {
+
+	// Clear associations
+	if err := tx.Model(&schedule).Association("Healers").Clear(); err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	if err := tx.Model(&schedule).Association("Attendees").Clear(); err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	if err := tx.Model(&schedule).Association("Meditations").Clear(); err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	if err := tx.Model(&schedule).Association("SicknessNatures").Clear(); err != nil {
+		tx.Rollback()
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+
+	if err := tx.Delete(&schedule).Error; err != nil {
+		tx.Rollback()
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
+	tx.Commit()
 	return c.JSON(id)
 
 }
@@ -307,25 +335,47 @@ func UpdateSchedule(c fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error finding schedule in Database: " + err.Error()})
 	}
 
-	// Update many-to-many associations
-	if err = tx.Model(&dbSchedule).Association("Healers").Replace(schedule.Healers); err != nil {
+	// Update many-to-many associations - lookup existing records by ID to avoid duplicates
+	// Healers
+	var existingHealers []models.Healer
+	for _, h := range schedule.Healers {
+		if h.ID > 0 {
+			var existingHealer models.Healer
+			if tx.Where("id = ?", h.ID).First(&existingHealer).Error == nil {
+				existingHealers = append(existingHealers, existingHealer)
+			}
+		}
+	}
+	if err = tx.Model(&dbSchedule).Association("Healers").Replace(existingHealers); err != nil {
 		tx.Rollback()
 		log.Println("Error updating healers: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers: " + err.Error()})
 	}
 
-	if err = tx.Model(&dbSchedule).Association("Attendees").Replace(schedule.Attendees); err != nil {
+	// Attendees
+	var existingAttendees []models.Person
+	for _, a := range schedule.Attendees {
+		if a.ID > 0 {
+			var existingPerson models.Person
+			if tx.Where("id = ?", a.ID).First(&existingPerson).Error == nil {
+				existingAttendees = append(existingAttendees, existingPerson)
+			}
+		}
+	}
+	if err = tx.Model(&dbSchedule).Association("Attendees").Replace(existingAttendees); err != nil {
 		tx.Rollback()
 		log.Println("Error updating attendees: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating attendees: " + err.Error()})
 	}
 
+	// Meditations - these should have IDs if they exist
 	if err = tx.Model(&dbSchedule).Association("Meditations").Replace(schedule.Meditations); err != nil {
 		tx.Rollback()
 		log.Println("Error updating meditations: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating meditations: " + err.Error()})
 	}
 
+	// SicknessNatures - these should have IDs if they exist
 	if err = tx.Model(&dbSchedule).Association("SicknessNatures").Replace(schedule.SicknessNatures); err != nil {
 		tx.Rollback()
 		log.Println("Error updating sickness natures: ", err)

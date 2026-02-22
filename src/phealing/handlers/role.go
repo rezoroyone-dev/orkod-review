@@ -5,6 +5,7 @@ import (
 	"PranicServer/models"
 	"PranicServer/utilities"
 	"fmt"
+
 	"github.com/gofiber/fiber/v3"
 )
 
@@ -60,8 +61,17 @@ func UpdateRole(c fiber.Ctx) error {
 	role.Name = updateData.Name
 	db.Save(&role)
 
-	// Update permissions (many-to-many)
-	db.Model(&role).Association("Permissions").Replace(updateData.Permissions)
+	// Update permissions (many-to-many) - lookup existing permissions by ID to avoid duplicates
+	var existingPermissions []models.Permission
+	for _, p := range updateData.Permissions {
+		if p.ID > 0 {
+			var existingPerm models.Permission
+			if db.Where("id = ?", p.ID).First(&existingPerm).Error == nil {
+				existingPermissions = append(existingPermissions, existingPerm)
+			}
+		}
+	}
+	db.Model(&role).Association("Permissions").Replace(existingPermissions)
 
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Update", "Role", role.ID, fmt.Sprintf("Updated role: %s", role.Name))

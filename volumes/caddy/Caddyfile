@@ -1,0 +1,93 @@
+{
+	debug
+	email abdolhak@gmail.com
+
+	log {
+		output discard
+		output stdout
+		# output file /logs/server.log
+	}
+}
+
+(cacheStaticFiles) {
+	@static {
+		file
+		path *.ico *.css *.js *.gif *.webp *.avif *.jpg *.jpeg *.png *.svg *.woff *.woff2 *.xls *.xlsx *.ogg
+	}
+
+	handle @static {
+		header Cache-Control max-age=31536000
+	}
+}
+
+www.orkodcenter.local:443, orkodcenter.local:443 {
+	encode zstd gzip
+
+	tls internal
+    encode zstd gzip
+
+	# enable HSTS
+	header Strict-Transport-Security max-age=31536000;
+
+	# add another section for the /admin dashboard
+	# handle_path /admin/* {
+	# 	root * /srv/phealing/admin
+	# 	import cacheStaticFiles
+	# 	file_server
+	# }
+
+	handle {
+		root * /srv/phealing
+		import cacheStaticFiles
+		file_server
+	}
+
+	@api {
+		path /api/*
+	}
+	handle @api {
+		reverse_proxy app:443 {
+			# header_up Host "phealing"
+			transport http {
+				tls
+				tls_insecure_skip_verify
+			}
+		}
+	}
+
+	handle_path /docs/* {
+		uri strip_prefix /docs
+		import cacheStaticFiles
+		file_server /srv/docs
+	}
+
+	handle /ZenAgenda/api/* {
+		uri strip_prefix /ZenAgenda
+		reverse_proxy zenAgenda:443 {
+			transport http {
+				tls
+				tls_insecure_skip_verify
+			}
+		}
+	}
+
+	handle_path /ZenAgenda/* {
+		uri strip_prefix /ZenAgenda
+		root * /srv/agenda/
+		import cacheStaticFiles
+		file_server
+		try_files {path} /ZenAgenda/index.html
+	} 
+
+	@disallowed {
+		path /xmlrpc.php
+		path *.sql
+		path /wp-content/uploads/*.php
+	}
+
+	rewrite @disallowed '/index.php'
+}
+
+http://www.orkodcenter.local, http://orkodcenter.local {
+    redir https://{host}{uri} permanent
+}
