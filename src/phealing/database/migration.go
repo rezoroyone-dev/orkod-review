@@ -66,6 +66,11 @@ func MigrateDB(db *gorm.DB) {
 		db.Migrator().AddColumn(&models.SuperUser{}, "refresh_token")
 	}
 
+	// Ensure totp_secret column exists
+	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "totp_secret") {
+		db.Migrator().AddColumn(&models.SuperUser{}, "totp_secret")
+	}
+
 	db.AutoMigrate(&models.SuperUser{})
 	db.AutoMigrate(&models.Healer{})
 	db.AutoMigrate(&models.HealerAvailability{})
@@ -82,7 +87,7 @@ func MigrateDB(db *gorm.DB) {
 	db.AutoMigrate(&models.ScheduleSicknessNature{})
 	db.AutoMigrate(&models.AuditLog{})
 	db.AutoMigrate(&models.ContactMessage{})
-	
+
 	// New models for features
 	db.AutoMigrate(&models.Patient{})
 	db.AutoMigrate(&models.PatientPasswordReset{})
