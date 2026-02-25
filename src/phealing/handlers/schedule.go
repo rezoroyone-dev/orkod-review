@@ -402,7 +402,6 @@ func UpdateSchedule(c fiber.Ctx) error {
 		"is_local":       schedule.IsLocal,
 		"busy":           schedule.Busy,
 		"category":       schedule.Category,
-		"guide":          schedule.Guide,
 		"calendar_id":    schedule.CalendarID,
 		"bg_color":       schedule.BgColor,
 		"color":          schedule.Color,

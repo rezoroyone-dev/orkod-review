@@ -110,7 +110,6 @@ func CreateRecurringSchedule(c fiber.Ctx) error {
 			IsLocal:            req.IsLocal,
 			Category:           req.Category,
 			DueDateClass:       req.DueDateClass,
-			Guide:              req.Guide,
 			BgColor:            models.SchedulesBgColors[colorIndex],
 			Color:              req.Color,
 			RecurrenceType:     req.RecurrenceType,
