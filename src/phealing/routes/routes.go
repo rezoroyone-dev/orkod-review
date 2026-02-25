@@ -197,5 +197,34 @@ func Setup(app *fiber.App) {
 		// Audit Logs
 		api.Get("/auditLogs", auth.PermissionMiddleware("view_audit_logs"), handlers.GetAuditLogs)
 		api.Delete("/auditLogs/:id", auth.PermissionMiddleware("view_audit_logs"), handlers.DeleteAuditLog)
+
+		// Password Reset (public)
+		api.Post("/auth/requestReset", handlers.RequestPasswordReset)
+		api.Post("/auth/resetPassword", handlers.ResetPassword)
+
+		// Two-Factor Authentication
+		api.Post("/auth/2fa/setup", handlers.Setup2FA)
+		api.Post("/auth/2fa/verify", handlers.Verify2FA)
+		api.Post("/auth/2fa/disable", handlers.Disable2FA)
+
+		// Session Notes
+		api.Post("/schedule/notes", handlers.UpdateSessionNotes)
+		api.Get("/schedule/:id/notes", handlers.GetScheduleWithNotes)
+
+		// Document Search and Tagging
+		api.Post("/documents/search", handlers.SearchDocuments)
+		api.Post("/documents/tags", handlers.UpdateDocumentTags)
+		api.Post("/documents/:id/ocr", handlers.TriggerOCR)
+
+		// Patient Portal (public routes)
+		patientAPI := api.Group("/patient")
+		patientAPI.Post("/register", handlers.PatientRegister)
+		patientAPI.Post("/login", handlers.PatientLogin)
+
+		// Patient Portal (authenticated routes)
+		patientAuth := patientAPI.Group("/", handlers.PatientAuthMiddleware())
+		patientAuth.Get("/appointments", handlers.GetPatientAppointments)
+		patientAuth.Get("/treatments", handlers.GetPatientTreatments)
+		patientAuth.Delete("/appointments/:id", handlers.CancelPatientAppointment)
 	}
 }

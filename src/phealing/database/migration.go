@@ -17,6 +17,11 @@ func MigrateDB(db *gorm.DB) {
 
 	if dropAllTables {
 		db.Migrator().DropTable(
+			&models.DocumentTag{},
+			&models.NotificationLog{},
+			&models.EmailTemplate{},
+			&models.PatientPasswordReset{},
+			&models.Patient{},
 			&models.ScheduleSicknessNature{},
 			&models.SicknessNature{},
 			&models.PersonSchedule{},
@@ -77,6 +82,13 @@ func MigrateDB(db *gorm.DB) {
 	db.AutoMigrate(&models.ScheduleSicknessNature{})
 	db.AutoMigrate(&models.AuditLog{})
 	db.AutoMigrate(&models.ContactMessage{})
+	
+	// New models for features
+	db.AutoMigrate(&models.Patient{})
+	db.AutoMigrate(&models.PatientPasswordReset{})
+	db.AutoMigrate(&models.NotificationLog{})
+	db.AutoMigrate(&models.EmailTemplate{})
+	db.AutoMigrate(&models.DocumentTag{})
 }
 
 // CleanupAuditLogs removes audit logs older than 2 years

@@ -7,6 +7,7 @@ import (
 	"PranicServer/license"
 	"PranicServer/logger"
 	"PranicServer/server"
+	"PranicServer/services"
 	"context"
 	"log"
 	"os"
@@ -37,6 +38,11 @@ func init() {
 	database.CreateDefaultMeditations(db)
 	auth.SeedRolesAndPermissions(db)
 	auth.SeedAdminUser(db, configParams.AdminPassword)
+	
+	// Seed email templates for notifications
+	if err := services.SeedDefaultEmailTemplates(db); err != nil {
+		log.Printf("Warning: Failed to seed email templates: %v", err)
+	}
 }
 
 func main() {

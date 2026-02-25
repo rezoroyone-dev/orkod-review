@@ -29,6 +29,10 @@ type Schedule struct {
 	RecurrenceInterval int        `json:"recurrenceInterval" gorm:"column:recurrence_interval;default:0"` // number of occurrences
 	RecurrenceEndDate  *time.Time `json:"recurrenceEndDate" gorm:"column:recurrence_end_date;type:timestamptz"` // optional hard stop
 	RecurrenceGroupID  uint32     `json:"recurrenceGroupId" gorm:"column:recurrence_group_id;default:0"` // links all occurrences together
+	// Session notes for tracking treatment progress
+	SessionNotes string `json:"sessionNotes" gorm:"column:session_notes;type:text"` // Notes recorded by healer during/after session
+	// Reminder tracking
+	ReminderSent bool `json:"reminderSent" gorm:"column:reminder_sent;default:false"` // Whether reminder was sent
 }
 
 // SchedulesBgColors represents the background colors for schedules
