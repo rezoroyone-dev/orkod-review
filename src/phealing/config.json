@@ -8,7 +8,6 @@
     "TLSCertLocation": "/myStorage/webRoot/containers/PHealing/volumes/caddy/data/caddy/certificates/local/orkodcenter.com/orkodcenter.com.crt",
     "DatabaseUser": "abdo",
     "DatabaseName": "phealing",
-    "-DatabaseName": "phealing.db",
     "DatabasePassword": "",
     "DatabaseHost": "localhost",
     "DatabasePort": "5432",
@@ -22,7 +21,6 @@
         "TLSCertLocation": "./devssl/server.pem",
         "DatabaseUser": "abdo",
         "DatabaseName": "phealing",
-        "-DatabaseName": "phealing.db",
         "DatabasePassword": "",
         "DatabaseHost": "localhost",
         "DatabasePort": "5439"

@@ -202,6 +202,25 @@ func setCachedPermissions(token string, permissions []string) {
 	permissionCache.data[token] = permissions
 }
 
+// InvalidateUserPermissionCache removes cached permissions for a specific token
+func InvalidateUserPermissionCache(token string) {
+	permissionCache.mu.Lock()
+	defer permissionCache.mu.Unlock()
+
+	delete(permissionCache.data, token)
+	delete(permissionCache.expires, token)
+}
+
+// InvalidateAllPermissionCache clears the entire permission cache
+// Call this when roles or permissions are modified globally
+func InvalidateAllPermissionCache() {
+	permissionCache.mu.Lock()
+	defer permissionCache.mu.Unlock()
+
+	permissionCache.data = make(map[string][]string)
+	permissionCache.expires = make(map[string]time.Time)
+}
+
 // extractPermissions extracts permission names from user roles
 func extractPermissions(superUser *models.SuperUser) []string {
 	var permissions []string

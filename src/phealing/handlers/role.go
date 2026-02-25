@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"PranicServer/auth"
 	"PranicServer/database"
 	"PranicServer/models"
 	"PranicServer/utilities"
@@ -33,6 +34,9 @@ func CreateRole(c fiber.Ctx) error {
 		return c.Status(400).JSON(fiber.Map{"error": err.Error()})
 	}
 	db.Create(&role)
+
+	// Invalidate all permission cache since a new role with permissions may affect users
+	auth.InvalidateAllPermissionCache()
 
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Create", "Role", role.ID, fmt.Sprintf("Created role: %s", role.Name))
@@ -73,6 +77,9 @@ func UpdateRole(c fiber.Ctx) error {
 	}
 	db.Model(&role).Association("Permissions").Replace(existingPermissions)
 
+	// Invalidate all permission cache since role permissions changed
+	auth.InvalidateAllPermissionCache()
+
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Update", "Role", role.ID, fmt.Sprintf("Updated role: %s", role.Name))
 
@@ -93,6 +100,9 @@ func DeleteRole(c fiber.Ctx) error {
 	}
 
 	db.Delete(&role)
+
+	// Invalidate all permission cache since a role was deleted
+	auth.InvalidateAllPermissionCache()
 
 	authUser := c.Locals("user").(*models.SuperUser)
 	utilities.RecordAudit(db, authUser, "Delete", "Role", role.ID, fmt.Sprintf("Deleted role: %s", role.Name))

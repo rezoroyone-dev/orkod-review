@@ -9,7 +9,7 @@ tmp_dir = "/tmp/airTempDir"
 # Just plain old shell command. You could use `make` as well.
 cmd = "go build -o ./bin/PranicServer.exe ."
 # Binary file yields from `cmd`.
-bin = "./bin/PranicServer"
+bin = "./bin/PranicServer.exe"
 # Customize binary.
 #full_bin = "APP_ENV=dev APP_USER=air ../bin/PranicServer"
 # Watch these filename extensions.

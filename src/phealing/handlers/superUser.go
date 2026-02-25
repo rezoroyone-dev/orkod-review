@@ -1,16 +1,55 @@
 package handlers
 
 import (
+	"PranicServer/auth"
 	"PranicServer/database"
 	"PranicServer/models"
 	"PranicServer/utilities"
 	"fmt"
 	"log"
+	"regexp"
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
 	"golang.org/x/crypto/bcrypt"
 )
+
+// Password validation constants
+const (
+	minPasswordLength = 8
+	maxPasswordLength = 128
+)
+
+// validatePassword checks if password meets security requirements
+// Returns error message if validation fails, empty string if valid
+func validatePassword(password string) string {
+	if len(password) < minPasswordLength {
+		return fmt.Sprintf("Password must be at least %d characters long", minPasswordLength)
+	}
+	if len(password) > maxPasswordLength {
+		return fmt.Sprintf("Password must not exceed %d characters", maxPasswordLength)
+	}
+	
+	// Check for at least one uppercase letter
+	hasUpper := regexp.MustCompile(`[A-Z]`).MatchString(password)
+	if !hasUpper {
+		return "Password must contain at least one uppercase letter"
+	}
+	
+	// Check for at least one lowercase letter
+	hasLower := regexp.MustCompile(`[a-z]`).MatchString(password)
+	if !hasLower {
+		return "Password must contain at least one lowercase letter"
+	}
+	
+	// Check for at least one digit
+	hasDigit := regexp.MustCompile(`[0-9]`).MatchString(password)
+	if !hasDigit {
+		return "Password must contain at least one digit"
+	}
+	
+	return "" // Valid password
+}
 
 // GetMe returns current authenticated user profile
 func GetMe(c fiber.Ctx) error {
@@ -122,6 +161,10 @@ func UpdateUser(c fiber.Ctx) error {
 	}
 
 	if updateData.PassWord != "" {
+		// Validate password strength for new password
+		if validationErr := validatePassword(updateData.PassWord); validationErr != "" {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": validationErr})
+		}
 		hash, err := bcrypt.GenerateFromPassword([]byte(updateData.PassWord), bcrypt.DefaultCost)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to hash password"})
@@ -143,12 +186,20 @@ func UpdateUser(c fiber.Ctx) error {
 
 	// Update Roles
 	var updatedRoles []models.Role
+	rolesChanged := false
 	if len(updateData.RoleIDs) > 0 {
 		db.Where("id IN (?)", updateData.RoleIDs).Find(&updatedRoles)
 		db.Model(&user).Association("Roles").Replace(updatedRoles)
+		rolesChanged = true
 	} else if len(updateData.Roles) > 0 {
 		updatedRoles = updateData.Roles
 		db.Model(&user).Association("Roles").Replace(updatedRoles)
+		rolesChanged = true
+	}
+
+	// Invalidate permission cache if roles changed
+	if rolesChanged {
+		auth.InvalidateAllPermissionCache()
 	}
 
 	// If the healer role was assigned, ensure a Healer record exists for this person
@@ -200,6 +251,14 @@ func CreateUser(c fiber.Ctx) error {
 
 	// Ensure ID is 0 for auto-increment if it's a new user
 	user.ID = 0
+
+	// Validate password strength
+	if user.PassWord == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Password is required"})
+	}
+	if validationErr := validatePassword(user.PassWord); validationErr != "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": validationErr})
+	}
 
 	// If no PersonID is provided, create a Person record first
 	if user.PersonID == 0 {
