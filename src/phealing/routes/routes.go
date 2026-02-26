@@ -57,11 +57,23 @@ func Setup(app *fiber.App) {
 		public.Post("/uploadLicenseFile", license.UploadLicenseFile)
 		public.Post("/licenseStatus", license.Status)
 
-		// Public booking routes
-		public.Get("/availableHealers", handlers.GetAvailableHealers)
-		public.Get("/healerAvailability/:healerID", handlers.GetHealerAvailability)
-		public.Post("/bookSession", handlers.CreateSchedule) // Reuse existing handler
-		public.Post("/contact", handlers.SaveContactMessage)
+		// Public booking routes - rate limited to prevent abuse
+		public.Get("/availableHealers", limiter.New(limiter.Config{
+			Max:        100,
+			Expiration: 1 * time.Minute,
+		}), handlers.GetAvailableHealers)
+		public.Get("/healerAvailability/:healerID", limiter.New(limiter.Config{
+			Max:        100,
+			Expiration: 1 * time.Minute,
+		}), handlers.GetHealerAvailability)
+		public.Post("/bookSession", limiter.New(limiter.Config{
+			Max:        10,
+			Expiration: 1 * time.Minute,
+		}), handlers.CreateSchedule) // Reuse existing handler
+		public.Post("/contact", limiter.New(limiter.Config{
+			Max:        20,
+			Expiration: 1 * time.Minute,
+		}), handlers.SaveContactMessage)
 
 		// Rate limit: max 50 login attempts per minute per IP
 		// (increased from 10 to support parallel integration test runs)

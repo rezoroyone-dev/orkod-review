@@ -36,9 +36,11 @@ func DeleteCenter(c fiber.Ctx) error {
 
 // SaveCenter ....
 func SaveCenter(c fiber.Ctx) error {
+	log.Println("[DEBUG] SaveCenter called")
 	var err error
 	db := database.GetDB(c)
 	if db == nil {
+		log.Println("[ERROR] SaveCenter: database is nil")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
@@ -49,8 +51,10 @@ func SaveCenter(c fiber.Ctx) error {
 	var formHasFile bool = false
 
 	// Try multipart first
+	log.Println("[DEBUG] SaveCenter: attempting to parse multipart form")
 	form, err := c.MultipartForm()
 	if err == nil {
+		log.Println("[DEBUG] SaveCenter: multipart form parsed successfully")
 		id := c.FormValue("id")
 		if id == "" {
 			id = "-1"
@@ -112,14 +116,8 @@ func SaveCenter(c fiber.Ctx) error {
 
 	var center models.Center
 
-	if centerID <= 0 {
-		center = models.Center{Name: name, City: city, ManagerName: managerName, Phone: phone, Email: email, Address: address, Photo: serverFullFileName}
-		if err := tx.Create(&center).Error; err != nil {
-			tx.Rollback()
-			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Center information in Database")
-			return nil
-		}
-	} else {
+	if centerID > 0 {
+		// Update existing center
 		center = models.Center{ID: centerID, Name: name, City: city, ManagerName: managerName, Phone: phone, Email: email, Address: address, Photo: serverFullFileName}
 		if serverFullFileName == "" {
 			center.Photo = photo
@@ -134,6 +132,21 @@ func SaveCenter(c fiber.Ctx) error {
 				logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Center information in Database")
 				return nil
 			}
+		}
+	} else {
+		// Create new center - check if name already exists first
+		var existingCenter models.Center
+		if err := tx.Where("name = ?", name).First(&existingCenter).Error; err == nil {
+			// Center with this name already exists - return conflict
+			return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": "Center with this name already exists"})
+		}
+		
+		// Create new center
+		center = models.Center{Name: name, City: city, ManagerName: managerName, Phone: phone, Email: email, Address: address, Photo: serverFullFileName}
+		if err := tx.Create(&center).Error; err != nil {
+			tx.Rollback()
+			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Center information in Database")
+			return nil
 		}
 	}
 
