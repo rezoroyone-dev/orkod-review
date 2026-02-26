@@ -129,7 +129,7 @@ func GetHealer(c fiber.Ctx) error {
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", userInfo.ID).Scan(&healer).Error
 	if err != nil {
 		log.Println(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(healer)
 }
@@ -158,7 +158,7 @@ func GetAllHealers(c fiber.Ctx) error {
 	db.Table("persons").Joins(joinStatment).Count(&total)
 
 	var results []result
-	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Limit(limit).Offset(offset).Scan(&results).Error
+	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Order("healers.id DESC").Limit(limit).Offset(offset).Scan(&results).Error
 	if err != nil {
 		log.Println(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
@@ -198,7 +198,7 @@ func FindHealers(c fiber.Ctx) error {
 
 	if err := db.Table("persons").Select("healers.id as id, healers.level, persons.id as person_id,persons.first_name,persons.last_name,persons.phone").Joins("inner join healers on healers.person_id = persons.id").Where("first_name ILIKE ?", query).Or("last_name ILIKE ?", query).Scan(&results).Error; err != nil {
 		log.Println(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(results)
 }

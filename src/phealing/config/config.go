@@ -35,6 +35,8 @@ type ParamsStruct struct {
 	DbPort          string `json:"DatabasePort"`
 	Debug           string `json:"Debug"`
 	AdminPassword   string `json:"AdminPassword"`
+	// GormLogLevel: 0=Silent, 1=Error, 2=Warn, 3=Info, 4=Verbose
+	GormLogLevel    string `json:"GormLogLevel"`
 }
 
 // init reads configuration file and populate local variables
@@ -132,6 +134,9 @@ func overrideWithEnvVars(params *ParamsStruct) {
 	}
 	if env := os.Getenv("DEBUG"); env != "" {
 		params.Debug = env
+	}
+	if env := os.Getenv("GORM_LOG_LEVEL"); env != "" {
+		params.GormLogLevel = env
 	}
 }
 

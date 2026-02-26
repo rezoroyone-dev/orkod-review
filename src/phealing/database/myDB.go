@@ -4,6 +4,7 @@ import (
 	"PranicServer/config"
 	"fmt"
 	"log"
+	"strconv"
 
 	"github.com/gofiber/fiber/v3"
 	"gorm.io/driver/postgres"
@@ -27,11 +28,30 @@ func init() {
 		dbHost, dbPort, username, dbName, password)
 
 	gormConfig := &gorm.Config{}
-	if configParams.Debug == "true" {
-		gormConfig.Logger = logger.Default.LogMode(logger.Info)
-	} else {
-		gormConfig.Logger = logger.Default.LogMode(logger.Silent)
+	
+	// Determine GORM log level from config
+	// 0=Silent, 1=Error, 2=Warn, 3=Info, 4=Verbose
+	logLevel := logger.Silent // default to silent
+	if configParams.GormLogLevel != "" {
+		if level, err := strconv.Atoi(configParams.GormLogLevel); err == nil {
+			switch level {
+			case 0:
+				logLevel = logger.Silent
+			case 1:
+				logLevel = logger.Error
+			case 2:
+				logLevel = logger.Warn
+			case 3:
+				logLevel = logger.Info
+			case 4:
+				logLevel = logger.Info // Verbose maps to Info in GORM
+			}
+		}
+	} else if configParams.Debug == "true" {
+		// Fallback to info level if Debug is true and no GormLogLevel specified
+		logLevel = logger.Info
 	}
+	gormConfig.Logger = logger.Default.LogMode(logLevel)
 
 	var err error
 	db, err = gorm.Open(postgres.Open(dsn), gormConfig)

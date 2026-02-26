@@ -69,6 +69,23 @@ func MigrateDB(db *gorm.DB) {
 	// Ensure totp_secret column exists
 	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "totp_secret") {
 		db.Migrator().AddColumn(&models.SuperUser{}, "totp_secret")
+		db.Migrator().AddColumn(&models.SuperUser{}, "totp_enabled")
+		db.Migrator().AddColumn(&models.SuperUser{}, "totp_verified_at")
+	}
+
+	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "totp_enabled") {
+		db.Migrator().AddColumn(&models.SuperUser{}, "totp_enabled")
+	}
+
+	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "totp_verified_at") {
+		db.Migrator().AddColumn(&models.SuperUser{}, "totp_verified_at")
+	}
+
+	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "password_reset_token") {
+		db.Migrator().AddColumn(&models.SuperUser{}, "password_reset_token")
+	}
+	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "password_reset_expiry") {
+		db.Migrator().AddColumn(&models.SuperUser{}, "password_reset_expiry")
 	}
 
 	db.AutoMigrate(&models.SuperUser{})

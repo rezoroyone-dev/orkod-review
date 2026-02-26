@@ -6,7 +6,7 @@ import "time"
 type SuperUser struct {
 	ID           uint32 `json:"id"            gorm:"primaryKey;autoIncrement"`
 	UserName     string `json:"userName"      gorm:"column:user_name;uniqueIndex"`
-	PassWord     string `json:"passWord"      gorm:"column:pass_word"`
+	PassWord     string `json:"passWord,omitempty" gorm:"column:pass_word"`
 	RefreshToken string `json:"refreshToken"  gorm:"column:refresh_token"`
 	Roles        []Role `json:"roles"         gorm:"many2many:user_roles"`
 	PersonID     uint32 `json:"personID"      gorm:"column:person_id;index"`

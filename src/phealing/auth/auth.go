@@ -342,42 +342,31 @@ func ValidateJWTToken(tokenString string) (*models.SuperUser, error) {
 	return nil, err
 }
 
-// Authenticate ... checks if user name and password are correct and returns a JWT token
+// Authenticate checks username/password and returns JWT + Refresh Token
 func Authenticate(c fiber.Ctx) error {
+	type LoginRequest struct {
+		UserName string `json:"userName"`
+		PassWord string `json:"passWord"`
+	}
+
+	var req LoginRequest
+	if err := c.Bind().Body(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid login request body"})
+	}
+
+	if req.UserName == "" || req.PassWord == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Username and password are required"})
+	}
+
 	db := database.GetConnection()
 	if db == nil {
 		log.Println("ERROR: Can not access database, please try again later")
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": "ERROR: Can not access database, please try again later",
-		})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Can not access database, please try again later"})
 	}
-
-	authHeader := c.Get("Authorization")
-	if authHeader == "" {
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Authorization header missing"})
-	}
-
-	authParts := strings.SplitN(authHeader, " ", 2)
-	if len(authParts) != 2 || authParts[0] != "Basic" {
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid authorization header format. Expected Basic Auth."})
-	}
-
-	payload, err := base64.StdEncoding.DecodeString(authParts[1])
-	if err != nil {
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid base64 encoding in authorization header"})
-	}
-
-	pair := strings.SplitN(string(payload), ":", 2)
-	if len(pair) != 2 {
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password format"})
-	}
-
-	userName := pair[0]
-	passWord := pair[1]
 
 	// First fetch user without preloads to validate password
 	var superUser models.SuperUser
-	err = db.Where("user_name = ?", userName).First(&superUser).Error
+	err := db.Where("user_name = ?", req.UserName).First(&superUser).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
@@ -386,16 +375,15 @@ func Authenticate(c fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Database error during authentication"})
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(superUser.PassWord), []byte(passWord))
+	err = bcrypt.CompareHashAndPassword([]byte(superUser.PassWord), []byte(req.PassWord))
 	if err != nil {
 		log.Println("Password does not match user password:", err)
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
 	}
 
-	// Reload with roles and person so the frontend can do role-based UI filtering and display user name
+	// Reload with roles and person
 	if err := db.Preload("Roles").Preload("Person").Where("id = ?", superUser.ID).First(&superUser).Error; err != nil {
 		log.Println("Error preloading roles/person for user:", err)
-		// Non-fatal — continue without roles rather than failing login
 	}
 
 	// Generate Refresh Token
@@ -406,8 +394,6 @@ func Authenticate(c fiber.Ctx) error {
 	}
 
 	// Save refresh token to database
-	// We need to update the record in the database.
-	// Note: We must use the ID to update the correct record.
 	if err := db.Model(&models.SuperUser{}).Where("id = ?", superUser.ID).Update("refresh_token", refreshToken).Error; err != nil {
 		log.Println("Error saving refresh token:", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to save refresh token"})

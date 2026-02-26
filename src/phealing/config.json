@@ -13,7 +13,7 @@
     "DatabasePort": "5432",
     "prodConfigs": {
         "AppRoot": ".",
-        "Debug": "false",
+        "Debug": "true",
         "HTTPS_ENABLED": "true",
         "HttpPort": "80",
         "HttpsPort": "443",
