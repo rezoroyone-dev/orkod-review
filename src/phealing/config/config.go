@@ -38,6 +38,8 @@ type ParamsStruct struct {
 	AdminPassword   string `json:"AdminPassword"`
 	// GormLogLevel: 0=Silent, 1=Error, 2=Warn, 3=Info, 4=Verbose
 	GormLogLevel string `json:"GormLogLevel"`
+	// EnableDBMigration: controls whether database migrations should run automatically
+	EnableDBMigration string `json:"EnableDBMigration"`
 }
 
 // init reads configuration file and populate local variables
@@ -138,6 +140,9 @@ func overrideWithEnvVars(params *ParamsStruct) {
 	}
 	if env := os.Getenv("GORM_LOG_LEVEL"); env != "" {
 		params.GormLogLevel = env
+	}
+	if env := os.Getenv("ENABLE_DB_MIGRATION"); env != "" {
+		params.EnableDBMigration = env
 	}
 }
 

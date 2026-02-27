@@ -34,8 +34,12 @@ func init() {
 		return
 	}
 
-	//ToDo make migration run conditional by an entry in .env file
-	database.MigrateDB(db)
+	// Check if database migration should be enabled
+	if configParams.EnableDBMigration == "true" {
+		database.MigrateDB(db)
+	} else {
+		log.Info("Database migration disabled via configuration")
+	}
 
 	database.CreateDefaultMeditations(db)
 	auth.SeedRolesAndPermissions(db)

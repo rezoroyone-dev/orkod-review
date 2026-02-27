@@ -50,14 +50,14 @@ func MigrateDB(db *gorm.DB) {
 	db.AutoMigrate(&models.Role{})
 
 	// Ensure redundant columns are removed if they were accidentally created
-	if db.Migrator().HasTable(&models.SuperUser{}) {
+	if db.Migrator().HasTable(&models.SuperUser{}) && db.Migrator().HasColumn(&models.SuperUser{}, "first_name") {
 		db.Migrator().DropColumn(&models.SuperUser{}, "first_name")
 		db.Migrator().DropColumn(&models.SuperUser{}, "last_name")
 	}
-	if db.Migrator().HasTable(&models.Schedule{}) {
+	if db.Migrator().HasTable(&models.Schedule{}) && db.Migrator().HasColumn(&models.Schedule{}, "healer_id") {
 		db.Migrator().DropColumn(&models.Schedule{}, "healer_id")
 	}
-	if db.Migrator().HasTable(&models.Treatment{}) {
+	if db.Migrator().HasTable(&models.Treatment{}) && db.Migrator().HasColumn(&models.Treatment{}, "healer_id") {
 		db.Migrator().DropColumn(&models.Treatment{}, "healer_id")
 	}
 
