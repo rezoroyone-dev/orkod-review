@@ -17,7 +17,8 @@ import (
 // Password validation constants
 const (
 	minPasswordLength = 8
-	maxPasswordLength = 128
+	maxPasswordLength = 60
+	passwordSpecialChars = "!@#$%^&*()_+-=[]{}|;:,.<>?"
 )
 
 // validatePassword checks if password meets security requirements
@@ -46,6 +47,18 @@ func validatePassword(password string) string {
 	hasDigit := regexp.MustCompile(`[0-9]`).MatchString(password)
 	if !hasDigit {
 		return "Password must contain at least one digit"
+	}
+	
+	// Check for at least one special character
+	hasSpecial := false
+	for _, c := range password {
+		if strings.ContainsRune(passwordSpecialChars, c) {
+			hasSpecial = true
+			break
+		}
+	}
+	if !hasSpecial {
+		return "Password must contain at least one special character (!@#$%^&*()_+-=[]{}|;:,.<>?)"
 	}
 	
 	return "" // Valid password

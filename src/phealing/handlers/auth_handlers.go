@@ -136,14 +136,50 @@ func ResetPassword(c fiber.Ctx) error {
 	return c.JSON(fiber.Map{"message": "Password has been reset successfully"})
 }
 
+// isTOTPEnabled checks if TOTP is enabled via environment variable
+func isTOTPEnabled() bool {
+	return os.Getenv("TOTP_ENABLED") == "true"
+}
+
+// isTOTPAdminOnly checks if TOTP management is restricted to admins
+func isTOTPAdminOnly() bool {
+	return os.Getenv("TOTP_ADMIN_ONLY") == "true"
+}
+
+// hasAdminRole checks if user has admin role
+func hasAdminRole(user *models.SuperUser) bool {
+	for _, role := range user.Roles {
+		if strings.ToLower(role.Name) == "admin" {
+			return true
+		}
+	}
+	return false
+}
+
 // Setup2FA initiates 2FA setup for a user
 func Setup2FA(c fiber.Ctx) error {
 	db := database.GetDB(c)
 
+	// Check if TOTP is enabled
+	if !isTOTPEnabled() {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Two-factor authentication is not enabled"})
+	}
+
 	// Get authenticated user from context
-	user, ok := c.Locals("user").(*models.SuperUser)
+	userFromCtx, ok := c.Locals("user").(*models.SuperUser)
 	if !ok {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	}
+
+	// Reload user with roles from database to check admin role
+	var user models.SuperUser
+	if err := db.Preload("Roles").Where("id = ?", userFromCtx.ID).First(&user).Error; err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to load user"})
+	}
+
+	// Check if admin-only and user is not admin
+	if isTOTPAdminOnly() && !hasAdminRole(&user) {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Only administrators can manage two-factor authentication"})
 	}
 
 	// Check if 2FA is already enabled
@@ -183,6 +219,11 @@ func Setup2FA(c fiber.Ctx) error {
 func Verify2FA(c fiber.Ctx) error {
 	db := database.GetDB(c)
 
+	// Check if TOTP is enabled
+	if !isTOTPEnabled() {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Two-factor authentication is not enabled"})
+	}
+
 	type Request struct {
 		Code string `json:"code"`
 	}
@@ -196,6 +237,11 @@ func Verify2FA(c fiber.Ctx) error {
 	user, ok := c.Locals("user").(*models.SuperUser)
 	if !ok {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	}
+
+	// Check if admin-only and user is not admin
+	if isTOTPAdminOnly() && !hasAdminRole(user) {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Only administrators can manage two-factor authentication"})
 	}
 
 	if user.TOTPSecret == "" {
@@ -241,6 +287,11 @@ func Verify2FA(c fiber.Ctx) error {
 func Disable2FA(c fiber.Ctx) error {
 	db := database.GetDB(c)
 
+	// Check if TOTP is enabled
+	if !isTOTPEnabled() {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Two-factor authentication is not enabled"})
+	}
+
 	type Request struct {
 		Code     string `json:"code"`
 		Password string `json:"password"`
@@ -255,6 +306,11 @@ func Disable2FA(c fiber.Ctx) error {
 	user, ok := c.Locals("user").(*models.SuperUser)
 	if !ok {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	}
+
+	// Check if admin-only and user is not admin
+	if isTOTPAdminOnly() && !hasAdminRole(user) {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Only administrators can manage two-factor authentication"})
 	}
 
 	// Verify password
