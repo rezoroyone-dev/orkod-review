@@ -1,16 +1,17 @@
 package services
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/base32"
 	"encoding/base64"
 	"fmt"
-	"net/url"
 	"strings"
 	"time"
 
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
+	"github.com/skip2/go-qrcode"
 )
 
 // TOTPService handles Two-Factor Authentication operations
@@ -61,15 +62,21 @@ func (s *TOTPService) ValidateCode(secret, code string) (bool, error) {
 
 // GenerateQRCode generates a base64-encoded QR code image for the provisioning URI
 func (s *TOTPService) GenerateQRCode(provisioningURI string) (string, error) {
-	// For QR code generation, we'll return the URI and let the frontend generate the QR
-	// This avoids additional dependencies for image generation
-	// The frontend can use a library like qrcode.js or similar
-	
-	// Alternative: return a Google Chart API URL (requires internet access)
-	encodedURI := url.QueryEscape(provisioningURI)
-	qrURL := fmt.Sprintf("https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=%s&choe=UTF-8", encodedURI)
-	
-	return qrURL, nil
+	// Generate QR code locally using go-qrcode library
+	// This creates a 300x300 pixel QR code with medium error correction
+	qr, err := qrcode.Encode(provisioningURI, qrcode.Medium, 300)
+	if err != nil {
+		return "", fmt.Errorf("failed to generate QR code: %v", err)
+	}
+
+	// Convert to base64 data URI for frontend display
+	var buf bytes.Buffer
+	buf.WriteString("data:image/png;base64,")
+	encoder := base64.NewEncoder(base64.StdEncoding, &buf)
+	encoder.Write(qr)
+	encoder.Close()
+
+	return buf.String(), nil
 }
 
 // GenerateBackupCodes generates a set of backup codes for account recovery

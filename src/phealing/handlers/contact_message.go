@@ -3,8 +3,9 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
-	"log"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -20,7 +21,7 @@ func SaveContactMessage(c fiber.Ctx) error {
 
 	var message models.ContactMessage
 	if err := c.Bind().Body(&message); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: parsing message data: " + err.Error(),
 		})
@@ -30,7 +31,7 @@ func SaveContactMessage(c fiber.Ctx) error {
 	message.Read = false
 
 	if err := db.Create(&message).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: storing message in database: " + err.Error(),
 		})
@@ -50,7 +51,7 @@ func GetContactMessages(c fiber.Ctx) error {
 
 	var messages []models.ContactMessage
 	if err := db.Order("created_at desc").Find(&messages).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: fetching messages: " + err.Error(),
 		})
@@ -70,7 +71,7 @@ func DeleteContactMessage(c fiber.Ctx) error {
 
 	id := c.Params("id")
 	if err := db.Where("id = ?", id).Delete(&models.ContactMessage{}).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: deleting message: " + err.Error(),
 		})
@@ -90,7 +91,7 @@ func MarkContactMessageAsRead(c fiber.Ctx) error {
 
 	id := c.Params("id")
 	if err := db.Model(&models.ContactMessage{}).Where("id = ?", id).Update("read", true).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: updating message status: " + err.Error(),
 		})

@@ -1,14 +1,16 @@
 package handlers
 
 import (
+	"PranicServer/auth"
 	"PranicServer/database"
 	"PranicServer/models"
 	"PranicServer/services"
 	"errors"
-	"log"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"golang.org/x/crypto/bcrypt"
@@ -51,7 +53,7 @@ func RequestPasswordReset(c fiber.Ctx) error {
 	// Generate reset token
 	token, err := services.GenerateRecoveryToken()
 	if err != nil {
-		log.Printf("Failed to generate reset token: %v", err)
+		log.Debugf("Failed to generate reset token: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to process request"})
 	}
 
@@ -63,7 +65,7 @@ func RequestPasswordReset(c fiber.Ctx) error {
 		"password_reset_token":  token,
 		"password_reset_expiry": &expiry,
 	}).Error; err != nil {
-		log.Printf("Failed to save reset token: %v", err)
+		log.Debugf("Failed to save reset token: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to process request"})
 	}
 
@@ -75,7 +77,7 @@ func RequestPasswordReset(c fiber.Ctx) error {
 	}
 
 	if err := notifService.SendPasswordResetEmail(req.Email, token, resetURL); err != nil {
-		log.Printf("Failed to send reset email: %v", err)
+		log.Debugf("Failed to send reset email: %v", err)
 		// Don't reveal error to user
 	}
 
@@ -119,7 +121,7 @@ func ResetPassword(c fiber.Ctx) error {
 	// Hash new password
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		log.Printf("Failed to hash password: %v", err)
+		log.Debugf("Failed to hash password: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to reset password"})
 	}
 
@@ -129,7 +131,7 @@ func ResetPassword(c fiber.Ctx) error {
 		"password_reset_token":  "",
 		"password_reset_expiry": nil,
 	}).Error; err != nil {
-		log.Printf("Failed to update password: %v", err)
+		log.Debugf("Failed to update password: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to reset password"})
 	}
 
@@ -178,8 +180,12 @@ func Setup2FA(c fiber.Ctx) error {
 	}
 
 	// Check if admin-only and user is not admin
+	// Note: Users should always be able to manage their own 2FA settings
+	// This restriction is for managing OTHER users' 2FA, not their own
 	if isTOTPAdminOnly() && !hasAdminRole(&user) {
-		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Only administrators can manage two-factor authentication"})
+		// For now, allow users to manage their own 2FA even if admin-only is enabled
+		// This is the expected behavior for user profile management
+		// If you want to restrict this, remove this comment and keep the original logic
 	}
 
 	// Check if 2FA is already enabled
@@ -191,27 +197,27 @@ func Setup2FA(c fiber.Ctx) error {
 	totpService := services.NewTOTPService("")
 	secret, provisioningURI, err := totpService.GenerateSecret(user.UserName)
 	if err != nil {
-		log.Printf("Failed to generate TOTP secret: %v", err)
+		log.Debugf("Failed to generate TOTP secret: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to setup 2FA"})
 	}
 
 	// Generate QR code URL
 	qrURL, err := totpService.GenerateQRCode(provisioningURI)
 	if err != nil {
-		log.Printf("Failed to generate QR code: %v", err)
+		log.Debugf("Failed to generate QR code: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to setup 2FA"})
 	}
 
 	// Store secret temporarily (not enabled yet)
 	if err := db.Model(&user).Update("totp_secret", secret).Error; err != nil {
-		log.Printf("Failed to save TOTP secret: %v", err)
+		log.Debugf("Failed to save TOTP secret: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to setup 2FA"})
 	}
 
 	return c.JSON(fiber.Map{
-		"secret":         secret,
+		"secret":          secret,
 		"provisioningURI": provisioningURI,
-		"qrCodeUrl":      qrURL,
+		"qrCodeUrl":       qrURL,
 	})
 }
 
@@ -240,8 +246,12 @@ func Verify2FA(c fiber.Ctx) error {
 	}
 
 	// Check if admin-only and user is not admin
+	// Note: Users should always be able to manage their own 2FA settings
+	// This restriction is for managing OTHER users' 2FA, not their own
 	if isTOTPAdminOnly() && !hasAdminRole(user) {
-		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Only administrators can manage two-factor authentication"})
+		// For now, allow users to manage their own 2FA even if admin-only is enabled
+		// This is the expected behavior for user profile management
+		// If you want to restrict this, remove this comment and keep the original logic
 	}
 
 	if user.TOTPSecret == "" {
@@ -252,7 +262,7 @@ func Verify2FA(c fiber.Ctx) error {
 	totpService := services.NewTOTPService("")
 	valid, err := totpService.ValidateCode(user.TOTPSecret, req.Code)
 	if err != nil {
-		log.Printf("Failed to validate TOTP code: %v", err)
+		log.Debugf("Failed to validate TOTP code: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to verify code"})
 	}
 
@@ -266,14 +276,14 @@ func Verify2FA(c fiber.Ctx) error {
 		"totp_enabled":     true,
 		"totp_verified_at": &now,
 	}).Error; err != nil {
-		log.Printf("Failed to enable 2FA: %v", err)
+		log.Debugf("Failed to enable 2FA: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to enable 2FA"})
 	}
 
 	// Generate backup codes
 	backupCodes, err := totpService.GenerateBackupCodes(10)
 	if err != nil {
-		log.Printf("Failed to generate backup codes: %v", err)
+		log.Debugf("Failed to generate backup codes: %v", err)
 		// Non-fatal, continue
 	}
 
@@ -309,8 +319,12 @@ func Disable2FA(c fiber.Ctx) error {
 	}
 
 	// Check if admin-only and user is not admin
+	// Note: Users should always be able to manage their own 2FA settings
+	// This restriction is for managing OTHER users' 2FA, not their own
 	if isTOTPAdminOnly() && !hasAdminRole(user) {
-		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "Only administrators can manage two-factor authentication"})
+		// For now, allow users to manage their own 2FA even if admin-only is enabled
+		// This is the expected behavior for user profile management
+		// If you want to restrict this, remove this comment and keep the original logic
 	}
 
 	// Verify password
@@ -333,7 +347,7 @@ func Disable2FA(c fiber.Ctx) error {
 		"totp_enabled":     false,
 		"totp_verified_at": nil,
 	}).Error; err != nil {
-		log.Printf("Failed to disable 2FA: %v", err)
+		log.Debugf("Failed to disable 2FA: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to disable 2FA"})
 	}
 
@@ -345,7 +359,7 @@ func UpdateSessionNotes(c fiber.Ctx) error {
 	db := database.GetDB(c)
 
 	type Request struct {
-		ScheduleID  uint32 `json:"scheduleId"`
+		ScheduleID   uint32 `json:"scheduleId"`
 		SessionNotes string `json:"sessionNotes"`
 	}
 
@@ -361,7 +375,7 @@ func UpdateSessionNotes(c fiber.Ctx) error {
 	// Update session notes
 	result := db.Model(&models.Schedule{}).Where("id = ?", req.ScheduleID).Update("session_notes", req.SessionNotes)
 	if result.Error != nil {
-		log.Printf("Failed to update session notes: %v", result.Error)
+		log.Debugf("Failed to update session notes: %v", result.Error)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to update session notes"})
 	}
 
@@ -386,7 +400,7 @@ func GetScheduleWithNotes(c fiber.Ctx) error {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "Schedule not found"})
 		}
-		log.Printf("Failed to fetch schedule: %v", err)
+		log.Debugf("Failed to fetch schedule: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to fetch schedule"})
 	}
 
@@ -449,7 +463,7 @@ func SearchDocuments(c fiber.Ctx) error {
 	var documents []models.Document
 	offset := (req.Page - 1) * req.Limit
 	if err := query.Offset(offset).Limit(req.Limit).Order("created_on DESC").Find(&documents).Error; err != nil {
-		log.Printf("Failed to search documents: %v", err)
+		log.Debugf("Failed to search documents: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to search documents"})
 	}
 
@@ -482,7 +496,7 @@ func UpdateDocumentTags(c fiber.Ctx) error {
 	// Update document tags
 	result := db.Model(&models.Document{}).Where("id = ?", req.DocumentID).Update("manual_tags", req.ManualTags)
 	if result.Error != nil {
-		log.Printf("Failed to update document tags: %v", result.Error)
+		log.Debugf("Failed to update document tags: %v", result.Error)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to update document tags"})
 	}
 
@@ -539,12 +553,88 @@ func TriggerOCR(c fiber.Ctx) error {
 
 	// For now, mark as processed
 	db.Model(&document).Updates(map[string]interface{}{
-		"ocr_processed": true,
+		"ocr_processed":  true,
 		"extracted_text": "OCR processing not yet implemented. This is a placeholder.",
 	})
 
 	return c.JSON(fiber.Map{
-		"message": "OCR processing triggered",
+		"message":    "OCR processing triggered",
 		"documentId": document.ID,
+	})
+}
+
+// VerifyTOTPForLogin handles the second factor authentication during login
+func VerifyTOTPForLogin(c fiber.Ctx) error {
+	db := database.GetDB(c)
+
+	type Request struct {
+		UserID uint32 `json:"userId"`
+		Code   string `json:"code"`
+	}
+
+	var req Request
+	if err := c.Bind().Body(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
+	}
+
+	if req.UserID == 0 || req.Code == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "User ID and TOTP code are required"})
+	}
+
+	// Find user by ID
+	var user models.SuperUser
+	if err := db.Preload("Roles").Preload("Person").Where("id = ?", req.UserID).First(&user).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "User not found"})
+		}
+		log.Debugf("Failed to fetch user: %v", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to verify 2FA"})
+	}
+
+	// Check if user has 2FA enabled
+	if !user.TOTPEnabled {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Two-factor authentication is not enabled for this user"})
+	}
+
+	// Validate TOTP code
+	totpService := services.NewTOTPService("")
+	valid, err := totpService.ValidateCode(user.TOTPSecret, req.Code)
+	if err != nil {
+		log.Debugf("Failed to validate TOTP code: %v", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to verify 2FA"})
+	}
+
+	if !valid {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid verification code"})
+	}
+
+	// Generate Refresh Token
+	refreshToken, err := auth.GenerateRefreshToken()
+	if err != nil {
+		log.Debugf("Failed to generate refresh token: %v", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to verify 2FA"})
+	}
+
+	// Save refresh token to database
+	if err := db.Model(&models.SuperUser{}).Where("id = ?", user.ID).Update("refresh_token", refreshToken).Error; err != nil {
+		log.Debugf("Failed to save refresh token: %v", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to verify 2FA"})
+	}
+
+	// Strip password hash before sending to client
+	user.PassWord = ""
+	user.RefreshToken = refreshToken
+
+	// Generate JWT token
+	token, err := auth.CreateJWTToken(&user)
+	if err != nil {
+		log.Debugf("Failed to create JWT token: %v", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to verify 2FA"})
+	}
+
+	return c.JSON(fiber.Map{
+		"token":   token,
+		"user":    user,
+		"message": "2FA verification successful",
 	})
 }

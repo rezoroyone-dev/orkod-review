@@ -1,6 +1,5 @@
 {
     "AppRoot": "D:/0_Storage/MyWebRoot/pranichealingbackend/volumes/pranicHealing",
-    "Debug": "true",
     "HTTPS_ENABLED": "false",
     "HttpPort": "9091",
     "HttpsPort": "8443",
@@ -13,7 +12,6 @@
     "DatabasePort": "5432",
     "prodConfigs": {
         "AppRoot": ".",
-        "Debug": "true",
         "HTTPS_ENABLED": "true",
         "HttpPort": "80",
         "HttpsPort": "443",

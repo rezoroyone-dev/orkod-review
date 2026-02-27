@@ -4,7 +4,8 @@ import (
 	"PranicServer/database"
 	"PranicServer/models"
 	"errors"
-	"log"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"gorm.io/gorm"
@@ -22,13 +23,13 @@ func DeletePerson(c fiber.Ctx) error {
 	var person models.Person
 	err := db.Where("id = ?", id).First(&person).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	ok, err := okToDelete(db, person)
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -87,12 +88,12 @@ func UpdatePerson(c fiber.Ctx) error {
 	id := c.Params("id")
 
 	if err := db.Where("id = ?", id).First(&person).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	if err := c.Bind().Body(&person); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "Unable to bind incoming user information: " + err.Error(),
 		})
@@ -105,7 +106,7 @@ func UpdatePerson(c fiber.Ctx) error {
 
 	err := db.Where("first_name ILIKE ? AND last_name ILIKE ? AND id != ?", firstName, lastName, id).First(&existingPerson).Error
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -117,7 +118,7 @@ func UpdatePerson(c fiber.Ctx) error {
 
 	err = db.Save(&person).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -135,7 +136,7 @@ func CreatePerson(c fiber.Ctx) error {
 	var person models.Person
 
 	if err := c.Bind().Body(&person); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: parsing person data: " + err.Error(),
 		})
@@ -148,7 +149,7 @@ func CreatePerson(c fiber.Ctx) error {
 
 	err := db.Model(&models.Person{}).Where("first_name ILIKE ? AND last_name ILIKE ?", firstName, lastName).First(&existingPerson).Error
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -159,7 +160,7 @@ func CreatePerson(c fiber.Ctx) error {
 	}
 
 	if creationError := db.Create(&person).Error; creationError != nil {
-		log.Println(creationError)
+		log.Debug(creationError)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: storing person data in Database:" + creationError.Error(),
 		})
@@ -171,7 +172,7 @@ func CreatePerson(c fiber.Ctx) error {
 func GetPerson(c fiber.Ctx) error {
 	db := database.GetDB(c)
 	if db == nil {
-		log.Println("ERROR: Can not access database, please try again later")
+		log.Debug("ERROR: Can not access database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not access database, please try again later",
 		})
@@ -179,7 +180,7 @@ func GetPerson(c fiber.Ctx) error {
 	id := c.Params("id")
 	var person models.Person
 	if err := db.Where("id = ?", id).First(&person).Error; err != nil {
-		log.Println("Error fetching person:", err)
+		log.Debug("Error fetching person:", err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(person)
@@ -208,7 +209,7 @@ func GetPersons(c fiber.Ctx) error {
 	var total int64
 	db.Model(&models.Person{}).Count(&total)
 	if err := db.Limit(limit).Offset(offset).Find(&persons).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(fiber.Map{
@@ -234,20 +235,20 @@ func Search(c fiber.Ctx) error {
 	var queryInfo QueryInfo
 
 	if err := c.Bind().Body(&queryInfo); err != nil {
-		log.Println("Error parsing search query: ", err)
+		log.Debug("Error parsing search query: ", err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "Error parsing search query: " + err.Error(),
 		})
 	}
 
 	if len(queryInfo.Query) == 0 {
-		log.Println("empty query")
+		log.Debug("empty query")
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "empty query"})
 	}
 	query := queryInfo.Query + "%"
 	var persons []models.Person
 	if err := db.Where("first_name ILIKE ?", query).Or("last_name ILIKE ?", query).Find(&persons).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(persons)

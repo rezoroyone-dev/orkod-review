@@ -4,7 +4,8 @@ import (
 	"PranicServer/logger"
 	"PranicServer/models"
 	"errors"
-	"log"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"gorm.io/gorm"
 )
@@ -88,12 +89,12 @@ func SeedAdminUser(db *gorm.DB, adminPassword string) {
 		superUser.UserName = "admin"
 		superUser.PassWord = adminPassword
 		if superUser.PassWord == "" {
-			log.Fatalln("FATAL: ADMIN_PASSWORD environment variable is not set. Server cannot start without a configured admin password.")
+			log.Fatal("FATAL: ADMIN_PASSWORD environment variable is not set. Server cannot start without a configured admin password.")
 		}
 		superUser.PersonID = adminPerson.ID
 		pass, err := GenerateHashFromPassword(superUser.PassWord)
 		if err != nil {
-			log.Fatalln("Error generating default user password, after initial database setup", err)
+			log.Fatal("Error generating default user password, after initial database setup", err)
 		}
 		superUser.PassWord = pass
 		err = db.Save(&superUser).Error

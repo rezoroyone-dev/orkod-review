@@ -7,10 +7,11 @@ import (
 	"PranicServer/models"
 	"PranicServer/utilities"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"strconv"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -24,7 +25,7 @@ func DeleteDocument(c fiber.Ctx) error {
 	id := c.Params("id")
 	var document models.Document
 	if err := db.Where("id = ?", id).First(&document).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -40,14 +41,14 @@ func DeleteDocument(c fiber.Ctx) error {
 
 	if _, err := os.Stat(filePath); err == nil {
 		if err := os.Remove(filePath); err != nil {
-			log.Printf("Error removing file %s: %v", filePath, err)
+			log.Debugf("Error removing file %s: %v", filePath, err)
 		}
 	} else {
-		log.Printf("File %s does not exist (absolute or relative), proceeding to delete DB record", filePath)
+		log.Debugf("File %s does not exist (absolute or relative), proceeding to delete DB record", filePath)
 	}
 
 	if err := db.Where("id = ?", id).Delete(&document).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to delete document record: " + err.Error()})
 	}
 
@@ -98,7 +99,7 @@ func UploadDocuments(c fiber.Ctx) error {
 		doc := models.Document{FileName: filename, Path: serverFullFileName, PersonID: uint32(personID)}
 
 		if err := db.Save(&doc).Error; err != nil {
-			log.Println(err)
+			log.Debug(err)
 			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to store Document information in Database")
 			return nil
 		}
@@ -123,7 +124,7 @@ func GetDocument(c fiber.Ctx) error {
 	id := c.Params("id")
 	var document models.Document
 	if err := db.Where("id = ?", id).First(&document).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -140,7 +141,7 @@ func GetDocumentsByPersonID(c fiber.Ctx) error {
 	personID := c.Params("personID")
 	var documents []models.Document
 	if err := db.Where("person_id = ?", personID).Find(&documents).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	} else {
 		removePathLeadingDots(documents)
@@ -156,7 +157,7 @@ func GetDocuments(c fiber.Ctx) error {
 	}
 	var documents []models.Document
 	if err := db.Find(&documents).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
 		removePathLeadingDots(documents)

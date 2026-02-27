@@ -3,8 +3,9 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
-	"log"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -34,7 +35,7 @@ func CreateRecurringSchedule(c fiber.Ctx) error {
 
 	var req models.Schedule
 	if err := c.Bind().Body(&req); err != nil {
-		log.Printf("CreateRecurringSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
+		log.Debugf("CreateRecurringSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing recurring schedule: " + err.Error()})
 	}
 

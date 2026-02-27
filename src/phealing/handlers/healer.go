@@ -5,7 +5,8 @@ import (
 	"PranicServer/models"
 	"errors"
 	"fmt"
-	"log"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"gorm.io/gorm"
@@ -33,14 +34,14 @@ func DeleteHealer(c fiber.Ctx) error {
 	err := db.Where("id = ?", id).First(&healer).Error
 
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	// check first for any relatioed table entries before delete
 	ok, err := okToDeleteHealer(db, healer)
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -48,7 +49,7 @@ func DeleteHealer(c fiber.Ctx) error {
 		err = db.Where("id = ?", id).Delete(&healer).Error
 
 		if err != nil {
-			log.Println(err)
+			log.Debug(err)
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 		}
 	} else {
@@ -87,12 +88,12 @@ func CreateHealer(c fiber.Ctx) error {
 	}
 	var newHealer models.Healer
 	if err := c.Bind().Body(&newHealer); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing newHealer information: " + err.Error()})
 	}
 
 	if err := db.Create(&newHealer).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		fmt.Println("error storing healer data in Database: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: storing healer data in Database:" + err.Error()})
 	}
@@ -102,7 +103,7 @@ func CreateHealer(c fiber.Ctx) error {
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", newHealer.ID).Scan(&createdHealer).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(createdHealer)
@@ -112,14 +113,14 @@ func CreateHealer(c fiber.Ctx) error {
 func GetHealer(c fiber.Ctx) error {
 	db := database.GetDB(c)
 	if db == nil {
-		log.Println("ERROR: Can not acess database, please try again later")
+		log.Debug("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var userInfo struct {
 		ID uint32 `json:"id"`
 	}
 	if err := c.Bind().Body(&userInfo); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing Healer ID: " + err.Error()})
 	}
 
@@ -128,7 +129,7 @@ func GetHealer(c fiber.Ctx) error {
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", userInfo.ID).Scan(&healer).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(healer)
@@ -160,7 +161,7 @@ func GetAllHealers(c fiber.Ctx) error {
 	var results []result
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Order("healers.id DESC").Limit(limit).Offset(offset).Scan(&results).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(fiber.Map{
@@ -184,12 +185,12 @@ func FindHealers(c fiber.Ctx) error {
 	var queryInfo QueryInfo
 
 	if err := c.Bind().Body(&queryInfo); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing search query: " + err.Error()})
 	}
 
 	if len(queryInfo.Query) == 0 {
-		log.Println("Empy query value for queryInfo.Query")
+		log.Debug("Empy query value for queryInfo.Query")
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "empy query"})
 	}
 	query := queryInfo.Query + "%"
@@ -197,7 +198,7 @@ func FindHealers(c fiber.Ctx) error {
 	var results []result
 
 	if err := db.Table("persons").Select("healers.id as id, healers.level, persons.id as person_id,persons.first_name,persons.last_name,persons.phone").Joins("inner join healers on healers.person_id = persons.id").Where("first_name ILIKE ?", query).Or("last_name ILIKE ?", query).Scan(&results).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(results)

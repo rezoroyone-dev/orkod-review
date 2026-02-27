@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/joho/godotenv"
 )
@@ -36,7 +37,7 @@ type ParamsStruct struct {
 	Debug           string `json:"Debug"`
 	AdminPassword   string `json:"AdminPassword"`
 	// GormLogLevel: 0=Silent, 1=Error, 2=Warn, 3=Info, 4=Verbose
-	GormLogLevel    string `json:"GormLogLevel"`
+	GormLogLevel string `json:"GormLogLevel"`
 }
 
 // init reads configuration file and populate local variables
@@ -44,7 +45,7 @@ func init() {
 	// Load environment variables from .env file if it exists
 	err := godotenv.Load()
 	if err != nil {
-		log.Println("No .env file found, relying on system environment variables and config.json")
+		log.Debug("No .env file found, relying on system environment variables and config.json")
 	}
 
 	configFileName := "./config.json"
@@ -58,24 +59,24 @@ func init() {
 		if argParam == "-config" {
 			configFileName = strings.Split(configArg, "=")[1]
 		} else {
-			log.Println("Invalid option provided, valid option is -config=<configFilePath>")
+			log.Debug("Invalid option provided, valid option is -config=<configFilePath>")
 			return
 		}
 	}
 	fmt.Println("configFileName = ", configFileName)
-	//log.Println("Config.init() invoked")
+	//log.Debug("Config.init() invoked")
 	file, err := os.ReadFile(configFileName)
 
 	if err != nil {
 		fmt.Println("Error reading configuration file: ", err)
-		log.Println(err.Error())
+		log.Debug(err.Error())
 		return
 	}
 
 	err = json.Unmarshal(file, &configParams)
 
 	if err != nil {
-		log.Print(err.Error())
+		log.Error(err.Error())
 		return
 	}
 
@@ -151,7 +152,7 @@ func getLogFilePath() string {
 // GetLogFile initializes and returns the logFile writer
 func GetLogFile() io.Writer {
 	if logFile == nil {
-		log.Println("logFile is nil")
+		log.Debug("logFile is nil")
 	}
 	return logFile
 }
@@ -159,7 +160,7 @@ func GetLogFile() io.Writer {
 // GetConfigParams initializes and returns the app Configuration parameters from configuration JSON File
 func GetConfigParams() *ParamsStruct {
 	if configParams == nil {
-		log.Println("configParams are nil")
+		log.Debug("configParams are nil")
 	}
 	return configParams
 }

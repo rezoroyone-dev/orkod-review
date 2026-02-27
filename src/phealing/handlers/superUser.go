@@ -6,9 +6,10 @@ import (
 	"PranicServer/models"
 	"PranicServer/utilities"
 	"fmt"
-	"log"
 	"regexp"
 	"strings"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"golang.org/x/crypto/bcrypt"
@@ -16,8 +17,8 @@ import (
 
 // Password validation constants
 const (
-	minPasswordLength = 8
-	maxPasswordLength = 60
+	minPasswordLength    = 8
+	maxPasswordLength    = 60
 	passwordSpecialChars = "!@#$%^&*()_+-=[]{}|;:,.<>?"
 )
 
@@ -30,25 +31,25 @@ func validatePassword(password string) string {
 	if len(password) > maxPasswordLength {
 		return fmt.Sprintf("Password must not exceed %d characters", maxPasswordLength)
 	}
-	
+
 	// Check for at least one uppercase letter
 	hasUpper := regexp.MustCompile(`[A-Z]`).MatchString(password)
 	if !hasUpper {
 		return "Password must contain at least one uppercase letter"
 	}
-	
+
 	// Check for at least one lowercase letter
 	hasLower := regexp.MustCompile(`[a-z]`).MatchString(password)
 	if !hasLower {
 		return "Password must contain at least one lowercase letter"
 	}
-	
+
 	// Check for at least one digit
 	hasDigit := regexp.MustCompile(`[0-9]`).MatchString(password)
 	if !hasDigit {
 		return "Password must contain at least one digit"
 	}
-	
+
 	// Check for at least one special character
 	hasSpecial := false
 	for _, c := range password {
@@ -60,7 +61,7 @@ func validatePassword(password string) string {
 	if !hasSpecial {
 		return "Password must contain at least one special character (!@#$%^&*()_+-=[]{}|;:,.<>?)"
 	}
-	
+
 	return "" // Valid password
 }
 
@@ -150,13 +151,13 @@ func UpdateUser(c fiber.Ctx) error {
 	id := c.Params("id")
 
 	if err := db.Where("id = ?", id).First(&user).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "User not found"})
 	}
 
 	var updateData models.SuperUser
 	if err := c.Bind().Body(&updateData); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "Unable to bind incoming user information: " + err.Error(),
 		})
@@ -188,7 +189,7 @@ func UpdateUser(c fiber.Ctx) error {
 
 	// Use selective column update instead of Save (which writes ALL fields including person_id=0)
 	if err := db.Model(&user).Updates(updateMap).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -232,7 +233,7 @@ func UpdateUser(c fiber.Ctx) error {
 					Level:    1,
 				}
 				if err := db.Create(&healer).Error; err != nil {
-					log.Println("dashboard: failed to create healer record:", err)
+					log.Debug("dashboard: failed to create healer record:", err)
 				}
 			}
 		}
@@ -256,7 +257,7 @@ func CreateUser(c fiber.Ctx) error {
 
 	var user models.SuperUser
 	if err := c.Bind().Body(&user); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "ERROR: parsing user data:" + err.Error(),
 		})
@@ -282,7 +283,7 @@ func CreateUser(c fiber.Ctx) error {
 			IsActive:  true,
 		}
 		if err := db.Create(&newPerson).Error; err != nil {
-			log.Println("Error creating person for user:", err)
+			log.Debug("Error creating person for user:", err)
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 				"error": "Failed to create associated Person record: " + err.Error(),
 			})
@@ -298,7 +299,7 @@ func CreateUser(c fiber.Ctx) error {
 	user.PassWord = string(hash)
 
 	if creationError := db.Create(&user).Error; creationError != nil {
-		log.Println(creationError)
+		log.Debug(creationError)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: storing user data in Database:" + creationError.Error(),
 		})
@@ -343,7 +344,7 @@ func CreateUser(c fiber.Ctx) error {
 func GetUser(c fiber.Ctx) error {
 	db := database.GetDB(c)
 	if db == nil {
-		log.Println("ERROR: Can not acess database, please try again later")
+		log.Debug("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: Can not acess database, please try again later",
 		})
@@ -351,7 +352,7 @@ func GetUser(c fiber.Ctx) error {
 	id := c.Params("id")
 	var user models.SuperUser
 	if err := db.Preload("Roles").Preload("Person").Where("id = ?", id).First(&user).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 	user.FirstName = user.Person.FirstName
@@ -376,7 +377,7 @@ func GetUsers(c fiber.Ctx) error {
 	}
 	var users []models.SuperUser
 	if err := db.Preload("Roles").Preload("Person").Find(&users).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 	for i := range users {

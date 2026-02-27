@@ -6,9 +6,10 @@ import (
 	"PranicServer/logger"
 	"PranicServer/models"
 	"PranicServer/utilities"
-	"log"
 	"mime/multipart"
 	"strconv"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -23,7 +24,7 @@ func DeleteCenter(c fiber.Ctx) error {
 	var center models.Center
 	err := db.Where("id = ?", id).First(&center).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -36,11 +37,11 @@ func DeleteCenter(c fiber.Ctx) error {
 
 // SaveCenter ....
 func SaveCenter(c fiber.Ctx) error {
-	log.Println("[DEBUG] SaveCenter called")
+	log.Debug("[DEBUG] SaveCenter called")
 	var err error
 	db := database.GetDB(c)
 	if db == nil {
-		log.Println("[ERROR] SaveCenter: database is nil")
+		log.Debug("[ERROR] SaveCenter: database is nil")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 
@@ -51,10 +52,10 @@ func SaveCenter(c fiber.Ctx) error {
 	var formHasFile bool = false
 
 	// Try multipart first
-	log.Println("[DEBUG] SaveCenter: attempting to parse multipart form")
+	log.Debug("[DEBUG] SaveCenter: attempting to parse multipart form")
 	form, err := c.MultipartForm()
 	if err == nil {
-		log.Println("[DEBUG] SaveCenter: multipart form parsed successfully")
+		log.Debug("[DEBUG] SaveCenter: multipart form parsed successfully")
 		id := c.FormValue("id")
 		if id == "" {
 			id = "-1"
@@ -140,7 +141,7 @@ func SaveCenter(c fiber.Ctx) error {
 			// Center with this name already exists - return conflict
 			return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": "Center with this name already exists"})
 		}
-		
+
 		// Create new center
 		center = models.Center{Name: name, City: city, ManagerName: managerName, Phone: phone, Email: email, Address: address, Photo: serverFullFileName}
 		if err := tx.Create(&center).Error; err != nil {
@@ -170,13 +171,13 @@ func SaveCenter(c fiber.Ctx) error {
 func GetCenter(c fiber.Ctx) error {
 	db := database.GetDB(c)
 	if db == nil {
-		log.Println("ERROR: Can not acess database, please try again later")
+		log.Debug("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not acess database, please try again later"})
 	}
 	id := c.Params("id")
 	var center models.Center
 	if err := db.Where("id = ?", id).First(&center).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -191,7 +192,7 @@ func GetAllCenters(c fiber.Ctx) error {
 	}
 	var centers []models.Center
 	if err := db.Find(&centers).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 

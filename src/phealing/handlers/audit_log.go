@@ -3,7 +3,8 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
-	"log"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -32,7 +33,7 @@ func GetAuditLogs(c fiber.Ctx) error {
 
 	var logs []models.AuditLog
 	if err := db.Order("created_at desc").Limit(limit).Offset(offset).Find(&logs).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: fetching audit logs: " + err.Error(),
 		})
@@ -57,7 +58,7 @@ func DeleteAuditLog(c fiber.Ctx) error {
 
 	id := c.Params("id")
 	if err := db.Where("id = ?", id).Delete(&models.AuditLog{}).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "ERROR: deleting audit log: " + err.Error(),
 		})

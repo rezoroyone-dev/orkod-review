@@ -12,12 +12,13 @@ import (
 	"fmt"
 	"io"
 	"io/ioutil"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/jaypipes/ghw"
@@ -87,7 +88,7 @@ func UploadLicenseFile(c fiber.Ctx) error {
 	// Multipart form
 	form, err := c.MultipartForm()
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(
 			fiber.Map{"error": fmt.Sprintf("get form err: %s", err.Error())})
 	}
@@ -96,7 +97,7 @@ func UploadLicenseFile(c fiber.Ctx) error {
 	_, err = os.Stat(parentDir)
 	if err != nil {
 		if err := os.MkdirAll(parentDir, os.ModeDir); err != nil {
-			log.Println(err)
+			log.Debug(err)
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": fmt.Sprintf("Error occured while creating file path %s: %s", parentDir, err.Error())})
 		}
 	}
@@ -107,7 +108,7 @@ func UploadLicenseFile(c fiber.Ctx) error {
 		}
 		filename := filepath.Base(file.Filename)
 		if err := c.SaveFile(file, parentDir+filename); err != nil {
-			log.Println(err)
+			log.Debug(err)
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("Error occured while uploading license file: %s", err.Error())})
 		}
 	}
@@ -164,11 +165,11 @@ func CheckLicense(c fiber.Ctx) error {
 // PerformLicenseChecks heavy license checks, to be carried out every 24 hours
 // Uses caching to avoid repeated expensive checks
 func PerformLicenseChecks() {
-	log.Println("Performing license validation checks...")
+	log.Debug("Performing license validation checks...")
 
 	// Check if we have a valid cache
 	if isCached, _, ok := getCachedLicense(); ok {
-		log.Printf("Using cached license status: valid=%v", isCached)
+		log.Debugf("Using cached license status: valid=%v", isCached)
 		IsLicenseOK = isCached
 		return
 	}
@@ -178,14 +179,14 @@ func PerformLicenseChecks() {
 	var isValid bool
 
 	if !licenseFileFound {
-		log.Println("License file not found. Running in unlicensed mode.")
+		log.Debug("License file not found. Running in unlicensed mode.")
 		isValid = true // Allow the app to run if license file is missing
 	} else if isExpired {
-		log.Println("License is expired or not valid.")
+		log.Debug("License is expired or not valid.")
 		isValid = false
 	} else {
 		isValid = true
-		log.Println("License is OK.")
+		log.Debug("License is OK.")
 	}
 
 	// Update global state
@@ -203,8 +204,8 @@ func IsExpired() (bool, bool) {
 
 	fileInfo, err := os.Stat(licenseFile)
 	if os.IsNotExist(err) || fileInfo.IsDir() {
-		fmt.Println("Error: License File does not exist " + err.Error())
-		log.Println("Error: License File does not exist " + err.Error())
+		// fmt.Println("Error: License File does not exist " + err.Error())
+		log.Error("License File does not exist: " + err.Error())
 		licenseFileFound = false
 		isExpired = true // Effectively expired if file not found
 		return isExpired, licenseFileFound
@@ -222,12 +223,12 @@ func IsExpired() (bool, bool) {
 
 	startTime, err := time.Parse("02-01-2006 15:04", start+" 00:00")
 	if err != nil {
-		log.Println("Error: " + err.Error())
+		log.Debug("Error: " + err.Error())
 	}
 
 	expirationTime, err := time.Parse("02-01-2006 15:04", end+" 23:59")
 	if err != nil {
-		log.Println("Error: " + err.Error())
+		log.Debug("Error: " + err.Error())
 	}
 
 	if startTime.After(expirationTime) {
@@ -246,7 +247,7 @@ func IsExpired() (bool, bool) {
 func getDiskUID() string {
 	block, err := ghw.Block()
 	if err != nil {
-		log.Fatalln("Error getting hardware info", err)
+		log.Fatal("Error getting hardware info", err)
 	}
 
 	var diskUID string = ""

@@ -3,8 +3,9 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
-	"log"
 	"strconv"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"gorm.io/gorm"
@@ -19,7 +20,7 @@ func CreateTreatment(c fiber.Ctx) error {
 	var treatment models.Treatment
 
 	if err := c.Bind().Body(&treatment); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing Treatment: " + err.Error()})
 	}
 
@@ -45,7 +46,7 @@ func CreateTreatment(c fiber.Ctx) error {
 
 	if creationError := tx.Create(&treatment).Error; creationError != nil {
 		tx.Rollback()
-		log.Println(creationError)
+		log.Debug(creationError)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error storing a Treatment in Database: " + creationError.Error()})
 	}
 
@@ -64,7 +65,7 @@ func CreateTreatment(c fiber.Ctx) error {
 			// Try to find existing healer by PersonID
 			if err := tx.Where("person_id = ?", h.PersonID).First(&healer).Error; err != nil {
 				// Healer doesn't exist, skip or log - shouldn't happen if data is valid
-				log.Printf("Warning: Healer with PersonID %d not found, skipping", h.PersonID)
+				log.Debugf("Warning: Healer with PersonID %d not found, skipping", h.PersonID)
 				continue
 			}
 			healers = append(healers, healer)
@@ -73,7 +74,7 @@ func CreateTreatment(c fiber.Ctx) error {
 		if len(healers) > 0 {
 			if err := tx.Model(&treatment).Association("Healers").Append(healers); err != nil {
 				tx.Rollback()
-				log.Println("Error appending healers:", err)
+				log.Debug("Error appending healers:", err)
 				return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error associating healers: " + err.Error()})
 			}
 		}
@@ -83,7 +84,7 @@ func CreateTreatment(c fiber.Ctx) error {
 
 	// Reload treatment with healers and their person data
 	if err := db.Preload("Healers.Person").Where("id = ?", treatment.ID).First(&treatment).Error; err != nil {
-		log.Println("Error preloading healers:", err)
+		log.Debug("Error preloading healers:", err)
 		// Continue anyway - at least the treatment was created
 	}
 
@@ -107,7 +108,7 @@ func GetTreatments(c fiber.Ctx) error {
 	if err := db.Preload("Healers", func(db *gorm.DB) *gorm.DB {
 		return db.Distinct("healers.*")
 	}).Preload("Healers.Person").Where("person_id = ? AND UPPER(status) = UPPER(?)", personID, status).Find(&treatments).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
 		// Deduplicate healers in each treatment
@@ -136,7 +137,7 @@ func GetTreatment(c fiber.Ctx) error {
 
 	var treatment models.Treatment
 	if err := db.Preload("Healers.Person").Where("id = ?", id).First(&treatment).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -154,7 +155,7 @@ func DeleteTreatment(c fiber.Ctx) error {
 
 	id, err := strconv.ParseUint(strID, 10, 32)
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing string id value to uint32" + err.Error()})
 	}
 
@@ -173,19 +174,19 @@ func DeleteTreatment(c fiber.Ctx) error {
 	var treatment models.Treatment
 	if err := tx.Where("id = ?", id).First(&treatment).Error; err != nil {
 		tx.Rollback()
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	if err := tx.Model(&treatment).Association("Healers").Clear(); err != nil {
 		tx.Rollback()
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	if err := tx.Delete(&treatment).Error; err != nil {
 		tx.Rollback()
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	tx.Commit()
@@ -202,7 +203,7 @@ func UpdateTreatment(c fiber.Ctx) error {
 	var treatment models.Treatment
 
 	if err := c.Bind().Body(&treatment); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing Treatment: " + err.Error()})
 	}
 
@@ -226,7 +227,7 @@ func UpdateTreatment(c fiber.Ctx) error {
 
 		var healer models.Healer
 		if err := tx.Where("person_id = ?", h.PersonID).First(&healer).Error; err != nil {
-			log.Printf("Warning: Healer with PersonID %d not found, skipping", h.PersonID)
+			log.Debugf("Warning: Healer with PersonID %d not found, skipping", h.PersonID)
 			continue
 		}
 		newHealers = append(newHealers, healer)
@@ -235,7 +236,7 @@ func UpdateTreatment(c fiber.Ctx) error {
 	// Use GORM to replace associations safely
 	if err := tx.Model(&treatment).Association("Healers").Replace(newHealers); err != nil {
 		tx.Rollback()
-		log.Println("Error updating healers for Treatment: ", err)
+		log.Debug("Error updating healers for Treatment: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers for Treatment: " + err.Error()})
 	}
 
@@ -244,7 +245,7 @@ func UpdateTreatment(c fiber.Ctx) error {
 
 	if err := tx.Save(&treatment).Error; err != nil {
 		tx.Rollback()
-		log.Println("Error updating a Treatment in Database: ", err)
+		log.Debug("Error updating a Treatment in Database: ", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating a Treatment in Database: " + err.Error()})
 	}
 	tx.Commit()
@@ -254,7 +255,7 @@ func UpdateTreatment(c fiber.Ctx) error {
 	if err := db.Preload("Healers", func(db *gorm.DB) *gorm.DB {
 		return db.Distinct("healers.*")
 	}).Preload("Healers.Person").Where("id = ?", treatment.ID).First(&treatment).Error; err != nil {
-		log.Println("Error preloading healers after update:", err)
+		log.Debug("Error preloading healers after update:", err)
 	}
 
 	processTreatmentForResponse(&treatment)

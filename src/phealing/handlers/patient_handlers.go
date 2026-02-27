@@ -5,9 +5,10 @@ import (
 	"PranicServer/models"
 	"PranicServer/services"
 	"errors"
-	"log"
 	"os"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/golang-jwt/jwt/v4"
@@ -51,7 +52,7 @@ func PatientRegister(c fiber.Ctx) error {
 	// Hash password
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		log.Printf("Failed to hash password: %v", err)
+		log.Debugf("Failed to hash password: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create account"})
 	}
 
@@ -85,7 +86,7 @@ func PatientRegister(c fiber.Ctx) error {
 		}
 		if err := tx.Create(&person).Error; err != nil {
 			tx.Rollback()
-			log.Printf("Failed to create person: %v", err)
+			log.Debugf("Failed to create person: %v", err)
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create account"})
 		}
 		personID = person.ID
@@ -113,7 +114,7 @@ func PatientRegister(c fiber.Ctx) error {
 
 	if err := tx.Create(&patient).Error; err != nil {
 		tx.Rollback()
-		log.Printf("Failed to create patient: %v", err)
+		log.Debugf("Failed to create patient: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create account"})
 	}
 
@@ -122,7 +123,7 @@ func PatientRegister(c fiber.Ctx) error {
 	// TODO: Send verification email
 
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
-		"message": "Account created successfully. Please check your email to verify your account.",
+		"message":   "Account created successfully. Please check your email to verify your account.",
 		"patientId": patient.ID,
 	})
 }
@@ -164,7 +165,7 @@ func PatientLogin(c fiber.Ctx) error {
 	// Generate JWT token
 	token, err := createPatientJWT(&patient)
 	if err != nil {
-		log.Printf("Failed to create JWT: %v", err)
+		log.Debugf("Failed to create JWT: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to login"})
 	}
 
@@ -175,10 +176,10 @@ func PatientLogin(c fiber.Ctx) error {
 	return c.JSON(fiber.Map{
 		"token": token,
 		"patient": fiber.Map{
-			"id":        patient.ID,
-			"email":     patient.Email,
-			"personId":  patient.PersonID,
-			"person":    patient.Person,
+			"id":       patient.ID,
+			"email":    patient.Email,
+			"personId": patient.PersonID,
+			"person":   patient.Person,
 		},
 	})
 }
@@ -274,7 +275,7 @@ func CancelPatientAppointment(c fiber.Ctx) error {
 
 	// Delete the schedule
 	if err := db.Delete(&schedule).Error; err != nil {
-		log.Printf("Failed to cancel appointment: %v", err)
+		log.Debugf("Failed to cancel appointment: %v", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to cancel appointment"})
 	}
 

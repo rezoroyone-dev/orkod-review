@@ -7,12 +7,13 @@ import (
 	"PranicServer/models"
 	"PranicServer/utilities"
 	"fmt"
-	"log"
 	"mime/multipart"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"gorm.io/gorm"
@@ -28,7 +29,7 @@ func DeleteMeditation(c fiber.Ctx) error {
 	var meditation models.Meditation
 	err := db.Where("id = ?", id).First(&meditation).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -41,11 +42,11 @@ func DeleteMeditation(c fiber.Ctx) error {
 
 // SaveMeditation ....
 func SaveMeditation(c fiber.Ctx) error {
-	log.Println("[DEBUG] SaveMeditation called")
+	log.Debug("[DEBUG] SaveMeditation called")
 	var err error
 	db := database.GetDB(c)
 	if db == nil {
-		log.Println("[ERROR] SaveMeditation: database is nil")
+		log.Debug("[ERROR] SaveMeditation: database is nil")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: Can not access database, please try again later"})
 	}
 	var meditationID int
@@ -53,13 +54,13 @@ func SaveMeditation(c fiber.Ctx) error {
 	var medType int = 0
 
 	// Try multipart first
-	log.Println("[DEBUG] SaveMeditation: attempting to parse multipart form")
+	log.Debug("[DEBUG] SaveMeditation: attempting to parse multipart form")
 	form, err := c.MultipartForm()
 	var formHasFile bool = false
 	var meditationFile *multipart.FileHeader
 
 	if err == nil {
-		log.Println("[DEBUG] SaveMeditation: multipart form parsed successfully")
+		log.Debug("[DEBUG] SaveMeditation: multipart form parsed successfully")
 		id := c.FormValue("id")
 		if id == "" {
 			id = "-1"
@@ -72,16 +73,16 @@ func SaveMeditation(c fiber.Ctx) error {
 		if medTypeStr != "" {
 			medType, _ = strconv.Atoi(medTypeStr)
 		}
-		log.Printf("[DEBUG] SaveMeditation: id=%d, name=%s, path=%s, medType=%d\n", meditationID, name, path, medType)
+		log.Debugf("[DEBUG] SaveMeditation: id=%d, name=%s, path=%s, medType=%d\n", meditationID, name, path, medType)
 
 		files := form.File["files"]
 		if len(files) > 0 {
 			formHasFile = true
 			meditationFile = files[0]
-			log.Printf("[DEBUG] SaveMeditation: file uploaded: %s\n", meditationFile.Filename)
+			log.Debugf("[DEBUG] SaveMeditation: file uploaded: %s\n", meditationFile.Filename)
 		}
 	} else {
-		log.Printf("[DEBUG] SaveMeditation: multipart form failed, trying JSON: %v\n", err)
+		log.Debugf("[DEBUG] SaveMeditation: multipart form failed, trying JSON: %v\n", err)
 		// Fallback to JSON
 		var jsonMed models.Meditation
 		if err := c.Bind().Body(&jsonMed); err == nil {
@@ -90,9 +91,9 @@ func SaveMeditation(c fiber.Ctx) error {
 			path = jsonMed.Path
 			comment = jsonMed.Comment
 			medType = jsonMed.MedType
-			log.Printf("[DEBUG] SaveMeditation: JSON parsed: id=%d, name=%s, medType=%d\n", meditationID, name, medType)
+			log.Debugf("[DEBUG] SaveMeditation: JSON parsed: id=%d, name=%s, medType=%d\n", meditationID, name, medType)
 		} else {
-			log.Printf("[DEBUG] SaveMeditation: JSON parse failed: %v\n", err)
+			log.Debugf("[DEBUG] SaveMeditation: JSON parse failed: %v\n", err)
 		}
 	}
 
@@ -128,15 +129,15 @@ func SaveMeditation(c fiber.Ctx) error {
 		return nil
 	}
 
-	log.Printf("[DEBUG] SaveMeditation: before switch - meditation.ID=%d, medType=%d, formHasFile=%v\n", meditation.ID, medType, formHasFile)
+	log.Debugf("[DEBUG] SaveMeditation: before switch - meditation.ID=%d, medType=%d, formHasFile=%v\n", meditation.ID, medType, formHasFile)
 
 	// Fix: Only check medType for routing, not ID (ID will be auto-generated)
 	if medType == 0 {
 		// LINK type - use saveLink
-		log.Println("[DEBUG] SaveMeditation: routing to LINK case")
+		log.Debug("[DEBUG] SaveMeditation: routing to LINK case")
 		switch medType {
 		case 0: // LINK
-			log.Println("[DEBUG] SaveMeditation: EXECUTING CASE 0 (LINK)")
+			log.Debug("[DEBUG] SaveMeditation: EXECUTING CASE 0 (LINK)")
 			if err := saveLink(&meditation, c, tx); err != nil {
 				tx.Rollback()
 				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
@@ -144,7 +145,7 @@ func SaveMeditation(c fiber.Ctx) error {
 		}
 	} else if medType == 1 && formHasFile {
 		// FILE type with file - use Create
-		log.Println("[DEBUG] SaveMeditation: routing to FILE case")
+		log.Debug("[DEBUG] SaveMeditation: routing to FILE case")
 		if !formHasFile {
 			tx.Rollback()
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "No file received from client"})
@@ -158,8 +159,8 @@ func SaveMeditation(c fiber.Ctx) error {
 		relativePath := strings.TrimPrefix(normalizedFullPath, normalizedParentDir+"/")
 		// Add mediaFiles prefix for correct URL resolution
 		meditation.Path = "mediaFiles/" + relativePath
-		log.Printf("[DEBUG] SaveMeditation: storing relative path: %s\n", relativePath)
-		
+		log.Debugf("[DEBUG] SaveMeditation: storing relative path: %s\n", relativePath)
+
 		// Fix: Set ID to 0 so GORM creates new record
 		if meditation.ID < 0 {
 			meditation.ID = 0
@@ -172,7 +173,7 @@ func SaveMeditation(c fiber.Ctx) error {
 		saveFile(meditationFile, serverFullFileName, c)
 	} else if meditation.ID > 0 {
 		// Update existing record
-		log.Println("[DEBUG] SaveMeditation: routing to UPDATE case")
+		log.Debug("[DEBUG] SaveMeditation: routing to UPDATE case")
 		if err := tx.Save(&meditation).Error; err != nil {
 			tx.Rollback()
 			logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to update Meditation information in Database")
@@ -237,13 +238,13 @@ func ServeMultimediaFiles(c fiber.Ctx) error {
 func GetMeditation(c fiber.Ctx) error {
 	db := database.GetDB(c)
 	if db == nil {
-		log.Println("ERROR: Can not acess database, please try again later")
+		log.Debug("ERROR: Can not acess database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error: can not access database, please try again later"})
 	}
 	id := c.Params("id")
 	var meditation models.Meditation
 	if err := db.Where("id = ?", id).First(&meditation).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -258,7 +259,7 @@ func GetAllMeditations(c fiber.Ctx) error {
 	}
 	var meditations []models.Meditation
 	if err := db.Find(&meditations).Error; err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(meditations)

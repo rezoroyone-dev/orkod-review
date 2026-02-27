@@ -3,8 +3,9 @@ package database
 import (
 	"PranicServer/config"
 	"fmt"
-	"log"
 	"strconv"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"gorm.io/driver/postgres"
@@ -28,7 +29,7 @@ func init() {
 		dbHost, dbPort, username, dbName, password)
 
 	gormConfig := &gorm.Config{}
-	
+
 	// Determine GORM log level from config
 	// 0=Silent, 1=Error, 2=Warn, 3=Info, 4=Verbose
 	logLevel := logger.Silent // default to silent
@@ -56,8 +57,8 @@ func init() {
 	var err error
 	db, err = gorm.Open(postgres.Open(dsn), gormConfig)
 	if err != nil {
-		log.Println("Failed to connect database: ", err)
-		log.Fatalln("Failed to connect database: ", err)
+		log.Debug("Failed to connect database: ", err)
+		log.Fatal("Failed to connect database: ", err)
 		return
 	}
 }

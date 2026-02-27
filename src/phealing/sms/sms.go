@@ -10,12 +10,13 @@ import (
 	"encoding/json"
 	"errors"
 	"io/ioutil"
-	"log"
 	"net"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -38,7 +39,7 @@ type SMS struct {
 	Message         string    `json:"message" gorm:"column:message"`
 }
 
-//TableName sets the table name
+// TableName sets the table name
 func (SMS) TableName() string {
 	return "sms"
 }
@@ -50,7 +51,7 @@ type Template struct {
 	Text string `json:"text"`
 }
 
-//GetServerIP returns server IP Address to be used in the SMS APP
+// GetServerIP returns server IP Address to be used in the SMS APP
 func GetServerIP(c fiber.Ctx) error {
 	conn, err := net.Dial("udp", "8.8.8.8:80")
 	logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to get server IP, Make sure you are connected to local network or the internet")
@@ -93,7 +94,7 @@ func GetAllSMS(c fiber.Ctx) error {
 
 	sms, err := getDefaultTemplate()
 	if err != nil {
-		log.Println("Failed to get Default template text " + err.Error())
+		log.Debug("Failed to get Default template text " + err.Error())
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
@@ -231,7 +232,7 @@ func getDefaultTemplate() (Template, error) {
 
 	smsTemplatesFile, err := os.Open(jsonFileName)
 	if err != nil {
-		log.Println("Error opening SMS Templates JSON file " + err.Error())
+		log.Debug("Error opening SMS Templates JSON file " + err.Error())
 		return template, err
 	}
 
@@ -240,14 +241,14 @@ func getDefaultTemplate() (Template, error) {
 	bytesFileContent, err := ioutil.ReadAll(smsTemplatesFile)
 
 	if err != nil {
-		log.Println("Error reading SMS Templates JSON file " + err.Error())
+		log.Debug("Error reading SMS Templates JSON file " + err.Error())
 		return template, err
 	}
 
 	err = json.Unmarshal(bytesFileContent, &smsTemplates)
 
 	if err != nil {
-		log.Println("Error Parsing SMS Templates JSON file into templates structur" + err.Error())
+		log.Debug("Error Parsing SMS Templates JSON file into templates structur" + err.Error())
 		return template, nil
 	}
 
@@ -267,7 +268,7 @@ func getDefaultTemplate() (Template, error) {
 	return template, nil
 }
 
-//GetSmsTemplates returns the JSON representation of the SMS Templates file smsTemplates.json
+// GetSmsTemplates returns the JSON representation of the SMS Templates file smsTemplates.json
 func GetSmsTemplates(c fiber.Ctx) error {
 	var err error
 
@@ -285,7 +286,7 @@ func GetSmsTemplates(c fiber.Ctx) error {
 
 	smsTemplatesFile, err := os.Open(jsonFileName)
 	if err != nil {
-		log.Println("Error opening SMS Templates JSON file " + err.Error())
+		log.Debug("Error opening SMS Templates JSON file " + err.Error())
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	defer smsTemplatesFile.Close()
@@ -293,21 +294,21 @@ func GetSmsTemplates(c fiber.Ctx) error {
 	bytesFileContent, err := ioutil.ReadAll(smsTemplatesFile)
 
 	if err != nil {
-		log.Println("Error reading SMS Templates JSON file " + err.Error())
+		log.Debug("Error reading SMS Templates JSON file " + err.Error())
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	err = json.Unmarshal(bytesFileContent, &smsTemplates)
 
 	if err != nil {
-		log.Println("Error Parsing SMS Templates JSON file into templates structur" + err.Error())
+		log.Debug("Error Parsing SMS Templates JSON file into templates structur" + err.Error())
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	return c.JSON(smsTemplates)
 }
 
-//SaveSmsTemplates Writes the SMS Templates file smsTemplates.json based on the incoming JSON representation from client
+// SaveSmsTemplates Writes the SMS Templates file smsTemplates.json based on the incoming JSON representation from client
 func SaveSmsTemplates(c fiber.Ctx) error {
 	var err error
 
@@ -325,20 +326,20 @@ func SaveSmsTemplates(c fiber.Ctx) error {
 	var smsTemplates SmsTemplates
 
 	if err := c.Bind().Body(&smsTemplates); err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing smsTemplates: " + err.Error()})
 	}
 
 	jsonString, err := json.Marshal(&smsTemplates)
 
 	if err != nil {
-		log.Println("Error decoding SMS Templates " + err.Error())
+		log.Debug("Error decoding SMS Templates " + err.Error())
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	err = ioutil.WriteFile(jsonFileName, jsonString, os.ModePerm)
 	if err != nil {
-		log.Println("Error Wrtiting SMS Templates JSON file " + err.Error())
+		log.Debug("Error Wrtiting SMS Templates JSON file " + err.Error())
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(smsTemplates)

@@ -5,8 +5,9 @@ import (
 	"PranicServer/database"
 	"PranicServer/export"
 	"PranicServer/logger"
-	"log"
 	"strings"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"time"
 
@@ -92,7 +93,7 @@ func GetTreatmentsReportData(c fiber.Ctx) error {
 		err = db.Raw(queryStr, startDate, endDate, healerID).Scan(&tableData).Error
 	}
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
 		return c.JSON(tableData)
@@ -117,7 +118,7 @@ func GetPatientsReportData(c fiber.Ctx) error {
 	var tableData []PatientsTableEntry
 	err = db.Table("persons").Select("first_name,last_name,phone").Where("persons.id NOT in (select person_id from healers)").Scan(&tableData).Error
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	} else {
 		return c.JSON(tableData)

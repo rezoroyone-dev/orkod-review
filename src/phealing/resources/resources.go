@@ -4,9 +4,10 @@ import (
 	_ "PranicServer/resources/statik" // TODO: Replace with the absolute import path
 	"fmt"
 	"io/ioutil"
-	"log"
 	"net/http"
 	"strings"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/rakyll/statik/fs"
@@ -47,7 +48,7 @@ func Test(filePath string) {
 	// fileContents, err := ReadFile("/data/sicknessNature/sicknessNatures_en.json")
 	fileContents, err := ReadFile(filePath)
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 	}
 	fmt.Println(string(fileContents))
 }

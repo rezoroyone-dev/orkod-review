@@ -38,13 +38,13 @@ func Setup(app *fiber.App) {
 	{
 		publicDir := parentDir + pathSep + "public"
 
-	// Serving meditation video/audio files - make this PUBLIC (no auth required)
-	// Must be before api.Use(auth.BearerAuth()) to avoid 401 errors
-	media := api.Group("/mediaFiles")
-	media.Get("/*", handlers.ServeMultimediaFiles)
+		// Serving meditation video/audio files - make this PUBLIC (no auth required)
+		// Must be before api.Use(auth.BearerAuth()) to avoid 401 errors
+		media := api.Group("/mediaFiles")
+		media.Get("/*", handlers.ServeMultimediaFiles)
 
-	// public routes go here, no authentication is required
-	public := api.Group("/public")
+		// public routes go here, no authentication is required
+		public := api.Group("/public")
 
 		// Static file serving
 		licenseFiles := parentDir + pathSep + "licenseFiles"
@@ -92,6 +92,10 @@ func Setup(app *fiber.App) {
 
 		// Token refresh endpoint
 		api.Post("/auth/refresh", auth.RefreshToken)
+
+		// 2FA verification for login - this must be public (no auth required)
+		// since it's part of the authentication flow
+		api.Post("/auth/2fa/verify-login", handlers.VerifyTOTPForLogin)
 
 		api.Get("/me", auth.PermissionMiddleware(""), handlers.GetMe)
 

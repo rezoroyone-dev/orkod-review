@@ -6,12 +6,13 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
-	"log"
 	"os"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/golang-jwt/jwt/v4"
@@ -24,7 +25,7 @@ var db *gorm.DB
 // Permission cache to avoid DB lookups on every request
 var (
 	permissionCache = struct {
-		data    map[string][]string // token -> permissions
+		data    map[string][]string  // token -> permissions
 		expires map[string]time.Time // token -> expiry time
 		mu      sync.RWMutex
 	}{
@@ -170,7 +171,7 @@ func BasicAuthEmptyRealm(context fiber.Ctx, realm, userName, passWord string) Re
 
 	err = bcrypt.CompareHashAndPassword([]byte(superUser.PassWord), []byte(passWord))
 	if err != nil {
-		log.Println(err)
+		log.Debug(err)
 		return Result{Success: false}
 	}
 	return Result{Success: true}
@@ -290,7 +291,7 @@ func PermissionMiddleware(permission string) fiber.Handler {
 		if permission != "" {
 			hasPermission, err := checkPermissionCached(token, superUser.ID, permission)
 			if err != nil {
-				log.Println("Error checking permissions:", err)
+				log.Debug("Error checking permissions:", err)
 				return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 			}
 
@@ -360,7 +361,7 @@ func Authenticate(c fiber.Ctx) error {
 
 	db := database.GetConnection()
 	if db == nil {
-		log.Println("ERROR: Can not access database, please try again later")
+		log.Debug("ERROR: Can not access database, please try again later")
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Can not access database, please try again later"})
 	}
 
@@ -371,31 +372,41 @@ func Authenticate(c fiber.Ctx) error {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
 		}
-		log.Println("Error querying super user:", err)
+		log.Debug("Error querying super user:", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Database error during authentication"})
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(superUser.PassWord), []byte(req.PassWord))
 	if err != nil {
-		log.Println("Password does not match user password:", err)
+		log.Debug("Password does not match user password:", err)
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid username or password"})
+	}
+
+	// Check if 2FA is enabled and required
+	if superUser.TOTPEnabled {
+		// Return partial authentication response indicating 2FA is required
+		return c.JSON(fiber.Map{
+			"requires2FA": true,
+			"message":     "Two-factor authentication required",
+			"userId":      superUser.ID,
+		})
 	}
 
 	// Reload with roles and person
 	if err := db.Preload("Roles").Preload("Person").Where("id = ?", superUser.ID).First(&superUser).Error; err != nil {
-		log.Println("Error preloading roles/person for user:", err)
+		log.Debug("Error preloading roles/person for user:", err)
 	}
 
 	// Generate Refresh Token
 	refreshToken, err := GenerateRefreshToken()
 	if err != nil {
-		log.Println("Error creating refresh token:", err)
+		log.Debug("Error creating refresh token:", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create refresh token"})
 	}
 
 	// Save refresh token to database
 	if err := db.Model(&models.SuperUser{}).Where("id = ?", superUser.ID).Update("refresh_token", refreshToken).Error; err != nil {
-		log.Println("Error saving refresh token:", err)
+		log.Debug("Error saving refresh token:", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to save refresh token"})
 	}
 
@@ -405,7 +416,7 @@ func Authenticate(c fiber.Ctx) error {
 
 	token, err := CreateJWTToken(&superUser)
 	if err != nil {
-		log.Println("Error creating JWT token:", err)
+		log.Debug("Error creating JWT token:", err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create authentication token"})
 	}
 

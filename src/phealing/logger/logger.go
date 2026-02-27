@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"github.com/gofiber/fiber/v3"
+	fiberLogger "github.com/gofiber/fiber/v3/log"
 )
 
 var configParams *config.ParamsStruct
@@ -18,7 +19,7 @@ func (*GormLogger) Print(v ...interface{}) {
 	switch v[0] {
 	case "sql":
 		log.Println(v...)
-	case "log":
+	case "github.com/gofiber/fiber/v3/log":
 		log.Println(v...)
 	default:
 		log.Println(v...)
@@ -28,10 +29,14 @@ func (*GormLogger) Print(v ...interface{}) {
 func init() {
 	configParams := config.GetConfigParams()
 	logFile := config.GetLogFile()
+	fiberLogger.SetOutput(logFile)
+	log.SetOutput(logFile)
 	if configParams.Debug == "true" {
 		// log.SetPrefix("[DEBUG] ")
 		log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
-		log.SetOutput(logFile)
+		fiberLogger.SetLevel(fiberLogger.LevelDebug)
+	} else {
+		fiberLogger.SetLevel(fiberLogger.LevelError)
 	}
 }
 
@@ -55,7 +60,7 @@ func CatchError(err error) {
 // CatchFatalError ...
 func CatchFatalError(err error) {
 	if err != nil {
-		log.Fatalln("ERROR: ", err)
+		log.Fatal("ERROR: ", err)
 	}
 }
 

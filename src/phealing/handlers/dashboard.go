@@ -2,8 +2,9 @@ package handlers
 
 import (
 	"PranicServer/database"
-	"log"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -11,23 +12,23 @@ import (
 // DashboardStats holds all KPI data for the analytics home page
 type DashboardStats struct {
 	// Patients
-	TotalPatients        int64   `json:"totalPatients"`
-	NewPatientsThisMonth int64   `json:"newPatientsThisMonth"`
+	TotalPatients        int64 `json:"totalPatients"`
+	NewPatientsThisMonth int64 `json:"newPatientsThisMonth"`
 	// Appointments
-	AppointmentsToday    int64   `json:"appointmentsToday"`
-	AppointmentsThisWeek int64   `json:"appointmentsThisWeek"`
+	AppointmentsToday    int64 `json:"appointmentsToday"`
+	AppointmentsThisWeek int64 `json:"appointmentsThisWeek"`
 	// Treatments
-	OpenTreatments       int64   `json:"openTreatments"`
-	ClosedTreatments     int64   `json:"closedTreatments"`
-	TreatmentCompletion  float64 `json:"treatmentCompletionRate"` // percentage
+	OpenTreatments      int64   `json:"openTreatments"`
+	ClosedTreatments    int64   `json:"closedTreatments"`
+	TreatmentCompletion float64 `json:"treatmentCompletionRate"` // percentage
 	// Revenue
-	RevenueThisMonth     float64 `json:"revenueThisMonth"`
-	TotalRevenue         float64 `json:"totalRevenue"`
-	TotalUnpaid          float64 `json:"totalUnpaid"`
+	RevenueThisMonth float64 `json:"revenueThisMonth"`
+	TotalRevenue     float64 `json:"totalRevenue"`
+	TotalUnpaid      float64 `json:"totalUnpaid"`
 	// Healers
-	TotalHealers         int64   `json:"totalHealers"`
+	TotalHealers int64 `json:"totalHealers"`
 	// Upcoming (next 7 days)
-	UpcomingAppointments int64   `json:"upcomingAppointments"`
+	UpcomingAppointments int64 `json:"upcomingAppointments"`
 }
 
 // GetDashboardStats returns aggregated KPI data for the analytics dashboard
@@ -53,7 +54,7 @@ func GetDashboardStats(c fiber.Ctx) error {
 		SELECT COUNT(*) FROM persons
 		WHERE id NOT IN (SELECT person_id FROM healers)
 	`).Scan(&stats.TotalPatients).Error; err != nil {
-		log.Println("dashboard: totalPatients error:", err)
+		log.Debug("dashboard: totalPatients error:", err)
 	}
 
 	// New patients this month = distinct persons (non-healers) whose FIRST treatment started this month
@@ -66,7 +67,7 @@ func GetDashboardStats(c fiber.Ctx) error {
 			HAVING MIN(start_date) >= ?
 		) AS new_patients
 	`, monthStart).Scan(&stats.NewPatientsThisMonth).Error; err != nil {
-		log.Println("dashboard: newPatientsThisMonth error:", err)
+		log.Debug("dashboard: newPatientsThisMonth error:", err)
 	}
 
 	// ── Appointments ──────────────────────────────────────────────────────────
@@ -75,7 +76,7 @@ func GetDashboardStats(c fiber.Ctx) error {
 		SELECT COUNT(*) FROM schedules
 		WHERE start_date >= ? AND start_date < ?
 	`, todayStart, todayEnd).Scan(&stats.AppointmentsToday).Error; err != nil {
-		log.Println("dashboard: appointmentsToday error:", err)
+		log.Debug("dashboard: appointmentsToday error:", err)
 	}
 
 	// Appointments this week (today → +7 days)
@@ -83,7 +84,7 @@ func GetDashboardStats(c fiber.Ctx) error {
 		SELECT COUNT(*) FROM schedules
 		WHERE start_date >= ? AND start_date < ?
 	`, todayStart, weekEnd).Scan(&stats.AppointmentsThisWeek).Error; err != nil {
-		log.Println("dashboard: appointmentsThisWeek error:", err)
+		log.Debug("dashboard: appointmentsThisWeek error:", err)
 	}
 
 	// Upcoming appointments (next 7 days, same as this week)
@@ -93,13 +94,13 @@ func GetDashboardStats(c fiber.Ctx) error {
 	if err := db.Raw(`
 		SELECT COUNT(*) FROM treatments WHERE UPPER(status) = 'OPEN'
 	`).Scan(&stats.OpenTreatments).Error; err != nil {
-		log.Println("dashboard: openTreatments error:", err)
+		log.Debug("dashboard: openTreatments error:", err)
 	}
 
 	if err := db.Raw(`
 		SELECT COUNT(*) FROM treatments WHERE UPPER(status) = 'CLOSED'
 	`).Scan(&stats.ClosedTreatments).Error; err != nil {
-		log.Println("dashboard: closedTreatments error:", err)
+		log.Debug("dashboard: closedTreatments error:", err)
 	}
 
 	total := stats.OpenTreatments + stats.ClosedTreatments
@@ -113,14 +114,14 @@ func GetDashboardStats(c fiber.Ctx) error {
 		SELECT COALESCE(SUM(payed), 0) FROM treatments
 		WHERE start_date >= ?
 	`, monthStart).Scan(&stats.RevenueThisMonth).Error; err != nil {
-		log.Println("dashboard: revenueThisMonth error:", err)
+		log.Debug("dashboard: revenueThisMonth error:", err)
 	}
 
 	// Total revenue ever collected
 	if err := db.Raw(`
 		SELECT COALESCE(SUM(payed), 0) FROM treatments
 	`).Scan(&stats.TotalRevenue).Error; err != nil {
-		log.Println("dashboard: totalRevenue error:", err)
+		log.Debug("dashboard: totalRevenue error:", err)
 	}
 
 	// Total unpaid (total_cost - payed)
@@ -128,14 +129,14 @@ func GetDashboardStats(c fiber.Ctx) error {
 		SELECT COALESCE(SUM(total_cost - payed), 0) FROM treatments
 		WHERE total_cost > payed
 	`).Scan(&stats.TotalUnpaid).Error; err != nil {
-		log.Println("dashboard: totalUnpaid error:", err)
+		log.Debug("dashboard: totalUnpaid error:", err)
 	}
 
 	// ── Healers ───────────────────────────────────────────────────────────────
 	if err := db.Raw(`
 		SELECT COUNT(*) FROM healers
 	`).Scan(&stats.TotalHealers).Error; err != nil {
-		log.Println("dashboard: totalHealers error:", err)
+		log.Debug("dashboard: totalHealers error:", err)
 	}
 
 	return c.JSON(stats)

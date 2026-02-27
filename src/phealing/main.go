@@ -9,12 +9,12 @@ import (
 	"PranicServer/server"
 	"PranicServer/services"
 	"context"
-	"log"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"github.com/gofiber/fiber/v3/log"
 	"gorm.io/gorm"
 )
 
@@ -30,18 +30,20 @@ func init() {
 	db = database.GetConnection()
 
 	if db == nil {
-		log.Println("ERROR: Can not acess database, please try again later")
+		log.Error("ERROR: Can not acess database, please try again later")
 		return
 	}
 
+	//ToDo make migration run conditional by an entry in .env file
 	database.MigrateDB(db)
+
 	database.CreateDefaultMeditations(db)
 	auth.SeedRolesAndPermissions(db)
 	auth.SeedAdminUser(db, configParams.AdminPassword)
-	
+
 	// Seed email templates for notifications
 	if err := services.SeedDefaultEmailTemplates(db); err != nil {
-		log.Printf("Warning: Failed to seed email templates: %v", err)
+		log.Warnf("Warning: Failed to seed email templates: %v", err)
 	}
 }
 
@@ -71,18 +73,18 @@ func main() {
 
 	// Start server in a goroutine
 	go func() {
-		log.Printf("Starting server on port %s (HTTP) and %s (HTTPS)",
+		log.Infof("Starting server on port %s (HTTP) and %s (HTTPS)",
 			configParams.HTTPPort, configParams.HTTPSPort)
 		server.Start(configParams)
 	}()
 
 	// Wait for shutdown signal
 	<-stop
-	log.Println("Shutting down gracefully...")
+	log.Info("Shutting down gracefully...")
 
 	// Stop the server first to stop accepting new requests
 	if err := server.Stop(); err != nil {
-		log.Printf("Error shutting down server: %v", err)
+		log.Errorf("Error shutting down server: %v", err)
 	}
 
 	// Cancel context to stop background tasks
@@ -94,14 +96,14 @@ func main() {
 	// Close database connection
 	sqlDB, err := db.DB()
 	if err != nil {
-		log.Printf("Error getting underlying sql.DB: %v", err)
+		log.Errorf("Error getting underlying sql.DB: %v", err)
 	} else {
 		if err := sqlDB.Close(); err != nil {
-			log.Printf("Error closing database connection: %v", err)
+			log.Errorf("Error closing database connection: %v", err)
 		} else {
-			log.Println("Database connection closed")
+			log.Info("Database connection closed")
 		}
 	}
 
-	log.Println("Server stopped")
+	log.Info("Server stopped")
 }

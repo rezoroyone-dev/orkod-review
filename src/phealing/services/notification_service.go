@@ -6,11 +6,12 @@ import (
 	"crypto/tls"
 	"fmt"
 	"html/template"
-	"log"
 	"net/smtp"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/gofiber/fiber/v3/log"
 
 	"gorm.io/gorm"
 )
@@ -57,9 +58,9 @@ func getEnvOrDefault(key, defaultVal string) string {
 // SendEmail sends an email using SMTP
 func (s *NotificationService) SendEmail(to, subject, body string) error {
 	config := GetSMTPConfig()
-	
+
 	if config.Username == "" || config.Password == "" {
-		log.Println("SMTP credentials not configured, skipping email send")
+		log.Debug("SMTP credentials not configured, skipping email send")
 		return fmt.Errorf("SMTP not configured")
 	}
 
@@ -72,7 +73,7 @@ func (s *NotificationService) SendEmail(to, subject, body string) error {
 
 	// Connect to SMTP server
 	addr := fmt.Sprintf("%s:%s", config.Host, config.Port)
-	
+
 	var auth smtp.Auth
 	if config.Username != "" {
 		auth = smtp.PlainAuth("", config.Username, config.Password, config.Host)
@@ -89,7 +90,7 @@ func (s *NotificationService) SendEmail(to, subject, body string) error {
 // sendEmailWithTLS sends email with TLS encryption
 func (s *NotificationService) sendEmailWithTLS(addr string, auth smtp.Auth, from string, to []string, msg []byte) error {
 	config := GetSMTPConfig()
-	
+
 	// TLS configuration
 	tlsConfig := &tls.Config{
 		InsecureSkipVerify: false,
@@ -214,7 +215,7 @@ func (s *NotificationService) SendAppointmentReminder(schedule *models.Schedule)
 
 		subject, body, err := s.renderTemplate(tmpl, data)
 		if err != nil {
-			log.Printf("Failed to render template for attendee %d: %v", attendee.ID, err)
+			log.Debugf("Failed to render template for attendee %d: %v", attendee.ID, err)
 			continue
 		}
 
@@ -283,7 +284,7 @@ func (s *NotificationService) SendBookingConfirmation(schedule *models.Schedule,
 
 		subject, body, err := s.renderTemplate(tmpl, data)
 		if err != nil {
-			log.Printf("Failed to render template: %v", err)
+			log.Debugf("Failed to render template: %v", err)
 			continue
 		}
 
@@ -400,12 +401,12 @@ func (s *NotificationService) CheckAndSendReminders() error {
 		return fmt.Errorf("failed to query upcoming schedules: %v", err)
 	}
 
-	log.Printf("Found %d schedules needing reminders", len(schedules))
+	log.Debugf("Found %d schedules needing reminders", len(schedules))
 
 	var lastError error
 	for _, schedule := range schedules {
 		if err := s.SendAppointmentReminder(&schedule); err != nil {
-			log.Printf("Failed to send reminder for schedule %d: %v", schedule.ID, err)
+			log.Debugf("Failed to send reminder for schedule %d: %v", schedule.ID, err)
 			lastError = err
 		}
 	}
@@ -460,7 +461,7 @@ func SeedDefaultEmailTemplates(db *gorm.DB) error {
 			if err := db.Create(&tmpl).Error; err != nil {
 				return fmt.Errorf("failed to create template %s: %v", tmpl.Name, err)
 			}
-			log.Printf("Created email template: %s", tmpl.Name)
+			log.Debugf("Created email template: %s", tmpl.Name)
 		}
 	}
 

@@ -264,12 +264,12 @@ func PopulateDemoData() error {
 		var cenOut centerOut
 		err = db.Raw("SELECT * from centers,persons WHERE centers.manager_id = persons.id and centers.id =?", centers[0].ID).Scan(&cenOut).Error
 		catchError(err)
-		log.Println(cenOut)
+		log.Debug(cenOut)
 
 		centerManager := models.Person{ID: cenOut.ManagerID, FirstName: cenOut.ManagerFirstName, LastName: cenOut.ManagerLastName}
 		center := models.Center{ID: cenOut.ID, Manager: centerManager, Name: cenOut.Name, City: cenOut.City, Email: cenOut.Email, Address: cenOut.Address, ManagerID: cenOut.ManagerID, Phone: cenOut.Phone, Photo: cenOut.Photo}
 
-		log.Println(center)
+		log.Debug(center)
 	*/
 	return nil
 }
