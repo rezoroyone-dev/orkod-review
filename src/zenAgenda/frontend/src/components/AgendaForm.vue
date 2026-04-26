@@ -2,7 +2,7 @@
   <form @submit.prevent="onSubmit">
     <div>
       <label for="birthDate">Birth Date:</label>
-      <input type="date" id="birthDate" v-model="birthDate" required />
+      <input type="text" id="birthDate" v-model="birthDate" required  mask="##-##-####" placeholder="DD-MM-YYYY"/>
     </div>
     <div>
       <label for="year">Year:</label>
@@ -32,7 +32,10 @@ const language = ref('en');
 const loading = ref(false);
 const error = ref('');
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9091';
+// Use relative path (empty string) in production, localhost for dev
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL !== undefined 
+  ? import.meta.env.VITE_API_BASE_URL 
+  : 'http://localhost:9091';
 const apiUsername = import.meta.env.VITE_API_USERNAME || 'asheq';
 const apiPassword = import.meta.env.VITE_API_PASSWORD || '/Jamal@Nabby/';
 
@@ -41,10 +44,20 @@ function getAuthHeader() {
   return `Basic ${credentials}`;
 }
 
+// Convert date from YYYY-MM-DD (HTML5 input) to dd-MM-YYYY (backend format)
+function convertDateFormat(dateStr: string): string {
+  const [year, month, day] = dateStr.split('-');
+  console.log(`Converted date: ${day}-${month}-${year}`);
+  return `${day}-${month}-${year}`;
+}
+
 async function onSubmit() {
   error.value = '';
   loading.value = true;
   try {
+    // Convert date format before sending
+    //const formattedDate = convertDateFormat(birthDate.value);
+    
     const response = await fetch(`${apiBaseUrl}/api/generateAgenda`, {
       method: 'POST',
       headers: {

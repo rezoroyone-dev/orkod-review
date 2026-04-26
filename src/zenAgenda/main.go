@@ -98,7 +98,7 @@ func main() {
 		//AllowOrigins:     []string{"http://localhost:8080","*"},
 		//AllowMethods:     []string{"GET", "POST", "DELETE", "HEAD", "OPTIONS","PUT", "CONNECT", "TRACE", "PATCH"},
 		//AllowHeaders:     []string{"Access-control-allow-origin", "Access-Control-Allow-Headers", "authorization", "Origin", "Content-Length", "Content-Type", "Accept", "X-Requested-With", "Content-Type", "Access-Control-Request-Method", "Access-Control-Request-Headers"}, // ,"Accept", "X-Requested-With", "Content-Type", "Access-Control-Request-Method", "Access-Control-Request-Headers"
-		AllowOrigins:     []string{"http://localhost:8080", "http://localhost:9091", "http://localhost:80", "http://127.0.0.1:9091", "*"},
+		AllowOrigins:     []string{"http://localhost:8080", "http://localhost:9091", "http://localhost:80", "http://127.0.0.1:9091", "https://www.orkodcenter.local", "https://orkodcenter.local", "*"},
 		AllowMethods:     []string{"GET", "POST", "DELETE", "HEAD", "OPTIONS"},
 		AllowHeaders:     []string{"Access-control-allow-origin", "Access-Control-Allow-Headers", "authorization", "Origin", "Content-Length", "Content-Type", "cache-control"},
 		ExposeHeaders:    []string{"Content-Length"},

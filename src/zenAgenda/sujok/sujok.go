@@ -5,8 +5,10 @@ import (
 	"Agenda/logger"
 	"Agenda/utils"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -22,10 +24,34 @@ func init() {
 	var err error
 
 	pathSep := utils.GetPathSeparator()
-	dbPath := config.GetDataRoot() + pathSep + "db" + pathSep + "sujok.db"
+	dbDir := config.GetDataRoot() + pathSep + "db"
+	dbPath := dbDir + pathSep + "sujok.db"
+
+	// Check if database directory exists, create if not
+	if _, err := os.Stat(dbDir); os.IsNotExist(err) {
+		log.Printf("WARNING: Database directory does not exist, creating: %s\n", dbDir)
+		err = os.MkdirAll(dbDir, 0755)
+		if err != nil {
+			panic(fmt.Sprintf("failed to create database directory: %v", err))
+		}
+	}
+
+	// Check if database file exists
+	dbExists := true
+	if _, err := os.Stat(dbPath); os.IsNotExist(err) {
+		dbExists = false
+		log.Printf("WARNING: Database file does not exist, creating new database: %s\n", dbPath)
+	}
+
 	db, err = gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
 	if err != nil {
-		panic("failed to connect database")
+		panic(fmt.Sprintf("failed to connect database: %v", err))
+	}
+
+	if !dbExists {
+		log.Println("INFO: New database created successfully")
+	} else {
+		log.Println("INFO: Connected to existing database")
 	}
 
 	// Migrate the schema

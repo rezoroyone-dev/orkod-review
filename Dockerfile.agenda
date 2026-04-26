@@ -1,33 +1,45 @@
 ### Build and install packages
-FROM golang:1.125-alpine AS build-go
+FROM golang:1.25-alpine AS build-go
 
 # Adding gcc compiler to be able to build sqlite 
-RUN apk add gcc musl-dev
-
-COPY ./src/zenAgenda /opt/zenAgenda/code
+RUN apk add --no-cache gcc musl-dev
 
 WORKDIR /opt/zenAgenda/code
-RUN go clean
-# RUN go get github.com/rakyll/statik
 
-# RUN go install main
-# RUN statik -f -src=assets -dest=./resources -include=*.jpg,*.png,*.txt,*.html,*.css,*.js,*.ico,*.json,*.ogg,*.wav,*.woff2,*.pdf
-RUN mkdir /opt/zenAgenda/bin
-RUN go build -ldflags "-s -w" -o /opt/zenAgenda/bin/zenAgendaServer
+# Copy go mod files first for better caching
+COPY ./src/zenAgenda/go.mod ./src/zenAgenda/go.sum ./
+
+# Download dependencies (cached unless go.mod/go.sum change)
+RUN go mod download
+
+# Now copy the source code
+COPY ./src/zenAgenda ./
+
+# Create output directory
+RUN mkdir -p /opt/zenAgenda/bin
+
+# Build with cache mount for faster rebuilds
+# Fix for sqlite3 on Alpine/musl - disable 64-bit file operations
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/go/pkg/mod \
+    CGO_CFLAGS="-D_LARGEFILE64_SOURCE" go build -tags "sqlite_omit_load_extension" -ldflags "-s -w" -o /opt/zenAgenda/bin/zenAgendaServer
 
 # RUN cp /opt/zenAgenda/bin/zenAgendaServer /opt/zenAgenda/dataRoot/zenAgendaServer
 
 
 ### Final image
-FROM alpine
-# FROM debian:10-slim
+FROM alpine:latest
 LABEL name="zenAgenda"
 
-COPY --from=build-go /opt/zenAgenda/bin/zenAgendaServer /opt/zenAgenda/bin/zenAgendaServer
-COPY ./volumes/zenAgendaServer/dataRoot /opt/zenAgenda/bin/dataRoot
-# COPY --from=build-go /opt/zenAgenda/code/config.json /opt/zenAgenda/bin/config.json
+# Install ca-certificates for HTTPS and tzdata for timezone support
+RUN apk add --no-cache ca-certificates tzdata
 
-# WORKDIR /opt/zenAgenda/dataRoot
+# Copy only the binary from build stage
+COPY --from=build-go /opt/zenAgenda/bin/zenAgendaServer /opt/zenAgenda/bin/zenAgendaServer
+
+# Copy runtime data
+COPY ./volumes/zenAgendaServer/dataRoot /opt/zenAgenda/bin/dataRoot
+
 WORKDIR /opt/zenAgenda/bin
 
 CMD [ "/opt/zenAgenda/bin/zenAgendaServer", "-config=/opt/zenAgenda/bin/dataRoot/config.json" ]

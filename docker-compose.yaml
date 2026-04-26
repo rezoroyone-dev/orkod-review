@@ -67,6 +67,8 @@ services:
       # - "2019:2019"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    env_file:
+      - ./src/zenAgenda/frontend/.env
     volumes:
       - ./volumes/sites:/srv
       - ./volumes/caddy/Caddyfile:/etc/caddy/Caddyfile
@@ -79,8 +81,8 @@ services:
   zenAgenda:
     image: zen_agenda_server:1.15.7
     # To enable this app remove below two lines for profiles
-    profiles:
-      - donotstart
+    # profiles:
+    # - donotstart
     build:
       context: ./
       dockerfile: Dockerfile.agenda

@@ -63,20 +63,15 @@ www.orkodcenter.local:443, orkodcenter.local:443 {
 
 	handle /ZenAgenda/api/* {
 		uri strip_prefix /ZenAgenda
-		reverse_proxy zenAgenda:443 {
-			transport http {
-				tls
-				tls_insecure_skip_verify
-			}
-		}
+		reverse_proxy zenAgenda:9091
 	}
 
 	handle_path /ZenAgenda/* {
 		uri strip_prefix /ZenAgenda
 		root * /srv/agenda/
 		import cacheStaticFiles
+		try_files {path} /index.html
 		file_server
-		try_files {path} /ZenAgenda/index.html
 	} 
 
 	@disallowed {

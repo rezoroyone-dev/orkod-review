@@ -88,6 +88,17 @@ func init() {
 
 	if configParams.Debug == "true" {
 		logFilePath := getLogFilePath()
+
+		// Ensure logs directory exists
+		logDir := GetDataRoot() + utils.GetPathSeparator() + "logs"
+		if _, err := os.Stat(logDir); os.IsNotExist(err) {
+			log.Printf("WARNING: Logs directory does not exist, creating: %s\n", logDir)
+			err = os.MkdirAll(logDir, 0755)
+			if err != nil {
+				fmt.Printf("Failed to create logs directory: %v\n", err)
+			}
+		}
+
 		if _, err := os.Stat(logFilePath); os.IsNotExist(err) {
 			fileLog, fileErr := os.Create(logFilePath)
 			if fileErr != nil {
@@ -163,7 +174,7 @@ func GetConfigParams() *ParamsStruct {
 	return configParams
 }
 
-//GetDataRoot returns the App Data Root folder, which resides underneath the AppRoot folder
+// GetDataRoot returns the App Data Root folder, which resides underneath the AppRoot folder
 func GetDataRoot() string {
 	return configParams.AppRoot + utils.GetPathSeparator() + "dataRoot"
 }

@@ -9,6 +9,7 @@ import (
 	"io/ioutil"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -53,8 +54,19 @@ func GenerateAgenda(c *gin.Context) {
 
 	log.Println("Query Info: " + data.BirthDate + " " + data.Language + " " + strconv.Itoa(data.Year))
 
+	// Ensure reports directory exists
+	reportsDir := config.GetDataRoot() + "/reports"
+	if _, err := os.Stat(reportsDir); os.IsNotExist(err) {
+		log.Printf("WARNING: Reports directory does not exist, creating: %s\n", reportsDir)
+		err = os.MkdirAll(reportsDir, 0755)
+		if err != nil {
+			logger.CatchJSONError(http.StatusInternalServerError, c, err, "Failed to create reports directory")
+			return
+		}
+	}
+
 	fileName := "agenda_" + data.BirthDate + ".pdf"
-	var filePath string = config.GetDataRoot() + "/reports/" + fileName
+	var filePath string = reportsDir + "/" + fileName
 
 	generateReport(data.BirthDate, data.Language, data.Year, filePath)
 	/*
@@ -79,7 +91,7 @@ func generateReport(birthDate string, lang string, calendarYear int, filePath st
 
 	startDate, err := time.Parse(dateFormat, birthDate)
 	if err != nil {
-		println(err)
+		log.Printf("ERROR: Failed to parse birthDate '%s' with format '%s': %v", birthDate, dateFormat, err)
 		panic(err)
 	}
 	_, month, day := startDate.Date()
@@ -87,6 +99,10 @@ func generateReport(birthDate string, lang string, calendarYear int, filePath st
 	startDate = time.Date(calendarYear, month, day, 0, 0, 0, 0, time.Local)
 
 	daysCycleJson := ReadJsonFile()
+	if daysCycleJson == nil || len(daysCycleJson) == 0 {
+		log.Printf("ERROR: No cycle days data found in %s", daysCycleFileName)
+		panic("cycleDays.json is missing or empty")
+	}
 
 	pdf := fpdf.New("l", "mm", "A4", "")
 	pageWidth, pageHeight := pdf.GetPageSize()
@@ -159,10 +175,21 @@ func generateReport(birthDate string, lang string, calendarYear int, filePath st
 					// }
 					pdf.AddPage()
 					imageFileName := config.GetDataRoot() + "/assets/images/" + lang + "/Slide" + strconv.Itoa(cycleDay.ID) + ".JPG"
+
+					// Check if image exists
+					if _, err := os.Stat(imageFileName); os.IsNotExist(err) {
+						log.Printf("WARNING: Image not found: %s - Skipping page", imageFileName)
+						// Add a text page instead
+						pdf.SetFont("Arial", "", 12)
+						pdf.Text(10, 10, "Image missing: "+imageFileName)
+						pdf.Text(10, 20, cycleDay.Title)
+						pdf.Text(10, 30, dailyDate.Format(dateFormat))
+					} else {
+						pdf.Image(imageFileName, 0, 0, pageWidth, pageHeight, false, "", 0, "")
+						pdf.SetFont("Arial", "B", 14)
+						pdf.Text(46, 32, dailyDate.Format(dateFormat))
+					}
 					// fmt.Println(imageFileName)
-					pdf.Image(imageFileName, 0, 0, pageWidth, pageHeight, false, "", 0, "")
-					// pdf.text(x=25, y=38, txt=date.strftime("%d-%m-%Y"))
-					pdf.Text(46, 32, dailyDate.Format(dateFormat))
 					// x := 40.0
 					// leftMargin, _, _, _ := pdf.GetMargins()
 					// // x := width - (leftMargin + rightMargin + float64(len(cycleDay.Title)))
