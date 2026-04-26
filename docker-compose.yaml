@@ -32,8 +32,8 @@ services:
     image: phealing-server:1.25
     build:
       context: ./
-      dockerfile: Dockerfile.app-prod
-      # dockerfile: Dockerfile.app-dev
+      # dockerfile: Dockerfile.app-prod
+      dockerfile: Dockerfile.app-dev
     restart: no
     container_name: Phealing_Server
     # command: /opt/PhealingServer/bin/PranicServer -config=/opt/PhealingServer/dataRoot/config.json
@@ -44,10 +44,10 @@ services:
       - ./volumes/pranicHealing/dataRoot:/opt/PhealingServer/dataRoot
       - ./volumes/caddy/data/caddy/certificates/local/orkodcenter.local:/opt/certificates:ro
       # - ./volumes/certbot/conf/archive/orkodcenter.com/:/opt/certbot/:ro
-      - ./src/phealing/bin/PranicServer:/opt/PhealingServer/bin/PranicServer
-    ports:
-      - 443:443
-      - 9091:9091
+      # - ./src/phealing/bin/PranicServer:/opt/PhealingServer/bin/PranicServer
+    # ports:
+    #   - 443:443
+    #   - 9091:9091
     expose:
       - 9091
       - 443
@@ -55,45 +55,45 @@ services:
       db:
         condition: service_healthy
 
-  # web:
-  #   image: caddy:2-alpine
-  #   container_name: caddy
-  #   restart: unless-stopped
-  #   # command: ["ping", "192.168.5.136"]
-  #   ports:
-  #     - 80:80
-  #     - 443:443
-  #     # - "443:443/udp"
-  #     # - "2019:2019"
-  #   extra_hosts:
-  #     - "host.docker.internal:host-gateway"
-  #   volumes:
-  #     - ./volumes/sites:/srv
-  #     - ./volumes/caddy/Caddyfile:/etc/caddy/Caddyfile
-  #     - ./volumes/caddy/data:/data
-  #     - ./volumes/caddy/config:/config
-  #     - ./volumes/caddy/logs:/logs
-  #   depends_on:
-  #     - app
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    # command: ["ping", "192.168.5.136"]
+    ports:
+      - 80:80
+      - 443:443
+      # - "443:443/udp"
+      # - "2019:2019"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./volumes/sites:/srv
+      - ./volumes/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ./volumes/caddy/data:/data
+      - ./volumes/caddy/config:/config
+      - ./volumes/caddy/logs:/logs
+    depends_on:
+      - app
 
-  # zenAgenda:
-  #   image: zen_agenda_server:1.15.7
-  #   # To enable this app remove below two lines for profiles
-  #   # profiles:
-  #   #   - donotstart
-  #   build:
-  #     context: ./
-  #     dockerfile: Dockerfile.agenda
-  #   restart: always
-  #   container_name: zenAgenda
-  #   # command: /opt/PhealingServer/bin/PranicServer -config=/opt/PhealingServer/dataRoot/config.json
-  #   # command: ping 192.168.5.136
-  #   volumes:
-  #     - ./volumes/zenAgendaServer/dataRoot:/opt/zenAgenda/bin/dataRoot
-  #   ports:
-  #     - "9091:9091"
-  #   expose:
-  #     - 9091
+  zenAgenda:
+    image: zen_agenda_server:1.15.7
+    # To enable this app remove below two lines for profiles
+    profiles:
+      - donotstart
+    build:
+      context: ./
+      dockerfile: Dockerfile.agenda
+    restart: always
+    container_name: zenAgenda
+    # command: /opt/PhealingServer/bin/PranicServer -config=/opt/PhealingServer/dataRoot/config.json
+    # command: ping 192.168.5.136
+    volumes:
+      - ./volumes/zenAgendaServer/dataRoot:/opt/zenAgenda/bin/dataRoot
+    ports:
+      - "9091:9091"
+    expose:
+      - 9091
 
   # web:
   #   image: nginx:alpine

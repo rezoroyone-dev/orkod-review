@@ -1,5 +1,5 @@
 ### Build and install packages
-FROM golang:1.15.7-alpine as build-go
+FROM golang:1.125-alpine AS build-go
 
 # Adding gcc compiler to be able to build sqlite 
 RUN apk add gcc musl-dev

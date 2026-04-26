@@ -3,6 +3,7 @@ package database
 import (
 	"PranicServer/models"
 	"errors"
+	"log"
 	"os"
 	"time"
 
@@ -46,6 +47,14 @@ func MigrateDB(db *gorm.DB) {
 	}
 
 	db.AutoMigrate(&models.Person{})
+
+	// Apply case-insensitive unique constraint migration
+	err := MigrateCaseInsensitiveUniqueConstraint(db)
+	if err != nil {
+		// Log the error but don't fail the entire migration
+		// This allows the application to continue working even if the constraint migration fails
+		log.Printf("Warning: Failed to apply case-insensitive unique constraint migration: %v\n", err)
+	}
 	db.AutoMigrate(&models.Permission{})
 	db.AutoMigrate(&models.Role{})
 
