@@ -1,0 +1,19 @@
+[
+    {
+        "type": "Group",
+        "name": "docs",
+        "parent_id": null,
+        "workspaceRoot": null,
+        "workspacePath": null,
+        "id": "KvYkVmsqrzDhB6pM"
+    },
+    {
+        "type": "Directory",
+        "name": "C:\\Storage\\GOOGLE_DRIVE\\GeneralDocs",
+        "parent_id": "KvYkVmsqrzDhB6pM",
+        "fsPath": "C:\\Storage\\GOOGLE_DRIVE\\GeneralDocs",
+        "workspaceRoot": null,
+        "workspacePath": null,
+        "id": "TKrFeAboVM5lSBuJ"
+    }
+]

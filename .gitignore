@@ -10,6 +10,7 @@ vendor/
 *.backup
 tmp/
 bin/
+docs/
 
 # Ignore everything under volumes/
 volumes/**/*

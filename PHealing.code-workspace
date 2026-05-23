@@ -2,7 +2,11 @@
 	"folders": [
 		{
 			"path": "src/phealing",
-			"name": "phealing"
+			"name": "backend"
+		},
+				{
+			"path": "frontend",
+			"name": "frontend"
 		},
 		{
 			"path": ".",
@@ -18,13 +22,13 @@
 				"request": "launch",
 				"mode": "debug",
 				"program": "main.go",
-				"cwd": "${workspaceFolder:phealing}"
+				"cwd": "${workspaceFolder:backend}"
 			},
 			{
 				"name": "Air:Debug",
 				"type": "go",
 				"request": "attach",
-				"cwd": "${workspaceFolder:phealing}",
+				"cwd": "${workspaceFolder:backend}",
 				"processId": "${command:pickGoProcess}",
 				"preLaunchTask": "bash: startAirDebug.sh"
 			}
