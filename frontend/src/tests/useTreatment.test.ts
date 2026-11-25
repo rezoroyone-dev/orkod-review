@@ -1,12 +1,13 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
-import { setActivePinia, createPinia } from 'pinia';
-import { useUserStore } from '@/stores/user';
-import { useAppStore } from '@/stores/app';
-import axios from 'axios';
+import { TreatmentStatusEnum } from '@/enumerators/TreatmentStatusEnum';
+import SuperUser from '@/interfaces/SuperUser';
 import AuthenticationService from '@/services/AuthenticationService';
 import HealerService from '@/services/HealerService';
 import TreatmentService from '@/services/TreatmentService';
-import SuperUser from '@/interfaces/SuperUser';
+import { useAppStore } from '@/stores/app';
+import { useUserStore } from '@/stores/user';
+import axios from 'axios';
+import { createPinia, setActivePinia } from 'pinia';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 // Use environment variable if available, fallback to localhost
@@ -68,8 +69,8 @@ describe('useTreatment Composable (Integration)', () => {
       personID: person.id,
       nature: 1,
       diagnostic: 1,
-      mode: 'LOCAL',
-      status: 'OPEN',
+      mode: 1,
+      status: TreatmentStatusEnum.Status.OPEN,
       startDate: new Date().toISOString(),
       startTime: '10:00',
       healers: [healers[0]],
@@ -111,8 +112,8 @@ describe('useTreatment Composable (Integration)', () => {
       personID: person.id,
       nature: 1,
       diagnostic: 1,
-      mode: 'LOCAL',
-      status: 'OPEN',
+      mode: 1,
+      status: TreatmentStatusEnum.Status.OPEN,
       startDate: new Date().toISOString(),
       startTime: '09:00',
       healers: [healers[0]],

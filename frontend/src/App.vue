@@ -1,67 +1,152 @@
 <template>
-  <v-app>
-    <AppToolbar v-if="appStore.isToolBarVisible" />
-    <AppDrawer v-if="appStore.isToolBarVisible" />
-    <v-main>
-      <v-container fluid class="MyContainer">
+  <v-app :class="{ 'app-stage': isStageRoute }">
+    <!-- Admin shell -->
+    <template v-if="chrome === 'admin'">
+      <AppToolbar v-if="appStore.isToolBarVisible" />
+      <AppDrawer v-if="appStore.isToolBarVisible" />
+      <v-main>
+        <v-container fluid class="MyContainer">
+          <router-view />
+        </v-container>
+      </v-main>
+    </template>
+
+    <!-- Public site shell (header + footer) -->
+    <template v-else-if="showPublicChrome && !isStageRoute">
+      <PublicHeader />
+      <div class="orkod-public">
         <router-view />
-      </v-container>
-    </v-main>
-    <Footer />
+      </div>
+      <PublicFooter v-if="showPublicFooter" />
+    </template>
+
+    <!-- Full-bleed stage (/body): header recolours itself, no footer -->
+    <template v-else-if="showPublicChrome">
+      <PublicHeader />
+      <div class="orkod-public orkod-stage">
+        <router-view />
+      </div>
+    </template>
+
+    <!-- Bare shell (language gate, login, 404) -->
+    <template v-else>
+      <router-view />
+    </template>
   </v-app>
 </template>
 
 <script setup lang="ts">
 import AppDrawer from '@/components/AppDrawer.vue';
 import AppToolbar from '@/components/AppToolbar.vue';
+import PublicFooter from '@/components/layout/PublicFooter.vue';
+import PublicHeader from '@/components/layout/PublicHeader.vue';
 import { useAppStore } from '@/stores/app';
 import { useUserStore } from '@/stores/user';
-import Footer from '@/views/Footer.vue';
-import { onMounted, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useTheme } from 'vuetify';
 import { useRoute, useRouter } from 'vue-router';
 import { langsEnum } from './enumerators/enums';
 import SicknessNatureService from './services/SicknessNatureService';
 import Language from './utilities/Language';
+import { persistLocale } from './utilities/locale';
 
 const router = useRouter();
 const route = useRoute();
 const appStore = useAppStore();
 const userStore = useUserStore();
+const { locale } = useI18n();
 
-function isPublicRoute():boolean {
-  return route.path === '/' || route.path === '/login' || route.path === '/booking' || route.path === '/contact';
+/** Which shell wraps the current route. Defaults to the public shell. */
+const chrome = computed(() => (route.meta.chrome as string) || 'public');
+
+/** True for the header + footer public pages. */
+const showPublicChrome = computed(() => chrome.value === 'public');
+
+/** The public shell renders the shared footer except on routes that manage
+   their own footer inside the page scroll (currently /home, where the footer
+   must flow after chapter 2 of the scrolling chapters). */
+const showPublicFooter = computed(() =>
+  showPublicChrome.value && !(route.meta.hidePublicFooter === true)
+);
+
+/**
+ * The public site is nature-green/light; the legacy admin area keeps the dark
+ * theme it was designed against. Pick the Vuetify theme from the route shell so
+ * one app can serve both without restaffing the admin UI. The choice is also
+ * mirrored onto <html data-theme>, which drives the CSS custom-property blocks
+ * in styles/_themes.scss.
+ */
+const theme = useTheme();
+function applyTheme(name: 'light' | 'dark') {
+  // Vuetify 3.4+ deprecates mutating theme.global.name in favour of change().
+  const t = theme as unknown as { change?: (n: string) => void };
+  if (typeof t.change === 'function') t.change(name);
+  else theme.global.name.value = name;
+  document.documentElement.setAttribute('data-theme', name);
+}
+watch(
+  chrome,
+  (mode) => {
+    applyTheme(mode === 'admin' ? 'dark' : 'light');
+  },
+  { immediate: true }
+);
+
+/**
+ * /body sets `meta.stage`, which turns the page into a true full-bleed black
+ * stage: the footer is suppressed so no cream or brown sits around the canvas.
+ */
+const isStageRoute = computed(() => route.meta.stage === true);
+
+function isAdminRoute(): boolean {
+  return route.path.startsWith('/admin');
 }
 
+// Keep <html> lang/dir in sync with the active locale so RTL and the
+// direction-aware typography (Cairo for Arabic, Inter for Latin) apply.
+// This is also the single write point for language persistence: every switcher
+// already drives the i18n locale, so remembering it here (and mirroring it into
+// the store for the admin services) keeps all three in step. `immediate` means a
+// restored language is persisted back and pushed to the store on first paint.
+watch(
+  () => locale.value,
+  (l) => {
+    const value = l || 'en';
+    document.documentElement.lang = value;
+    document.documentElement.dir = value === 'ar' ? 'rtl' : 'ltr';
+    persistLocale(value);
+    if (appStore.locale !== value) {
+      appStore.setLocale(value);
+    }
+  },
+  { immediate: true }
+);
+
 onMounted(async () => {
-  const isAdminRoute = route.path.startsWith('/admin');
+  const admin = isAdminRoute();
   if (!userStore.superUser || userStore.superUser.id === -1) {
-    if (isAdminRoute) {
+    if (admin) {
       goToLoginPage();
     }
-    // Show toolbar on public routes even if not logged in
-    appStore.setIsToolBarVisible(isPublicRoute());
+    appStore.setIsToolBarVisible(false);
   } else {
-    // If logged in, show toolbar on admin routes OR public landing pages
-    appStore.setIsToolBarVisible(isAdminRoute || isPublicRoute());
-    
-    // Populate sickness natures
+    appStore.setIsToolBarVisible(admin);
+    // Populate sickness natures for the admin UI.
     const activeLang: langsEnum = Language.getActiveLang(appStore.locale);
     await SicknessNatureService.populateSickNatures(activeLang);
   }
 });
 
-// Watch route changes to toggle toolbar
-watch(() => route.path, (newPath) => {
-  const isAdminRoute = newPath.startsWith('/admin');
-  
-  if (userStore.superUser && userStore.superUser.id !== -1) {
-    appStore.setIsToolBarVisible(isAdminRoute || isPublicRoute());
-  } else {
-    appStore.setIsToolBarVisible(isPublicRoute());
+watch(
+  () => route.path,
+  (newPath) => {
+    const admin = newPath.startsWith('/admin');
+    if (userStore.superUser && userStore.superUser.id !== -1) {
+      appStore.setIsToolBarVisible(admin);
+    }
   }
-});
-
-// Note: Global error handling is centralized in main.ts
+);
 
 function goToLoginPage() {
   if (route.name === 'login') {
@@ -78,9 +163,8 @@ function goToLoginPage() {
     overflow: auto;
   }
 
-  #app{
-      font-family: Helvetica, Arial, sans-serif;
-      font-weight: bold;
+  #app {
+    font-weight: normal;
   }
 
   .MyContainer {
@@ -91,6 +175,27 @@ function goToLoginPage() {
     padding-right: 10px;
     padding-left: 10px;
   }
+
+  /* The public site owns its own full-bleed surfaces; make sure the shell
+     never introduces the default Vuetify application background on top.
+     The minimum height is "what is left under the sticky header", not 100vh —
+     with 100vh the shell itself grows taller than the viewport and a strip of
+     this light background shows below every full-height page (e.g. /body). */
+  .orkod-public {
+    background: var(--color-background);
+    color: var(--color-text-primary);
+    min-height: calc(100svh - var(--bx-chrome-top, 72px));
+  }
+
+   /* The full-bleed /body stage paints the whole application deep slate;
+      the stage wrapper matches it so any rounding sliver stays in-palette. */
+   .orkod-public.orkod-stage {
+     background: var(--color-stage-bg);
+   }
+
+   .v-application.app-stage {
+     background: var(--color-stage-bg);
+   }
 
   .material-icons {
     font-family: "Material Icons";

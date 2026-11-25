@@ -103,11 +103,11 @@ func generateBackupCode() (string, error) {
 	if _, err := rand.Read(bytes); err != nil {
 		return "", err
 	}
-	
+
 	// Generate a code like "ABCD-EFGH" for easy reading
 	encoded := base32.StdEncoding.EncodeToString(bytes)
 	code := encoded[:8]
-	
+
 	// Format as XXXX-XXXX
 	return fmt.Sprintf("%s-%s", code[:4], code[4:8]), nil
 }

@@ -75,12 +75,11 @@ import { ICanvasSize, IPDFFileInfo } from '@/interfaces/Treatment'; // Assuming 
 import AuthenticationService from '@/services/AuthenticationService';
 import { useAppStore } from '@/stores/app';
 import axios, { AxiosRequestConfig } from 'axios';
-import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, PDFPageProxy, PDFPromise, version } from 'pdfjs-dist';
+import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { onMounted, ref, shallowRef, watch } from 'vue';
 
-// Set up PDF.js worker using CDN to avoid local resolution issues in Vite
-GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.mjs`;
-console.log('DEBUG: MyPDFViewer - Worker Source:', GlobalWorkerOptions.workerSrc);
+GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const props = defineProps<{
   showMyPDFViewer?: boolean;
@@ -115,7 +114,7 @@ const renderPage = async (num: number) => {
     return;
   }
 
-  const pdfPromise: PDFPromise<PDFPageProxy> = pdfDoc.value.getPage(num);
+  const pdfPromise = pdfDoc.value.getPage(num);
   if (!pdfPromise) {
     return;
   }
@@ -141,6 +140,7 @@ const renderPage = async (num: number) => {
 
   let renderContext = {
     canvasContext: ctx.value,
+    canvas: canvas.value,
     viewport: viewport,
   };
 
@@ -173,17 +173,10 @@ const loadPDF = async () => {
     }
 
     let data: IPDFFileInfo = props.pdfFileInfo;
-    console.log('DEBUG: MyPDFViewer - Loading PDF from:', url, 'with data:', JSON.stringify(data));
     axiosConfigs.responseType = "arraybuffer";
 
     let PDFBinary = await axios.post(url, data, axiosConfigs)
-      .then((response) => {
-        console.log('DEBUG: MyPDFViewer - Received PDF binary, length:', response.data.byteLength);
-        return response.data;
-      })
-      .catch(error => {
-        throw error;
-      });
+      .then((response) => response.data);
 
     pdfDoc.value = await getDocument({ data: PDFBinary }).promise.then((pdf: PDFDocumentProxy) => pdf);
 
@@ -199,7 +192,7 @@ const loadPDF = async () => {
 
     renderPage(currentPage.value);
   } catch (error) {
-    console.error(error);
+    console.error('Unable to load PDF', error);
   } finally {
     loading.value = false;
   }

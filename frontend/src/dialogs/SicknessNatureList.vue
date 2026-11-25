@@ -108,7 +108,7 @@ onMounted(async () => {
       sicknessNatures.value.unshift(ALL);
     }
   } catch (error: unknown) {
-    showMsgBox("Error collecting all sicknessNatures information", error);
+    showMsgBox("Error collecting all sicknessNatures information", String(error));
   }
 });
 </script>

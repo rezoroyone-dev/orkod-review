@@ -90,7 +90,7 @@ async function formDataToBuffer(formData: FormData, boundary: string): Promise<B
 // This allows axios to make real HTTP requests in the test environment
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 axios.defaults.adapter = async function(config: any) {
-  return new Promise(async (resolve, reject) => {
+  return new Promise((resolve, reject) => {
     // Use the actual baseURL from config, or fallback to localhost:9091/api
     // The baseURL should include the /api suffix from AppConfigs.getServerURL()
     let baseURL = config.baseURL || 'http://localhost:9091';
@@ -207,18 +207,22 @@ axios.defaults.adapter = async function(config: any) {
     const isFormData = config.data && typeof config.data === 'object' && config.data.constructor.name === 'FormData';
     const contentType = headers['Content-Type'] as string;
     const isMultipartNoBoundary = contentType && contentType.includes('multipart/form-data') && !contentType.includes('boundary=');
-    const isMultipart = (isFormData || isMultipartNoBoundary) && (!contentType || !contentType.includes('boundary='));
     
     if (isFormData || isMultipartNoBoundary) {
       const formData = isFormData ? config.data as FormData : new FormData();
-      
+  
       // Generate boundary and set proper Content-Type
       const boundary = '----FormDataBoundary' + Math.random().toString(36).substring(2);
       headers['Content-Type'] = `multipart/form-data; boundary=${boundary}`;
-      
+  
       // Convert FormData to buffer
-      const formDataBuffer = await formDataToBuffer(formData, boundary);
-      req.write(formDataBuffer);
+      formDataToBuffer(formData, boundary).then((formDataBuffer) => {
+        req.write(formDataBuffer);
+        req.end();
+      }).catch((err) => {
+        reject(err);
+      });
+      return;
     } else if (config.data) {
       if (typeof config.data === 'object') {
         req.write(JSON.stringify(config.data));
@@ -231,5 +235,4 @@ axios.defaults.adapter = async function(config: any) {
 };
 
 // Also set the adapter on the apiClient instance (used by services)
-// @ts-ignore - adapter property exists but TypeScript doesn't recognize it
 apiClient.defaults.adapter = axios.defaults.adapter;

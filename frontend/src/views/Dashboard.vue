@@ -410,7 +410,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useUserStore } from '@/stores/user';
 import DashboardService, { type DashboardStats } from '@/services/DashboardService';
-import { format } from 'date-fns';
+import { formatDate, formatCurrency } from '@/utilities/formatting';
 import TrendBadge from '@/components/widgets/TrendBadge.vue';
 
 const { t } = useI18n();
@@ -486,20 +486,13 @@ const quickActions = [
 
 // ── Methods ───────────────────────────────────────────────────────────────────
 
-function formatCurrency(value: number): string {
-  return new Intl.NumberFormat(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
 async function loadStats() {
   if (!userStore.superUser) return;
   loading.value = true;
   error.value = '';
   try {
     stats.value = await DashboardService.getStats();
-    lastRefreshed.value = format(new Date(), 'HH:mm:ss');
+    lastRefreshed.value = formatDate(new Date(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err);
   } finally {

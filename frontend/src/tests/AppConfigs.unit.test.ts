@@ -36,14 +36,12 @@ describe('AppConfigs Unit Tests', () => {
     
     // Temporarily override import.meta.env.DEV
     const originalDEV = import.meta.env.DEV;
-    // @ts-expect-error - Testing production mode by overriding import.meta.env
-    import.meta.env.DEV = false;
+    (import.meta.env as any).DEV = false;
     
     AppConfigs.getServerURL();
     
     // Restore original DEV value
-    // @ts-expect-error - Restoring import.meta.env after test
-    import.meta.env.DEV = originalDEV;
+    (import.meta.env as any).DEV = originalDEV;
     
     // In production mode (DEV is false), console.log should NOT be called
     expect(consoleSpy).not.toHaveBeenCalled();

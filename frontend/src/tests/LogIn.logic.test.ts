@@ -4,10 +4,11 @@ import SuperUserService from '@/services/SuperUserService';
 import { useUserStore } from '@/stores/user';
 import { useAppStore } from '@/stores/app';
 import { getAdminUser } from './testAuth';
+import { TEST_ADMIN_USERNAME } from './testCredentials';
 
 // This is a pure logic test for the authentication flow, bypassing the UI WeakMap issues
 describe('Authentication Logic Flow', () => {
-  const adminCreds = { userName: 'admin', passWord: 'R8g9f6T@21/N' };
+  const adminCreds = { userName: TEST_ADMIN_USERNAME };
 
   beforeEach(() => {
     setActivePinia(createPinia());

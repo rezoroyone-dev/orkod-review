@@ -51,12 +51,12 @@ const activeItem = ref<HelpItem>({} as HelpItem);
 
 const centersData: HelpItem[] = [
   {
-    title: "Seven fundamental techniques of Pranic Healing",
-    body: `Seven fundamental techniques of Pranic Healing\n\n        1. Sensitize hands\n        2. Survey of the internal aura\n        3. General sweeping (cleaning) and localized cleaning\n        4. Increase patient receptivity\n        5. Energize with prana: hand chakra technique\n        at. Receive the prana\n        b. Project the prana\n        6. Stabilize the projected prana\n        7. Release the projected pranic energy\n        `,
+    title: "Seven fundamental techniques of Divine Healing",
+    body: `Seven fundamental techniques of Divine Healing\n\n        1. Sensitize hands\n        2. Survey of the internal aura\n        3. General sweeping (cleaning) and localized cleaning\n        4. Increase patient receptivity\n        5. Energize with prana: hand chakra technique\n        at. Receive the prana\n        b. Project the prana\n        6. Stabilize the projected prana\n        7. Release the projected pranic energy\n        `,
   },
   {
-    title: "Remote Pranic Healing",
-    body: `\n        The planetary etheric body is an inviolable and continuous whole: from this\n        etheric body are an integral and intrinsic part, the body of the\n        healer and that of the patient. The relationship channels can be\n        conductors of many different types of energy, transmitted to the patient\n        by the healer\n        - Alice Bailey, Esoteric Healing\n\n        The prana [vital energy] colored by the thought of the one who sends it, can\n        be projected remotely to people who wish to receive it and\n        this way healing can take place.\n        - Yogi Ramacharaka, The Science of Psychic Healing\n        -\n        Energy follows thought.\n        (An esoteric maxim)\n\n        Two principles of Pranic Healing at a Distance\n        .................................. 202 Remote survey\n        .................................................. .............................. 202 Healing\n        Remote pranic ............................................... .................. 203\n
+    title: "Remote Divine Healing",
+    body: `\n        The planetary etheric body is an inviolable and continuous whole: from this\n        etheric body are an integral and intrinsic part, the body of the\n        healer and that of the patient. The relationship channels can be\n        conductors of many different types of energy, transmitted to the patient\n        by the healer\n        - Alice Bailey, Esoteric Healing\n\n        The prana [vital energy] colored by the thought of the one who sends it, can\n        be projected remotely to people who wish to receive it and\n        this way healing can take place.\n        - Yogi Ramacharaka, The Science of Psychic Healing\n        -\n        Energy follows thought.\n        (An esoteric maxim)\n\n        Two principles of Divine Healing at a Distance\n        .................................. 202 Remote survey\n        .................................................. .............................. 202 Healing\n        Remote pranic ............................................... .................. 203\n
 
         `,
   },

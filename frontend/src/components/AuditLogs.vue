@@ -87,7 +87,7 @@ import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DOMPurify from 'dompurify';
 import AuditLogService, { AuditLog } from '@/services/AuditLogService';
-import { useUserStore } from '@/stores/user';
+import { formatDate } from '@/utilities/formatting';
 
 // Sanitize HTML to prevent XSS attacks
 const sanitizeHtml = (dirty: string): string => {
@@ -95,7 +95,6 @@ const sanitizeHtml = (dirty: string): string => {
 };
 
 const { t } = useI18n();
-const userStore = useUserStore();
 
 const logs = ref<AuditLog[]>([]);
 const loading = ref(false);
@@ -142,12 +141,6 @@ async function deleteLog() {
   } catch (error) {
     console.error('Failed to delete audit log', error);
   }
-}
-
-function formatDate(dateStr?: string) {
-  if (!dateStr) return '';
-  const date = new Date(dateStr);
-  return date.toLocaleString();
 }
 
 onMounted(() => {

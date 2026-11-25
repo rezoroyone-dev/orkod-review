@@ -93,6 +93,7 @@ import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ContactMessageService, { ContactMessage } from '@/services/ContactMessageService';
 import { useUserStore } from '@/stores/user';
+import { formatDate } from '@/utilities/formatting';
 
 const { t } = useI18n();
 const userStore = useUserStore();
@@ -153,12 +154,6 @@ async function deleteMessage() {
   } catch (error) {
     console.error('Failed to delete message', error);
   }
-}
-
-function formatDate(dateStr?: string) {
-  if (!dateStr) return '';
-  const date = new Date(dateStr);
-  return date.toLocaleString();
 }
 
 onMounted(() => {

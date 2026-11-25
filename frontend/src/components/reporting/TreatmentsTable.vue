@@ -27,10 +27,6 @@
             {{ item.patientFN + " " + item.patientLN}}
           </template>
 
-          <template v-slot:[`item.mode`]="{ item }">
-            {{ getModeByID(item.id)}}
-          </template>
-
           <template v-slot:[`item.nature`]="{ item }">
             {{ getNatureDescription(item.nature)}}
           </template>
@@ -41,10 +37,6 @@
 
           <template v-slot:[`item.startDate`]="{ item }">
             {{ dateFormater(item.startDate, 'YYYY-MM-DDTHH:mm:ssZ','DD-MM-YYYY') }}
-          </template>
-
-          <template v-slot:[`item.startTime`]="{ item }">
-            {{ dateFormater(item.startTime, 'HH:mm','HH:mm')}}
           </template>
 
           <template v-slot:[`item.rest`]="{ item }">
@@ -70,8 +62,9 @@ import ProgressBar from '@/dialogs/ProgressBar.vue';
 import { TreatmentStatusEnum } from '@/enumerators/TreatmentStatusEnum';
 import { langsEnum } from '@/enumerators/enums';
 import TreatmentsTableEntry from "@/interfaces/report/TreatmentsTableEntry";
+import Healer from '@/models/Healer';
 import AuthenticationService from '@/services/AuthenticationService';
-import HealerService, { Healer } from "@/services/HealerService";
+import HealerService from "@/services/HealerService";
 import ReportingService from "@/services/ReportingService";
 import SicknessNatureService from "@/services/SicknessNatureService";
 import { useAppStore } from '@/stores/app';
@@ -113,6 +106,7 @@ const headers = ref([
     key: 'diagnostic',
     align: 'start' as const,
     width: "auto", //15%
+    sortable: true
   },
   {
     title: t("Date"),
@@ -199,7 +193,7 @@ async function exportToExcel() {
         await downloadWithAxios();
     }
   } catch (error) {
-    showMsgBox("Error", error);
+    showMsgBox("Error", String(error));
   } finally { loading.value = false; }
 }
 
@@ -212,7 +206,6 @@ async function populateTable() {
   loading.value = true;
   try {
     tableData.value = [] as TreatmentsTableEntry[];
-    // @ts-expect-error - status value is correctly typed at runtime
     const statusValue: TreatmentStatusEnum.Status = status.value;
     let startDateValue = startDate.value;
     let endDateValue = endDate.value;
@@ -223,7 +216,7 @@ async function populateTable() {
         tableData.value = await ReportingService.getTreatmentsReportData(statusValue, startDateValue, endDateValue, healerIDValue);
     }
   } catch (error) {
-    showMsgBox("Error", error);
+    showMsgBox("Error", String(error));
   } finally { loading.value = false; }
 }
 
@@ -262,16 +255,14 @@ onMounted(async () => {
   if (userStore.superUser) {
     const healersData = await HealerService.getAllHealers();
     if (healersData !== undefined && healersData.length > 0) {
-        healers.value = healersData.map(h => ({
-          ...h,
-          fullName: (h.firstName || h.person?.firstName) + " " + (h.lastName || h.person?.lastName)
-        }));
-        healers.value.unshift({
+        const defaultHealer = new Healer({
           id: -1,
-          firstName: "ALL",
+          level: 0,
+          firstName: t("ALL"),
           lastName: "",
-          fullName: t("ALL")
+          phone: ""
         });
+        healers.value = [defaultHealer, ...healersData];
     }
   }
   translateContents();

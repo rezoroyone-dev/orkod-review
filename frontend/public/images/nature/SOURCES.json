@@ -1,0 +1,87 @@
+{
+  "note": "Provenance for every nature photograph shipped by the Orkod frontend. The art direction script (frontend/scripts/gen/art_direct_round29.py) re-downloads each source from Wikimedia Commons by file title, so this file is the single source of truth for the shipped artwork.",
+  "retrieved": "2026-10-22",
+  "userApprovedGenerated": [
+    {
+      "key": "orkod-home-hero-waterfall-lotus-garden",
+      "source": "User-supplied ChatGPT-generated nature scenery (approved 2026-11-08); local originals preserved",
+      "license": "User-approved for ORKOD project use; verify redistribution rights for other contexts",
+      "contentPolicy": "Nature-only scenery (no people/faces/silhouettes/statues/figures/medical illustration).",
+      "retrieved": "2026-11-08",
+      "originals": ["public/images/nature/01-orkod-home-hero-waterfall-lotus-garden.png"],
+      "outputs": ["public/images/nature/01-orkod-home-hero-waterfall-lotus-garden.webp", "public/images/nature/01-orkod-home-hero-waterfall-lotus-garden-mobile.webp"]
+    },
+    {
+      "key": "orkod-book-section-pond-golden-hour",
+      "source": "User-supplied ChatGPT-generated nature scenery (approved 2026-11-08); local originals preserved",
+      "license": "User-approved for ORKOD project use; verify redistribution rights for other contexts",
+      "contentPolicy": "Nature-only scenery (no people/faces/silhouettes/statues/figures/medical illustration).",
+      "retrieved": "2026-11-08",
+      "originals": ["public/images/nature/02-orkod-book-section-pond-golden-hour.png"],
+      "outputs": ["public/images/nature/02-orkod-book-section-pond-golden-hour.webp", "public/images/nature/02-orkod-book-section-pond-golden-hour-mobile.webp"]
+    },
+    {
+      "key": "orkod-supporting-botanical-waves",
+      "source": "User-supplied ChatGPT-generated nature scenery (approved 2026-11-08); local originals preserved",
+      "license": "User-approved for ORKOD project use; verify redistribution rights for other contexts",
+      "contentPolicy": "Nature-only scenery (no people/faces/silhouettes/statues/figures/medical illustration).",
+      "retrieved": "2026-11-08",
+      "originals": ["public/images/nature/03-orkod-supporting-botanical-waves.png"],
+      "outputs": ["public/images/nature/03-orkod-supporting-botanical-waves.webp"]
+    }
+  ],
+  "sources": [
+    {
+      "key": "home-forest",
+      "commonsTitle": "File:The Road - Seems like it's the way to the heaven on earth.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:The_Road_-_Seems_like_it%27s_the_way_to_the_heaven_on_earth.jpg",
+      "author": "bertvthul",
+      "license": "CC0 1.0 Universal (public domain dedication)",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "verifiedVia": "Wikimedia Commons API imageinfo extmetadata on 2026-10-22 (LicenseShortName=CC0, UsageTerms='Creative Commons Zero, Public Domain Dedication')",
+      "original": "1920x1280",
+      "modifications": "Desktop: gentle shadow-green tint, +6% contrast, +4% saturation, +2% brightness, warm tint, mild vignette, unsharp mask, cropped to 16:9 at 1920x1080. Mobile: portrait crop (left 32%-94% of the frame width, anchored to the lit path), same grade, 1080x1620. No blur, no global darkening. Encoded as progressive JPEG q78 (desktop) / q76 (mobile) and WebP q80 / q78.",
+      "outputs": [
+        "public/images/nature/home-forest.jpg",
+        "public/images/nature/home-forest.webp",
+        "public/images/nature/home-forest-mobile.jpg",
+        "public/images/nature/home-forest-mobile.webp"
+      ]
+    },
+    {
+      "key": "ch2-forest",
+      "commonsTitle": "File:Beech and ferns in Gullmarsskogen.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Beech_and_ferns_in_Gullmarsskogen.jpg",
+      "author": "W.carter",
+      "license": "CC0 1.0 Universal (public domain dedication)",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "verifiedVia": "Wikimedia Commons API imageinfo extmetadata on 2026-10-22 (LicenseShortName=CC0, UsageTerms='Creative Commons Zero, Public Domain Dedication')",
+      "original": "multiple resolutions; fetched at 2800px wide",
+      "modifications": "Cropped to 16:9, gentle shadow-green tint, +10% contrast, +2% saturation, +6% brightness (Round 29: restored the Round-19 darkening; highlights are no longer clipped), mild vignette, unsharp mask. Round 29 removed the previous 1.1px Gaussian blur entirely so foliage texture returns. On-page legibility comes from a localised CSS gradient, not from darkening the file. Resampled to 1920x1080, progressive JPEG q80 and WebP q80.",
+      "outputs": [
+        "public/images/nature/ch2-forest.jpg",
+        "public/images/nature/ch2-forest.webp"
+      ]
+    },
+    {
+      "key": "start-forest",
+      "commonsTitle": "File:Young beech in spruce forest.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Young_beech_in_spruce_forest.jpg",
+      "author": "W.carter",
+      "license": "CC0 1.0 Universal (public domain dedication)",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": "Cropped to a 4:5 portrait, colour graded (shadow tint toward forest green, +contrast, -saturation, vignette), resampled to 1400x1750 and encoded as WebP q80.",
+      "outputs": ["public/images/nature/start-forest.webp"]
+    },
+    {
+      "key": "login-forest",
+      "commonsTitle": "File:Green fern leaf in Syunik.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Green_fern_leaf_in_Syunik.jpg",
+      "author": "Mar Mkrtchyan",
+      "license": "CC0 1.0 Universal (public domain dedication)",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": "Cropped to 16:9, colour graded (dark green, low contrast, vignette), light blur so the login card floats over it, resampled to 1920x1080, encoded as progressive JPEG q82.",
+      "outputs": ["public/images/nature/login-forest.jpg"]
+    }
+  ]
+}

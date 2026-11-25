@@ -50,10 +50,10 @@ const loading = ref(false);
 const healers = ref<Healer[]>([]);
 
 const headers = ref([
-  { title: 'First_Name', key: 'firstName' },
-  { title: 'Last_Name', key: 'lastName' },
-  { title: 'level', key: 'level' },
-  { title: 'phone', key: 'phone' },
+  { title: 'First_Name', key: 'firstName', sortable: true },
+  { title: 'Last_Name', key: 'lastName', sortable: true },
+  { title: 'level', key: 'level', sortable: true },
+  { title: 'phone', key: 'phone', sortable: true },
   { title: 'actions', key: 'actions', sortable: false }
 ]);
 

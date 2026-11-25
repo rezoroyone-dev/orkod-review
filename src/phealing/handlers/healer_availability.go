@@ -11,9 +11,14 @@ import (
 // GetHealerAvailability returns availability for a specific healer
 func GetHealerAvailability(c fiber.Ctx) error {
 	db := database.GetDB(c)
+	if db == nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Internal_error"})
+	}
 	healerID := c.Params("healerID")
 	var availabilities []models.HealerAvailability
-	db.Where("healer_id = ?", healerID).Find(&availabilities)
+	if err := db.Where("healer_id = ?", healerID).Find(&availabilities).Error; err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Internal_error"})
+	}
 	return c.JSON(availabilities)
 }
 
@@ -41,25 +46,35 @@ func SaveHealerAvailability(c fiber.Ctx) error {
 	return c.JSON(availabilities)
 }
 
-// GetAvailableHealers returns healers that have configured availability
+type publicHealerSummary struct {
+	ID        uint32       `json:"id" gorm:"column:id"`
+	PersonID  uint32       `json:"personID" gorm:"column:person_id"`
+	Level     models.Level `json:"level" gorm:"column:level"`
+	FirstName string       `json:"firstName" gorm:"column:first_name"`
+	LastName  string       `json:"lastName" gorm:"column:last_name"`
+}
+
+// GetAvailableHealers returns public healer details without contact information.
 func GetAvailableHealers(c fiber.Ctx) error {
 	db := database.GetDB(c)
+	if db == nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Internal_error"})
+	}
 
-	var results []result
-	selectStatment := "healers.id, healers.level, persons.id as person_id, persons.first_name, persons.last_name, persons.phone"
-	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
+	var results []publicHealerSummary
+	selectStatement := "healers.id, healers.level, persons.id as person_id, persons.first_name, persons.last_name"
+	joinStatement := "INNER JOIN healers on healers.person_id = persons.id"
 	availabilityJoin := "INNER JOIN healer_availabilities ON healer_availabilities.healer_id = healers.id"
 
 	err := db.Table("persons").
-		Select(selectStatment).
-		Joins(joinStatment).
+		Select(selectStatement).
+		Joins(joinStatement).
 		Joins(availabilityJoin).
 		Where("healer_availabilities.is_active = ?", true).
-		Group("healers.id, healers.level, persons.id, persons.first_name, persons.last_name, persons.phone").
+		Group("healers.id, healers.level, persons.id, persons.first_name, persons.last_name").
 		Scan(&results).Error
-
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Internal_error"})
 	}
 
 	return c.JSON(results)

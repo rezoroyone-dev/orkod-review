@@ -1,11 +1,13 @@
 package logger
 
 import (
-	"PranicServer/config"
 	"log"
+	"os"
 
 	"github.com/gofiber/fiber/v3"
 	fiberLogger "github.com/gofiber/fiber/v3/log"
+
+	"PranicServer/config"
 )
 
 var configParams *config.ParamsStruct
@@ -29,9 +31,15 @@ func (*GormLogger) Print(v ...interface{}) {
 func init() {
 	configParams := config.GetConfigParams()
 	logFile := config.GetLogFile()
+	// If the configuration is unavailable (e.g. tests run outside the app
+	// root), logFile will be nil. Fall back to os.Stdout so logging calls do
+	// not panic with a nil pointer dereference.
+	if logFile == nil {
+		logFile = os.Stdout
+	}
 	fiberLogger.SetOutput(logFile)
 	log.SetOutput(logFile)
-	if configParams.Debug == "true" {
+	if configParams != nil && configParams.Debug == "true" {
 		// log.SetPrefix("[DEBUG] ")
 		log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
 		fiberLogger.SetLevel(fiberLogger.LevelDebug)

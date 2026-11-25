@@ -1,7 +1,7 @@
 import AppConfigs from "@/AppConfigs";
 import SuperUser from '@/interfaces/SuperUser';
 import apiClient from '@/plugins/axios';
-import axios, { AxiosBasicCredentials } from "axios";
+import axios from "axios";
 
 export default class SuperUserService {
 

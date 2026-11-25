@@ -69,7 +69,7 @@ import QuillEditor from '@/components/QuillEditor.vue';
 import InvoiceService from "@/services/InvoiceService";
 import { useAppStore } from '@/stores/app';
 import { useUserStore } from '@/stores/user';
-import { currency as formatCurrency } from '@/utilities/MyUtilities';
+import { formatCurrency } from '@/utilities/formatting';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 

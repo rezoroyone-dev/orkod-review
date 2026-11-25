@@ -76,7 +76,7 @@ const submitFiles = async () => {
         }
         await DocumentService.getDocuments(personId);
     } catch (error) {
-        showMsgBox("Error Uploading Files", error);
+        showMsgBox("Error Uploading Files", String(error));
     } finally {
         loading.value = false;
     }

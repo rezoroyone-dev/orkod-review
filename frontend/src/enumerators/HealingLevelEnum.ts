@@ -3,7 +3,7 @@ export class HealingLevelEnum {
 
   // private to disallow creating other instances of this type
   private constructor(private readonly key: string, public readonly value: number) {
-    this.Level = HealingLevelEnum.Level.Pranic_Healing
+    this.Level = HealingLevelEnum.Level.divine_healing
   }
 
   public toString() {
@@ -28,8 +28,8 @@ export class HealingLevelEnum {
 
   public static getALlHealingLevels(): { text: string, id: number } [] {
     return [
-      { text: "Pranic_Healing", id: 1 },
-      { text: "Advanced_Pranic_Healing", id: 2 },
+      { text: "divine_healing", id: 1 },
+      { text: "Advanced_divine_healing", id: 2 },
       { text: "Pranic_Psychotherapy_Healing", id: 3 },
       { text: "Pranic_Cristal_Healing", id: 4 },
       { text: "Practical_Psychic_Self_Defence", id: 5 }
@@ -41,8 +41,8 @@ export class HealingLevelEnum {
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace HealingLevelEnum {
   export enum Level {
-    Pranic_Healing = 1,
-      Advanced_Pranic_Healing = 2,
+    divine_healing = 1,
+      Advanced_divine_healing = 2,
       Pranic_Psychotherapy_Healing = 3,
       Pranic_Cristal_Healing = 4,
       Practical_Psychic_Self_Defence = 5

@@ -1,122 +1,84 @@
 <template>
-  <v-footer class="no-print footer-root" color="grey-darken-4">
-    <v-container>
-      <v-row class="py-4" align="start" justify="space-between">
-
-        <!-- Brand column -->
-        <v-col cols="12" sm="4" class="mb-4 mb-sm-0">
-          <div class="d-flex align-center mb-2">
-            <v-img :src="logo" height="36" width="36" contain class="mr-2" />
-            <span class="text-h6 font-weight-bold text-white">Orkod Center</span>
+  <v-footer class="footer-root" style="background: #0d0318; border-top: 1px solid rgba(255,255,255,0.06);">
+    <v-container class="py-10">
+      <v-row>
+        <!-- Brand + social -->
+        <v-col cols="12" md="4" class="mb-8 mb-md-0">
+          <div class="d-flex align-center mb-3">
+            <v-img :src="logo" height="38" width="38" contain class="me-2" />
+            <span class="text-h5 font-weight-bold text-white">Orkod</span>
           </div>
-          <p class="text-caption text-grey-lighten-1 mb-0" style="max-width:220px">
-            {{ t('Restore_balance_to_your_energy_and_well-being_with_Pranic_Healing') }}
+          <p class="text-caption mb-6" style="color: rgba(255,255,255,0.55); max-width: 260px; line-height: 1.7;">
+            {{ t('Footer_Tagline') }}
           </p>
-        </v-col>
-
-        <!-- Quick links column -->
-        <v-col cols="6" sm="2" class="mb-4 mb-sm-0">
-          <p class="text-caption font-weight-bold text-grey-lighten-2 text-uppercase mb-2">{{ t('Quick_Links') }}</p>
-          <div class="d-flex flex-column ga-1">
-            <router-link to="/" class="footer-link text-caption">{{ t('Home') }}</router-link>
-            <router-link to="/booking" class="footer-link text-caption">{{ t('Book_a_Session') }}</router-link>
-            <router-link to="/contact" class="footer-link text-caption">{{ t('Contact_Us') }}</router-link>
-            <router-link to="/login" class="footer-link text-caption">{{ t('Login') }}</router-link>
-          </div>
-        </v-col>
-
-        <!-- Contact column -->
-        <v-col cols="6" sm="3" class="mb-4 mb-sm-0">
-          <p class="text-caption font-weight-bold text-grey-lighten-2 text-uppercase mb-2">{{ t('Contact_Us') }}</p>
-          <div class="d-flex align-center mb-1">
-            <v-icon size="14" color="grey-lighten-1" class="mr-1">mdi-email-outline</v-icon>
-            <span class="text-caption text-grey-lighten-1">info@orkod.com</span>
-          </div>
-          <div class="d-flex align-center mb-1">
-            <v-icon size="14" color="grey-lighten-1" class="mr-1">mdi-phone-outline</v-icon>
-            <span class="text-caption text-grey-lighten-1">+212 600 000 000</span>
-          </div>
-          <div class="d-flex align-center">
-            <v-icon size="14" color="grey-lighten-1" class="mr-1">mdi-map-marker-outline</v-icon>
-            <span class="text-caption text-grey-lighten-1">Casablanca, Morocco</span>
-          </div>
-        </v-col>
-
-        <!-- Social column -->
-        <v-col cols="12" sm="3">
-          <p class="text-caption font-weight-bold text-grey-lighten-2 text-uppercase mb-2">{{ t('Join_us') }}</p>
-          <div class="d-flex ga-1 flex-wrap">
-            <v-btn
-              icon
-              size="small"
-              variant="tonal"
-              color="blue"
-              href="https://facebook.com"
-              target="_blank"
-              aria-label="Facebook"
-            >
+          <div class="d-flex ga-3">
+            <v-btn icon size="small" variant="tonal" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);" aria-label="Facebook">
               <v-icon size="18">mdi-facebook</v-icon>
             </v-btn>
-            <v-btn
-              icon
-              size="small"
-              variant="tonal"
-              color="light-blue"
-              href="https://twitter.com"
-              target="_blank"
-              aria-label="Twitter / X"
-            >
-              <v-icon size="18">mdi-twitter</v-icon>
-            </v-btn>
-            <v-btn
-              icon
-              size="small"
-              variant="tonal"
-              color="blue-darken-3"
-              href="https://linkedin.com"
-              target="_blank"
-              aria-label="LinkedIn"
-            >
-              <v-icon size="18">mdi-linkedin</v-icon>
-            </v-btn>
-            <v-btn
-              icon
-              size="small"
-              variant="tonal"
-              color="pink"
-              href="https://instagram.com"
-              target="_blank"
-              aria-label="Instagram"
-            >
+            <v-btn icon size="small" variant="tonal" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);" aria-label="Instagram">
               <v-icon size="18">mdi-instagram</v-icon>
             </v-btn>
-            <v-btn
-              icon
-              size="small"
-              variant="tonal"
-              color="red"
-              href="https://youtube.com"
-              target="_blank"
-              aria-label="YouTube"
-            >
+            <v-btn icon size="small" variant="tonal" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);" aria-label="YouTube">
               <v-icon size="18">mdi-youtube</v-icon>
             </v-btn>
+            <v-btn icon size="small" variant="tonal" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);" aria-label="TikTok">
+              <v-icon size="18">mdi-music-note</v-icon>
+            </v-btn>
+          </div>
+        </v-col>
+
+        <!-- Quick links -->
+        <v-col cols="6" md="2" class="mb-6 mb-md-0">
+          <p class="text-caption font-weight-bold mb-4" style="color: #c9a227; letter-spacing: 0.5px;">{{ t('Footer_Quick_Links') }}</p>
+          <div class="d-flex flex-column ga-2">
+            <router-link to="/" class="footer-link">{{ t('Nav_Home') }}</router-link>
+            <router-link to="/booking" class="footer-link">{{ t('Footer_Experts') }}</router-link>
+            <router-link to="/booking" class="footer-link">{{ t('Footer_Symptoms') }}</router-link>
+            <router-link to="/" class="footer-link">{{ t('Footer_Community') }}</router-link>
+            <router-link to="/" class="footer-link">{{ t('Footer_Academy') }}</router-link>
+            <router-link to="/" class="footer-link">{{ t('Footer_Events') }}</router-link>
+            <router-link to="/contact" class="footer-link">{{ t('Footer_Contact_Us') }}</router-link>
+          </div>
+        </v-col>
+
+        <!-- Info links -->
+        <v-col cols="6" md="2" class="mb-6 mb-md-0">
+          <p class="text-caption font-weight-bold mb-4" style="color: rgba(255,255,255,0.4); letter-spacing: 0.5px;">{{ t('Footer_Information') }}</p>
+          <div class="d-flex flex-column ga-2">
+            <router-link to="/" class="footer-link">{{ t('Footer_About_Us') }}</router-link>
+            <router-link to="/" class="footer-link">{{ t('Footer_Jobs') }}</router-link>
+            <router-link to="/" class="footer-link">{{ t('Footer_Privacy_Policy') }}</router-link>
+            <router-link to="/" class="footer-link">{{ t('Footer_Terms_of_Use') }}</router-link>
+            <router-link to="/contact" class="footer-link">{{ t('Footer_Support') }}</router-link>
+          </div>
+        </v-col>
+
+        <!-- Contact -->
+        <v-col cols="12" md="4">
+          <p class="text-caption font-weight-bold mb-4" style="color: rgba(255,255,255,0.4); letter-spacing: 0.5px;">{{ t('Footer_Contact') }}</p>
+          <div class="d-flex flex-column ga-3">
+            <div class="d-flex align-center ga-2">
+              <v-icon size="16" style="color: #c9a227;">mdi-email-outline</v-icon>
+              <span class="text-caption" style="color: rgba(255,255,255,0.7);">info@orkod.com</span>
+            </div>
+            <div class="d-flex align-center ga-2">
+              <v-icon size="16" style="color: #c9a227;">mdi-phone-outline</v-icon>
+              <span class="text-caption" style="color: rgba(255,255,255,0.7);">+212 600 000 000</span>
+            </div>
+            <div class="d-flex align-center ga-2">
+              <v-icon size="16" style="color: #c9a227;">mdi-map-marker-outline</v-icon>
+              <span class="text-caption" style="color: rgba(255,255,255,0.7);">{{ t('Footer_Address') }}</span>
+            </div>
           </div>
         </v-col>
       </v-row>
 
-      <v-divider color="grey-darken-2" class="my-2" />
+      <v-divider style="border-color: rgba(255,255,255,0.08);" class="my-8" />
 
-      <!-- Bottom bar -->
-      <v-row align="center" class="py-2">
-        <v-col cols="12" sm="6" class="text-center text-sm-start">
-          <span class="text-caption text-grey-lighten-1">
-            &copy; {{ currentYear }} ORKOD Center. {{ t('All_Rights_Reserved') }}
-          </span>
-        </v-col>
-        <v-col cols="12" sm="6" class="text-center text-sm-end">
-          <span class="text-caption text-grey-lighten-1">
-            {{ t('Powered_by_Pranic_Healing') }}
+      <v-row align="center">
+        <v-col cols="12" class="text-center">
+          <span class="text-caption" style="color: rgba(255,255,255,0.4);">
+            &copy; {{ currentYear }} ORKOD. {{ t('Footer_Copyright') }}
           </span>
         </v-col>
       </v-row>
@@ -129,27 +91,24 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
-
 const currentYear = computed(() => new Date().getFullYear());
 const logo = computed(() => new URL('@/static/PranicHealingLogo.png', import.meta.url).href);
 </script>
 
 <style scoped>
-.footer-root {
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-
 .footer-link {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.55);
   text-decoration: none;
+  font-size: 0.82rem;
   transition: color 0.2s;
+  line-height: 1.6;
 }
 .footer-link:hover {
-  color: #fff;
+  color: #c9a227;
 }
 
 @media print {
-  .no-print {
+  :deep(.v-footer) {
     display: none;
   }
 }

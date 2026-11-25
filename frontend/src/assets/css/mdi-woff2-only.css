@@ -1,0 +1,14 @@
+/* Orkod — MDI font, woff2 only.
+   The stock @mdi/font CSS declares eot, ttf, woff AND woff2 @font-face rules,
+   so Vite copies all four files (1.3 MB eot + 1.3 MB ttf + 588 kB woff + 403 kB
+   woff2 = ~3.6 MB) into every production build even though every modern browser
+   only needs woff2. This file keeps the same font-family and the same unicode
+   glyphs, but only the woff2 rule. The absolute path below is resolved by Vite
+   and hashed at build time, so it works after the build is served from any
+   sub-path. */
+@font-face {
+  font-family: 'Material Design Icons';
+  src: url('/node_modules/@mdi/font/fonts/materialdesignicons-webfont.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+}

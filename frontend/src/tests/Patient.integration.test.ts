@@ -8,6 +8,19 @@ import { useUserStore } from '@/stores/user';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
+function getApiBaseUrl(): string {
+  const base =
+    (typeof process !== 'undefined' && (process.env.VITE_API_URL || process.env.API_URL || process.env.SERVER_URL)) ||
+    (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) ||
+    'http://localhost:9091';
+  // If SERVER_URL points to /api, trim it; if base has no /api, callers append /api paths.
+  const trimmed = String(base).replace(/\/+$/, '');
+  if (trimmed.endsWith('/api')) {
+    return trimmed.slice(0, -4);
+  }
+  return trimmed;
+}
+
 describe('Patient Management Integration', () => {
   let adminUser: SuperUser;
 
@@ -21,12 +34,13 @@ describe('Patient Management Integration', () => {
       const userStore = useUserStore();
       userStore.setUser(adminUser);
     }
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || getApiBaseUrl();
   });
 
   it('should create, update, and delete a patient', async () => {
     const config = AuthenticationService.getAxiosConfig(adminUser);
     const uniqueSuffix = Date.now();
+    const apiBase = getApiBaseUrl();
     
     // 1. Create
     const newPatient: Person = {
@@ -42,7 +56,7 @@ describe('Patient Management Integration', () => {
     };
 
     console.log('Creating patient...');
-    const createResponse = await axios.post('http://localhost:9091/api/people', newPatient, config);
+    const createResponse = await axios.post(`${apiBase}/api/people`, newPatient, config);
     const created = createResponse.data;
     expect(created.id).toBeGreaterThan(0);
     expect(created.firstName).toBe(newPatient.firstName);
@@ -50,7 +64,7 @@ describe('Patient Management Integration', () => {
     // 2. Update
     created.phone = '987654321';
     console.log('Updating patient...');
-    const updateResponse = await axios.post(`http://localhost:9091/api/people/${created.id}`, created, config);
+    const updateResponse = await axios.post(`${apiBase}/api/people/${created.id}`, created, config);
     expect(updateResponse.data.phone).toBe('987654321');
 
     // 3. Search
@@ -60,7 +74,7 @@ describe('Patient Management Integration', () => {
 
     // 4. Delete
     console.log('Deleting patient...');
-    const deleteResponse = await axios.delete(`http://localhost:9091/api/people/${created.id}`, config);
+    const deleteResponse = await axios.delete(`${apiBase}/api/people/${created.id}`, config);
     expect(deleteResponse.status).toBe(200);
   });
 });

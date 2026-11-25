@@ -68,6 +68,7 @@ const headers = ref([
     key: 'phone',
     align: 'start' as const,
     width: "auto", //15%
+    sortable: true
   },
 ]);
 const tableData = ref<PatientsTableEntry[]>([]);
@@ -80,7 +81,7 @@ async function populateTable() {
         tableData.value = await ReportingService.getPatientsReportData();
     }
   } catch (error) {
-    showMsgBox("Error", error);
+    showMsgBox("Error", String(error));
   } finally { loading.value = false; }
 }
 
@@ -114,7 +115,7 @@ async function exportToExcel() {
         await downloadWithAxios();
     }
   } catch (error) {
-    showMsgBox("Error", error);
+    showMsgBox("Error", String(error));
   } finally { loading.value = false; }
 }
 

@@ -4,6 +4,16 @@ import (
 	"time"
 )
 
+// Booking lifecycle statuses. A new booking starts as pending and staff move it
+// through confirmed/completed/cancelled. Cancelled bookings are excluded from
+// availability and conflict checks.
+const (
+	ScheduleStatusPending   = "pending"
+	ScheduleStatusConfirmed = "confirmed"
+	ScheduleStatusCompleted = "completed"
+	ScheduleStatusCancelled = "cancelled"
+)
+
 // Schedule is the database table
 type Schedule struct {
 	ID              uint32           `json:"id" gorm:"primaryKey;autoIncrement"`
@@ -32,6 +42,9 @@ type Schedule struct {
 	SessionNotes string `json:"sessionNotes" gorm:"column:session_notes;type:text"` // Notes recorded by healer during/after session
 	// Reminder tracking
 	ReminderSent bool `json:"reminderSent" gorm:"column:reminder_sent;default:false"` // Whether reminder was sent
+	// Booking lifecycle + consent captured when the booking was made.
+	Status       string `json:"status" gorm:"column:status;default:'pending'"`          // pending|confirmed|completed|cancelled
+	ConsentGiven bool   `json:"consentGiven" gorm:"column:consent_given;default:false"` // Whether the client consented to being contacted
 }
 
 // SchedulesBgColors represents the background colors for schedules

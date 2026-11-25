@@ -29,8 +29,8 @@ func DeleteMeditation(c fiber.Ctx) error {
 	var meditation models.Meditation
 	err := db.Where("id = ?", id).First(&meditation).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	err = db.Unscoped().Delete(meditation).Error
@@ -98,12 +98,39 @@ func SaveMeditation(c fiber.Ctx) error {
 	}
 
 	var meditation models.Meditation = models.Meditation{ID: meditationID, Name: name, MedType: medType, Path: path, Comment: comment}
-	parentDir := config.GetDataRoot() + utilities.GetPathSeparator() + "mediaFiles"
+	root, err := config.GetDataRoot()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to get data root: " + err.Error()})
+	}
+	parentDir := root + utilities.GetPathSeparator() + "mediaFiles"
 	var serverFullFileName string = ""
 
 	if formHasFile {
 		if meditationFile.Filename == "" {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid meditation file name"})
+		}
+
+		// Validate the uploaded file before touching the filesystem.
+		// Meditations are audio (mp3, m4a, wav, ogg) or video (mp4, webm);
+		// the existing document upload handler uses 50 MB as the ceiling, so
+		// we match that here rather than inventing a smaller limit.
+		medConfig := utilities.UploadConfig{
+			MaxSize: 50 * 1024 * 1024,
+			AllowedExts: map[string]bool{
+				".mp3": true, ".m4a": true, ".wav": true, ".ogg": true,
+				".mp4": true, ".webm": true, ".mov": true,
+				".pdf": true, ".jpg": true, ".jpeg": true, ".png": true,
+			},
+			AllowedMimes: map[string]bool{
+				"audio/mpeg": true, "audio/mp4": true, "audio/wav": true,
+				"audio/ogg": true, "video/mp4": true, "video/webm": true,
+				"video/quicktime": true, "application/pdf": true,
+				"image/jpeg": true, "image/png": true,
+			},
+			ContentCheck: true,
+		}
+		if err := utilities.ValidateUpload(meditationFile, medConfig); err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 		}
 
 		serverFullFileName, err = utilities.GenerateNextUniqueFileName(parentDir, c)
@@ -140,7 +167,7 @@ func SaveMeditation(c fiber.Ctx) error {
 			log.Debug("[DEBUG] SaveMeditation: EXECUTING CASE 0 (LINK)")
 			if err := saveLink(&meditation, c, tx); err != nil {
 				tx.Rollback()
-				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+				return utilities.RespondDBError(c, err, fiber.StatusBadRequest)
 			}
 		}
 	} else if medType == 1 && formHasFile {
@@ -219,19 +246,61 @@ func saveLink(meditation *models.Meditation, c fiber.Ctx, tx *gorm.DB) error {
 // ServeMultimediaFiles .... . . .
 func ServeMultimediaFiles(c fiber.Ctx) error {
 	path := c.Params("*")
-	parentDir := config.GetDataRoot()
-	pathSep := utilities.GetPathSeparator()
-	var pathPrefix = parentDir + pathSep + "mediaFiles"
-	if !strings.HasPrefix(path, pathPrefix) {
-		path = pathPrefix + pathSep + path
+	root, err := config.GetDataRoot()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to get data root: " + err.Error()})
 	}
+	pathSep := utilities.GetPathSeparator()
+	pathPrefix := root + pathSep + "mediaFiles"
 
-	// Check if file exists
-	if _, err := os.Stat(path); os.IsNotExist(err) {
+	// Reject absolute paths outright. On Windows, concatenating an absolute
+	// request path (e.g. "/etc/passwd") with a prefix produces a path rooted at
+	// the request's drive, silently escaping the media directory.
+	if filepath.IsAbs(path) {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "File not found"})
 	}
 
-	return c.SendFile(path)
+	// Clean and join, then verify containment with filepath.Rel so the
+	// resolved path is provably inside pathPrefix. filepath.Clean collapses
+	// ".." segments; filepath.Rel returns a path with no ".." components when
+	// the target is inside the start. This is stronger than a string-prefix
+	// check, which can be bypassed by sibling directories that share a prefix
+	// (e.g. mediaFiles-other).
+	resolved := filepath.Join(pathPrefix, path)
+	resolved = filepath.Clean(resolved)
+
+	rel, err := filepath.Rel(pathPrefix, resolved)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+pathSep) {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "File not found"})
+	}
+
+	// Resolve symlinks so a symlink inside mediaFiles that points outside
+	// cannot be used to escape. EvalSymlinks walks every component of the
+	// path, so nested symlinks are followed to their final target.
+	// NOTE: there is a TOCTOU window between EvalSymlinks and the os.Stat
+	// below. An attacker who can write to the mediaFiles directory could
+	// replace the path with a new symlink during that window — but that
+	// requires write access to the media directory, which is a far more
+	// severe compromise than reading a file outside it. This is the same
+	// threat model Fiber's own static file middleware accepts.
+	resolved, err = filepath.EvalSymlinks(resolved)
+	if err != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "File not found"})
+	}
+
+	// Re-verify containment after symlink resolution. A symlink chain
+	// could have pointed outside the permitted directory.
+	rel, err = filepath.Rel(pathPrefix, resolved)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+pathSep) {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "File not found"})
+	}
+
+	// Check if file exists
+	if _, err := os.Stat(resolved); os.IsNotExist(err) {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "File not found"})
+	}
+
+	return c.SendFile(resolved)
 }
 
 // GetMeditation ...
@@ -244,8 +313,8 @@ func GetMeditation(c fiber.Ctx) error {
 	id := c.Params("id")
 	var meditation models.Meditation
 	if err := db.Where("id = ?", id).First(&meditation).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	return c.JSON(meditation)
@@ -259,8 +328,8 @@ func GetAllMeditations(c fiber.Ctx) error {
 	}
 	var meditations []models.Meditation
 	if err := db.Find(&meditations).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	return c.JSON(meditations)
 }

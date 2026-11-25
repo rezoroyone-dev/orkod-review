@@ -65,7 +65,7 @@ onMounted(async () => {
       centers.value = await CenterService.getAllCenters();
     }
   } catch (error: unknown) {
-    showMsgBox("Error collecting all centers information", error);
+    showMsgBox("Error collecting all centers information", String(error));
   }
 });
 
@@ -74,7 +74,7 @@ watch(() => userStore.superUser, async (newUser) => {
         try {
             centers.value = await CenterService.getAllCenters();
         } catch (error: unknown) {
-            showMsgBox("Error collecting all centers information", error);
+            showMsgBox("Error collecting all centers information", String(error));
         }
     }
 }, { deep: true });

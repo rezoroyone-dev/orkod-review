@@ -135,7 +135,7 @@
         <v-card-actions class="pa-4">
           <v-spacer></v-spacer>
           <v-btn variant="text" @click="close">{{ t('Cancel') }}</v-btn>
-          <v-btn color="primary" variant="tonal" @click="save" :loading="loading">{{ t('Save') }}</v-btn>
+          <v-btn color="primary" variant="tonal" @click="save" :loading="loading" :disabled="!isFormValid">{{ t('Save') }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -187,25 +187,23 @@ const passwordRules = [
   (v: string) => /[A-Z]/.test(v) || t('Password_Uppercase'),
   (v: string) => /[a-z]/.test(v) || t('Password_Lowercase'),
   (v: string) => /[0-9]/.test(v) || t('Password_Digit'),
-  (v: string) => /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(v) || t('Password_Special'),
+  (v: string) => /[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/.test(v) || t('Password_Special'),
 ];
 
 // Check password strength for visual feedback
-function getPasswordStrength(password: string): { color: string; value: number; text: string } {
-  if (!password) return { color: 'grey', value: 0, text: '' };
+function getPasswordStrength(password: string): { color: string; value: number; text: string; strength: number } {
+  if (!password) return { color: 'grey', value: 0, text: '', strength: 0 };
   
   let strength = 0;
   if (password.length >= 8) strength++;
-  if (password.length >= 12) strength++;
-  if (password.length >= 16) strength++;
   if (/[A-Z]/.test(password)) strength++;
   if (/[a-z]/.test(password)) strength++;
   if (/[0-9]/.test(password)) strength++;
-  if (/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) strength++;
+  if (/[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/.test(password)) strength++;
   
-  if (strength <= 2) return { color: 'error', value: strength * 15, text: t('Password_Weak') };
-  if (strength <= 4) return { color: 'warning', value: strength * 15, text: t('Password_Medium') };
-  return { color: 'success', value: strength * 15, text: t('Password_Strong') };
+  if (strength <= 2) return { color: 'error', value: strength * 15, text: t('Password_Weak'), strength };
+  if (strength < 5) return { color: 'warning', value: strength * 15, text: t('Password_Medium'), strength };
+  return { color: 'success', value: 100, text: t('Password_Strong'), strength };
 }
 
 const headers = [
@@ -217,6 +215,14 @@ const headers = [
 ];
 
 const translatedHeaders = computed(() => headers.map(h => ({ ...h, title: t(h.title) })));
+
+// Check if form is valid (all required fields filled and password meets requirements)
+const isFormValid = computed(() => {
+  if (!editedItem.value.userName || editedItem.value.userName.trim() === '') return false;
+  if (!editedItem.value.passWord || getPasswordStrength(editedItem.value.passWord).strength < 5) return false;
+  if (!editedItem.value.roleIDs || editedItem.value.roleIDs.length === 0) return false;
+  return true;
+});
 
 // ── Avatar helpers ────────────────────────────────────────────────────────────
 
@@ -322,8 +328,8 @@ async function deleteUser(user: SuperUser) {
     loading.value = false;
   }
 }
+
 </script>
 
 <style scoped>
-/* No custom background — use Vuetify elevation + theme */
 </style>

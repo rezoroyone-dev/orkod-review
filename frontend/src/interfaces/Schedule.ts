@@ -25,6 +25,7 @@ export default interface Schedule {
   color?: string;
   bgColor?: string;
   sicknessNatures?: SicknessNature[] | undefined;
+  sessionNotes?: string;
   // Recurrence fields
   recurrenceType?: string;       // "daily" | "weekly" | "biweekly" | "monthly" | ""
   recurrenceInterval?: number;   // number of occurrences (2–52)

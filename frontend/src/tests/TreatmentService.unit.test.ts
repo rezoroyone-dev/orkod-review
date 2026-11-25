@@ -2,17 +2,17 @@
  * Integration tests for TreatmentService
  * Tests the service methods against the real backend
  */
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
-import { setActivePinia, createPinia } from 'pinia';
-import { useUserStore } from '@/stores/user';
-import TreatmentService from '@/services/TreatmentService';
-import HealerService from '@/services/HealerService';
+import { TreatmentStatusEnum } from '@/enumerators/TreatmentStatusEnum';
 import SuperUser from '@/interfaces/SuperUser';
 import Treatment from '@/interfaces/Treatment';
-import { ModeEnum } from '@/enumerators/ModeEnum';
-import { getAdminUser } from './testAuth';
-import axios from 'axios';
 import AuthenticationService from '@/services/AuthenticationService';
+import HealerService from '@/services/HealerService';
+import TreatmentService from '@/services/TreatmentService';
+import { useUserStore } from '@/stores/user';
+import axios from 'axios';
+import { createPinia, setActivePinia } from 'pinia';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { getAdminUser } from './testAuth';
 
 // Use environment variable if available, fallback to localhost
 const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:9091') + '/api';
@@ -65,8 +65,8 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
         healers: [healer],
@@ -95,8 +95,8 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
         healers: [healer],
@@ -131,8 +131,8 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
         healers: [healer],
@@ -159,8 +159,8 @@ describe('TreatmentService Unit Tests', () => {
         personID: 1,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
         healers: [],
@@ -183,8 +183,8 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '11:00',
         healers: [healer],
@@ -240,8 +240,8 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '12:00',
         healers: [healer],

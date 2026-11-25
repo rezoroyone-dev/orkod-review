@@ -1,5 +1,4 @@
 import AppConfigs from "@/AppConfigs";
-import { ModeEnum } from "@/enumerators/ModeEnum";
 import { TreatmentStatusEnum } from "@/enumerators/TreatmentStatusEnum";
 import Diagnostic from '@/interfaces/Diagnostic';
 import Nature from '@/interfaces/SicknessNature';
@@ -22,7 +21,10 @@ import { useMessageBox } from './useMessageBox';
 
 export interface IPDFFileInfo {
   lang: string;
-  fileName: string
+  fileName: string;
+  url?: string;
+  pageNumber?: number;
+  numPages?: number;
 }
 
 export interface ICanvasSize {
@@ -40,7 +42,7 @@ export function useTreatment() {
     const natureList = ref<Nature[]>([]);
     const diagnosticList = ref<Diagnostic[]>([]);
     const healers = ref<Healer[]>([]);
-    const treatmentModes = ref([ModeEnum.Mode.LOCAL, ModeEnum.Mode.REMOTE]);
+    const treatmentModes = ref([{id: 1, mode: 'Local'}, {id: 2, mode: 'Remote'}]);
     const dialog = ref(false);
 
     // MyPDFViewer related state
@@ -63,7 +65,7 @@ export function useTreatment() {
         healers: [] as Healer[],
         healingFrequency: "",
         protocol: "",
-        mode: ModeEnum.Mode.LOCAL,
+        mode: 1,
         totalCost: 0,
         payed: 0,
         status: TreatmentStatusEnum.Status.OPEN,
@@ -87,25 +89,32 @@ export function useTreatment() {
             key: 'diagnostic',
             align: 'start' as const,
             width: "15%",
+            sortable: true,
+            filterable: true
         },
         {
             title: "Healers",
             key: 'healers',
             align: 'start' as const,
             width: "10%",
-            sortable: false
+            sortable: false,
+            filterable: false
         },
         {
             title: "Date",
             key: 'startDate',
             align: 'start' as const,
-            width: "10%"
+            width: "10%",
+            sortable: true,
+            filterable: true
         },
         {
             title: "Time",
             key: 'startTime',
             align: 'start' as const,
-            width: colWidth.value
+            width: colWidth.value,
+            sortable: true,
+            filterable: true
         },
         {
             title: "TotalCost",
@@ -132,7 +141,9 @@ export function useTreatment() {
             title: "Status",
             key: 'status',
             align: 'start' as const,
-            width: colWidth.value
+            width: colWidth.value,
+            sortable: true,
+            filterable: true
         },
         {
             title: "Actions",

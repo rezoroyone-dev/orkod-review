@@ -1,21 +1,82 @@
 package handlers
 
 import (
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/log"
+	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
+
 	"PranicServer/auth"
 	"PranicServer/database"
 	"PranicServer/models"
 	"PranicServer/services"
-	"errors"
-	"os"
-	"strings"
-	"time"
-
-	"github.com/gofiber/fiber/v3/log"
-
-	"github.com/gofiber/fiber/v3"
-	"golang.org/x/crypto/bcrypt"
-	"gorm.io/gorm"
 )
+
+// Password reset rate limiter (per email/account)
+var (
+	passwordResetAttempts = struct {
+		data map[string][]time.Time
+		mu   sync.Mutex
+	}{
+		data: make(map[string][]time.Time),
+	}
+	// Max 3 password reset requests per email per hour
+	maxPasswordResetAttempts = 3
+	passwordResetWindow      = time.Hour
+)
+
+// checkPasswordResetRateLimit checks if the email has exceeded the rate limit.
+// Returns (allowed, retryAfterSeconds). If allowed is false, retryAfterSeconds indicates
+// how many seconds until the oldest attempt expires.
+func checkPasswordResetRateLimit(email string) (bool, int) {
+	passwordResetAttempts.mu.Lock()
+	defer passwordResetAttempts.mu.Unlock()
+
+	now := time.Now()
+	windowStart := now.Add(-passwordResetWindow)
+
+	attempts, exists := passwordResetAttempts.data[email]
+	if !exists {
+		passwordResetAttempts.data[email] = []time.Time{now}
+		return true, 0
+	}
+
+	// Filter out old attempts
+	var recentAttempts []time.Time
+	for _, t := range attempts {
+		if t.After(windowStart) {
+			recentAttempts = append(recentAttempts, t)
+		}
+	}
+
+	// Clean up: if no recent attempts, delete the entry to prevent memory leak
+	if len(recentAttempts) == 0 {
+		delete(passwordResetAttempts.data, email)
+		passwordResetAttempts.data[email] = []time.Time{now}
+		return true, 0
+	}
+
+	if len(recentAttempts) >= maxPasswordResetAttempts {
+		// Calculate seconds until oldest attempt expires
+		oldest := recentAttempts[0]
+		retryAfter := int(oldest.Add(passwordResetWindow).Sub(now).Seconds())
+		if retryAfter < 1 {
+			retryAfter = 1
+		}
+		return false, retryAfter
+	}
+
+	recentAttempts = append(recentAttempts, now)
+	passwordResetAttempts.data[email] = recentAttempts
+	return true, 0
+}
 
 // RequestPasswordReset handles password reset requests
 func RequestPasswordReset(c fiber.Ctx) error {
@@ -32,6 +93,17 @@ func RequestPasswordReset(c fiber.Ctx) error {
 
 	if req.Email == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Email is required"})
+	}
+
+	// Account-level rate limiting for password reset (defense in depth beyond IP limiting)
+	allowed, retryAfter := checkPasswordResetRateLimit(strings.ToLower(req.Email))
+	if !allowed {
+		// Return 429 with Retry-After header
+		c.Set("Retry-After", fmt.Sprintf("%d", retryAfter))
+		return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
+			"error":       "Too many password reset requests. Please try again later.",
+			"retry_after": retryAfter,
+		})
 	}
 
 	// Find user by email (check if there's a person with this email linked to a user)
@@ -180,12 +252,9 @@ func Setup2FA(c fiber.Ctx) error {
 	}
 
 	// Check if admin-only and user is not admin
-	// Note: Users should always be able to manage their own 2FA settings
-	// This restriction is for managing OTHER users' 2FA, not their own
+	// Self-service 2FA setup is always allowed; admin-only restricts managing others' 2FA
 	if isTOTPAdminOnly() && !hasAdminRole(&user) {
-		// For now, allow users to manage their own 2FA even if admin-only is enabled
-		// This is the expected behavior for user profile management
-		// If you want to restrict this, remove this comment and keep the original logic
+		log.Debugf("Non-admin user %s setting up their own 2FA (admin-only mode)", user.UserName)
 	}
 
 	// Check if 2FA is already enabled
@@ -246,12 +315,9 @@ func Verify2FA(c fiber.Ctx) error {
 	}
 
 	// Check if admin-only and user is not admin
-	// Note: Users should always be able to manage their own 2FA settings
-	// This restriction is for managing OTHER users' 2FA, not their own
+	// Self-service 2FA verification is always allowed
 	if isTOTPAdminOnly() && !hasAdminRole(user) {
-		// For now, allow users to manage their own 2FA even if admin-only is enabled
-		// This is the expected behavior for user profile management
-		// If you want to restrict this, remove this comment and keep the original logic
+		log.Debugf("Non-admin user verifying their own 2FA (admin-only mode)")
 	}
 
 	if user.TOTPSecret == "" {
@@ -322,9 +388,7 @@ func Disable2FA(c fiber.Ctx) error {
 	// Note: Users should always be able to manage their own 2FA settings
 	// This restriction is for managing OTHER users' 2FA, not their own
 	if isTOTPAdminOnly() && !hasAdminRole(user) {
-		// For now, allow users to manage their own 2FA even if admin-only is enabled
-		// This is the expected behavior for user profile management
-		// If you want to restrict this, remove this comment and keep the original logic
+		log.Debugf("Non-admin user disabling their own 2FA (admin-only mode)")
 	}
 
 	// Verify password
@@ -358,6 +422,12 @@ func Disable2FA(c fiber.Ctx) error {
 func UpdateSessionNotes(c fiber.Ctx) error {
 	db := database.GetDB(c)
 
+	// Verify authenticated user
+	user, ok := c.Locals("user").(*models.SuperUser)
+	if !ok || user == nil {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	}
+
 	type Request struct {
 		ScheduleID   uint32 `json:"scheduleId"`
 		SessionNotes string `json:"sessionNotes"`
@@ -370,6 +440,29 @@ func UpdateSessionNotes(c fiber.Ctx) error {
 
 	if req.ScheduleID == 0 {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Schedule ID is required"})
+	}
+
+	// Verify the user is a healer assigned to this schedule or has admin role
+	var schedule models.Schedule
+	if err := db.Preload("Healers").Where("id = ?", req.ScheduleID).First(&schedule).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "Schedule not found"})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to fetch schedule"})
+	}
+
+	// Check authorization: must be admin or assigned healer
+	isAuthorized := hasAdminRole(user)
+	if !isAuthorized && user.PersonID > 0 {
+		for _, healer := range schedule.Healers {
+			if healer.PersonID == user.PersonID {
+				isAuthorized = true
+				break
+			}
+		}
+	}
+	if !isAuthorized {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": "You are not authorized to update notes for this schedule"})
 	}
 
 	// Update session notes
@@ -568,8 +661,9 @@ func VerifyTOTPForLogin(c fiber.Ctx) error {
 	db := database.GetDB(c)
 
 	type Request struct {
-		UserID uint32 `json:"userId"`
-		Code   string `json:"code"`
+		PartialToken string `json:"partialToken"`
+		UserID       uint32 `json:"userId"` // Deprecated: kept for backward compatibility
+		Code         string `json:"code"`
 	}
 
 	var req Request
@@ -577,13 +671,29 @@ func VerifyTOTPForLogin(c fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
 	}
 
-	if req.UserID == 0 || req.Code == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "User ID and TOTP code are required"})
+	if req.Code == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "TOTP code is required"})
+	}
+
+	// Determine user ID: prefer partialToken, fall back to userId for backward compat
+	var userID uint32
+	if req.PartialToken != "" {
+		var err error
+		userID, err = auth.ValidatePartial2FAToken(req.PartialToken)
+		if err != nil {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid or expired 2FA session"})
+		}
+	} else if req.UserID > 0 {
+		// Deprecated path: accept raw userId for backward compatibility during transition
+		log.Debugf("WARNING: VerifyTOTPForLogin called with deprecated userId field")
+		userID = req.UserID
+	} else {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Partial token or user ID is required"})
 	}
 
 	// Find user by ID
 	var user models.SuperUser
-	if err := db.Preload("Roles").Preload("Person").Where("id = ?", req.UserID).First(&user).Error; err != nil {
+	if err := db.Preload("Roles").Preload("Person").Where("id = ?", userID).First(&user).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "User not found"})
 		}

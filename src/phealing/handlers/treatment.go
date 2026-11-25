@@ -3,6 +3,7 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"PranicServer/utilities"
 	"strconv"
 
 	"github.com/gofiber/fiber/v3/log"
@@ -46,8 +47,8 @@ func CreateTreatment(c fiber.Ctx) error {
 
 	if creationError := tx.Create(&treatment).Error; creationError != nil {
 		tx.Rollback()
-		log.Debug(creationError)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error storing a Treatment in Database: " + creationError.Error()})
+		utilities.RespondDBError(c, creationError, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Find existing healers by PersonID and create the association
@@ -71,13 +72,13 @@ func CreateTreatment(c fiber.Ctx) error {
 			healers = append(healers, healer)
 		}
 
-		if len(healers) > 0 {
-			if err := tx.Model(&treatment).Association("Healers").Append(healers); err != nil {
-				tx.Rollback()
-				log.Debug("Error appending healers:", err)
-				return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error associating healers: " + err.Error()})
-			}
+if len(healers) > 0 {
+		if err := tx.Model(&treatment).Association("Healers").Append(healers); err != nil {
+			tx.Rollback()
+			utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+			return nil
 		}
+	}
 	}
 
 	tx.Commit()
@@ -108,8 +109,8 @@ func GetTreatments(c fiber.Ctx) error {
 	if err := db.Preload("Healers", func(db *gorm.DB) *gorm.DB {
 		return db.Distinct("healers.*")
 	}).Preload("Healers.Person").Where("person_id = ? AND UPPER(status) = UPPER(?)", personID, status).Find(&treatments).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	} else {
 		// Deduplicate healers in each treatment
 		for i := range treatments {
@@ -137,8 +138,8 @@ func GetTreatment(c fiber.Ctx) error {
 
 	var treatment models.Treatment
 	if err := db.Preload("Healers.Person").Where("id = ?", id).First(&treatment).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	processTreatmentForResponse(&treatment)
@@ -174,20 +175,20 @@ func DeleteTreatment(c fiber.Ctx) error {
 	var treatment models.Treatment
 	if err := tx.Where("id = ?", id).First(&treatment).Error; err != nil {
 		tx.Rollback()
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	if err := tx.Model(&treatment).Association("Healers").Clear(); err != nil {
 		tx.Rollback()
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	if err := tx.Delete(&treatment).Error; err != nil {
 		tx.Rollback()
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	tx.Commit()
 	return c.JSON(id)
@@ -236,8 +237,8 @@ func UpdateTreatment(c fiber.Ctx) error {
 	// Use GORM to replace associations safely
 	if err := tx.Model(&treatment).Association("Healers").Replace(newHealers); err != nil {
 		tx.Rollback()
-		log.Debug("Error updating healers for Treatment: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers for Treatment: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Clear healers from the struct so Save doesn't try to update associations again
@@ -245,8 +246,8 @@ func UpdateTreatment(c fiber.Ctx) error {
 
 	if err := tx.Save(&treatment).Error; err != nil {
 		tx.Rollback()
-		log.Debug("Error updating a Treatment in Database: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating a Treatment in Database: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	tx.Commit()
 

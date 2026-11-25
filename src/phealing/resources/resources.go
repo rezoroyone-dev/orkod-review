@@ -1,16 +1,16 @@
 package resources
 
 import (
-	_ "PranicServer/resources/statik" // TODO: Replace with the absolute import path
 	"fmt"
 	"io/ioutil"
 	"net/http"
 	"strings"
 
-	"github.com/gofiber/fiber/v3/log"
-
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/log"
 	"github.com/rakyll/statik/fs"
+
+	_ "PranicServer/resources/statik" // TODO: Replace with the absolute import path
 )
 
 var statikFS http.FileSystem

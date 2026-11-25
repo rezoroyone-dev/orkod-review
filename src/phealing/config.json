@@ -1,26 +1,13 @@
 {
-    "AppRoot": "D:/0_Storage/MyWebRoot/pranichealingbackend/volumes/pranicHealing",
+    "AppRoot": "./volumes/pranicHealing",
     "HTTPS_ENABLED": "false",
     "HttpPort": "9091",
     "HttpsPort": "8443",
-    "TLSKeyLocation": "/myStorage/webRoot/containers/PHealing/volumes/caddy/data/caddy/certificates/local/orkodcenter.com/orkodcenter.com.key",
-    "TLSCertLocation": "/myStorage/webRoot/containers/PHealing/volumes/caddy/data/caddy/certificates/local/orkodcenter.com/orkodcenter.com.crt",
-    "DatabaseUser": "abdo",
+    "TLSKeyLocation": "./volumes/caddy/data/caddy/certificates/local/localhost/localhost.key",
+    "TLSCertLocation": "./volumes/caddy/data/caddy/certificates/local/localhost/localhost.crt",
+    "DatabaseUser": "CHANGE_ME",
     "DatabaseName": "phealing",
-    "DatabasePassword": "",
+    "DatabasePassword": "CHANGE_ME",
     "DatabaseHost": "localhost",
-    "DatabasePort": "5432",
-    "prodConfigs": {
-        "AppRoot": ".",
-        "HTTPS_ENABLED": "true",
-        "HttpPort": "80",
-        "HttpsPort": "443",
-        "TLSKeyLocation": "./devssl/server.key",
-        "TLSCertLocation": "./devssl/server.pem",
-        "DatabaseUser": "abdo",
-        "DatabaseName": "phealing",
-        "DatabasePassword": "",
-        "DatabaseHost": "localhost",
-        "DatabasePort": "5439"
-    }
+    "DatabasePort": "5432"
 }

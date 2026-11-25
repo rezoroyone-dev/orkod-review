@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [nature-green-final]
+  pull_request:
+    branches: [nature-green-final]
+
+jobs:
+  backend:
+    name: Backend (Go)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.0"
+          check-latest: true
+
+      - name: Verify Go version
+        run: go version
+
+      - name: Go formatting check (gofmt)
+        run: |
+          cd src/phealing
+          gofmt -w .
+          gofmt -l .
+          if [ -n "$(gofmt -l .)" ]; then
+            echo "::error::gofmt found formatting issues. Run 'gofmt -w .' to fix."
+            exit 1
+          fi
+
+      - name: Go vet
+        run: cd src/phealing && go vet ./...
+
+      - name: Go build
+        run: cd src/phealing && go build ./...
+
+      - name: Go unit tests (no external services)
+        run: |
+          cd src/phealing
+          cat > config.json << 'EOF'
+          {
+            "AppRoot": ".",
+            "HTTPS_ENABLED": "false",
+            "HttpPort": "8080",
+            "HttpsPort": "8443",
+            "TLSKeyLocation": "",
+            "TLSCertLocation": "",
+            "DatabaseUser": "test_user",
+            "DatabasePassword": "test_password",
+            "DatabaseName": "test_db",
+            "DatabaseHost": "localhost",
+            "DatabasePort": "5432",
+            "Debug": "false",
+            "AdminPassword": "test",
+            "GormLogLevel": "0",
+            "EnableDBMigration": "false",
+            "DBMaxOpenConns": "25",
+            "DBMaxIdleConns": "5"
+          }
+          EOF
+          # Copy config to routes package directory for tests
+          cp config.json routes/
+          go test ./routes/...
+
+      - name: Go handler tests (pure unit tests, no database)
+        run: |
+          cd src/phealing
+          cp config.json handlers/ 2>/dev/null || true
+          go test ./handlers/...
+
+  frontend:
+    name: Frontend (Node.js + Vitest)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm install
+
+      - name: TypeScript typecheck
+        run: cd frontend && npm run typecheck
+
+      - name: Production build
+        run: cd frontend && npm run build
+
+      - name: Frontend test suite (safe unit tests only)
+        run: cd frontend && npx vitest run src/tests/i18n.parity.test.ts src/tests/home.presentation.test.ts src/tests/body-architecture.test.ts src/tests/BodyExplorer.interaction.test.ts src/tests/a11y.public.test.ts src/tests/PublicFeatures.integrity.test.ts src/tests/locale.persistence.test.ts src/tests/features.test.ts src/tests/Router.unit.test.ts

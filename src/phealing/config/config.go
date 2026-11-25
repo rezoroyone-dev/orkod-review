@@ -1,7 +1,6 @@
 package config
 
 import (
-	"PranicServer/utilities"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -11,8 +10,9 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v3/log"
-
 	"github.com/joho/godotenv"
+
+	"PranicServer/utilities"
 )
 
 // LogFile,ConfigParams
@@ -37,9 +37,16 @@ type ParamsStruct struct {
 	Debug           string `json:"Debug"`
 	AdminPassword   string `json:"AdminPassword"`
 	// GormLogLevel: 0=Silent, 1=Error, 2=Warn, 3=Info, 4=Verbose
-	GormLogLevel string `json:"GormLogLevel"`
+	GormLogLevel      string `json:"GormLogLevel"`
 	// EnableDBMigration: controls whether database migrations should run automatically
 	EnableDBMigration string `json:"EnableDBMigration"`
+	// Database connection pool settings
+	DBMaxOpenConns string `json:"DBMaxOpenConns"`
+	DBMaxIdleConns string `json:"DBMaxIdleConns"`
+	// ZenAgenda integration
+	ZenAgendaURL      string `json:"ZenAgendaURL"`
+	ZenAgendaUser     string `json:"ZenAgendaUser"`
+	ZenAgendaPassword string `json:"ZenAgendaPassword"`
 }
 
 // init reads configuration file and populate local variables
@@ -52,17 +59,13 @@ func init() {
 
 	configFileName := "./config.json"
 
-	args := os.Args
-	// argsWithoutProg := os.Args[1:]
-
-	if len(args) > 1 {
-		configArg := args[1]
-		argParam := strings.Split(configArg, "=")[0]
-		if argParam == "-config" {
-			configFileName = strings.Split(configArg, "=")[1]
-		} else {
-			log.Debug("Invalid option provided, valid option is -config=<configFilePath>")
-			return
+	// Look for an explicit -config=<path> anywhere in the arguments. The test
+	// binary adds its own -test.* flags, so assuming the flag is always first
+	// made every `go test` run bail out before loading the configuration.
+	for _, arg := range os.Args[1:] {
+		if strings.HasPrefix(arg, "-config=") {
+			configFileName = strings.TrimPrefix(arg, "-config=")
+			break
 		}
 	}
 	fmt.Println("configFileName = ", configFileName)
@@ -144,13 +147,32 @@ func overrideWithEnvVars(params *ParamsStruct) {
 	if env := os.Getenv("ENABLE_DB_MIGRATION"); env != "" {
 		params.EnableDBMigration = env
 	}
+	if env := os.Getenv("DB_MAX_OPEN_CONNS"); env != "" {
+		params.DBMaxOpenConns = env
+	}
+	if env := os.Getenv("DB_MAX_IDLE_CONNS"); env != "" {
+		params.DBMaxIdleConns = env
+	}
+	if env := os.Getenv("ZENAGENDA_URL"); env != "" {
+		params.ZenAgendaURL = env
+	}
+	if env := os.Getenv("ZENAGENDA_USER"); env != "" {
+		params.ZenAgendaUser = env
+	}
+	if env := os.Getenv("ZENAGENDA_PASSWORD"); env != "" {
+		params.ZenAgendaPassword = env
+	}
 }
 
 func getLogFilePath() string {
 	pathSep := utilities.GetPathSeparator()
 	t := time.Now()
 	datePostfix := strconv.Itoa(t.Day()) + "-" + strconv.Itoa(int(t.Month())) + "-" + strconv.Itoa(t.Year())
-	logFilePath := GetDataRoot() + pathSep + "logs" + pathSep + "serverLog_" + datePostfix + ".log"
+	root, err := GetDataRoot()
+	if err != nil {
+		root = os.TempDir()
+	}
+	logFilePath := root + pathSep + "logs" + pathSep + "serverLog_" + datePostfix + ".log"
 	return logFilePath
 }
 
@@ -170,7 +192,13 @@ func GetConfigParams() *ParamsStruct {
 	return configParams
 }
 
-// GetDataRoot returns the App Data Root folder, which resides underneath the AppRoot folder
-func GetDataRoot() string {
-	return configParams.AppRoot + utilities.GetPathSeparator() + "dataRoot"
+// GetDataRoot returns the App Data Root folder, which resides underneath the
+// AppRoot folder. If the configuration has not been loaded (e.g. tests run
+// outside the app root), it returns an empty string and an error so callers
+// can fall back to a safe default instead of crashing with a nil pointer.
+func GetDataRoot() (string, error) {
+	if configParams == nil {
+		return "", fmt.Errorf("configuration not loaded")
+	}
+	return configParams.AppRoot + utilities.GetPathSeparator() + "dataRoot", nil
 }

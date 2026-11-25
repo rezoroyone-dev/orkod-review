@@ -3,7 +3,10 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"PranicServer/utilities"
+	"hash/fnv"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v3/log"
@@ -21,7 +24,7 @@ func CreateSchedule(c fiber.Ctx) error {
 	var schedule models.Schedule
 
 	if err := c.Bind().Body(&schedule); err != nil {
-		log.Debugf("CreateSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
+		log.Debugf("CreateSchedule BodyParser error: %v", err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing schedule: " + err.Error()})
 	}
 
@@ -34,29 +37,6 @@ func CreateSchedule(c fiber.Ctx) error {
 	}
 	if schedule.EndDate.Before(schedule.StartDate) {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "end_date must be after start_date"})
-	}
-
-	// 0. Public Booking Restriction: Prevent multiple future bookings by same person (email/phone)
-	if c.Locals("user") == nil {
-		for _, p := range schedule.Attendees {
-			if p.Email != "" || p.Phone != "" {
-				var count int
-				// Check if this person exists and has future schedules
-				db.Raw(`
-					SELECT count(*) 
-					FROM schedules s 
-					INNER JOIN persons_schedules ps ON s.id = ps.schedule_id 
-					INNER JOIN persons p ON ps.person_id = p.id 
-					WHERE (p.email = ? OR p.phone = ?) AND s.end_date > ?`,
-					p.Email, p.Phone, time.Now()).Row().Scan(&count)
-
-				if count > 0 {
-					return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-						"error": "Already_has_upcoming_booking",
-					})
-				}
-			}
-		}
 	}
 
 	tx := db.Begin()
@@ -95,12 +75,14 @@ func CreateSchedule(c fiber.Ctx) error {
 	if schedule.CenterID <= 0 {
 		if err := tx.Model(&schedule).Omit("center_id", "center").Create(&schedule).Error; err != nil {
 			tx.Rollback()
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error storing schedule: " + err.Error()})
+			utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+			return nil
 		}
 	} else {
 		if err := tx.Create(&schedule).Error; err != nil {
 			tx.Rollback()
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error storing schedule: " + err.Error()})
+			utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+			return nil
 		}
 	}
 
@@ -135,7 +117,8 @@ func CreateSchedule(c fiber.Ctx) error {
 
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error committing schedule: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Preload everything for the response
@@ -163,8 +146,8 @@ func GetSchedules(c fiber.Ctx) error {
 	schedules, err = GetSchedulesByRange(db, dateInfo.Start, dateInfo.End)
 
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	return c.JSON(schedules)
 }
@@ -200,8 +183,8 @@ func GetFutureSchedules(c fiber.Ctx) error {
 	var schedules []models.Schedule
 	err := db.Preload("Healers.Person").Raw("SELECT * from schedules WHERE id in (SELECT schedule_id FROM persons_schedules WHERE person_id = ?) AND (start_date >= ? AND end_date <= ?)", dateInfo.PersonID, dateInfo.Start, dateInfo.End).Find(&schedules).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	} else {
 		return c.JSON(schedules)
 	}
@@ -223,8 +206,8 @@ func GetSchedulesByPersonID(c fiber.Ctx) error {
 
 	var schedules []models.Schedule
 	if err := db.Preload("Healers.Person").Joins("JOIN persons_schedules ON persons_schedules.schedule_id = schedules.id").Where("persons_schedules.person_id = ?", userInfo.PersonID).Find(&schedules).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	} else {
 		return c.JSON(schedules)
 	}
@@ -248,8 +231,8 @@ func GetSchedule(c fiber.Ctx) error {
 
 	var schedule models.Schedule
 	if err := db.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("Center").Preload("SicknessNatures").Where("id = ?", id).First(&schedule).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 	return c.JSON(schedule)
 }
@@ -282,32 +265,36 @@ func DeleteSchedule(c fiber.Ctx) error {
 	var schedule models.Schedule
 	if err := tx.Where("id = ?", id).First(&schedule).Error; err != nil {
 		tx.Rollback()
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	// Clear associations
 	if err := tx.Model(&schedule).Association("Healers").Clear(); err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	if err := tx.Model(&schedule).Association("Attendees").Clear(); err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	if err := tx.Model(&schedule).Association("Meditations").Clear(); err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	if err := tx.Model(&schedule).Association("SicknessNatures").Clear(); err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	if err := tx.Delete(&schedule).Error; err != nil {
 		tx.Rollback()
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	tx.Commit()
 	return c.JSON(id)
@@ -324,7 +311,7 @@ func UpdateSchedule(c fiber.Ctx) error {
 	var schedule models.Schedule
 
 	if err = c.Bind().Body(&schedule); err != nil {
-		log.Debugf("UpdateSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
+		log.Debugf("UpdateSchedule BodyParser error: %v", err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error parsing schedule: " + err.Error()})
 	}
 
@@ -336,15 +323,15 @@ func UpdateSchedule(c fiber.Ctx) error {
 	}()
 
 	if err = tx.Error; err != nil {
-		log.Debug("Error starting transaction: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	var dbSchedule models.Schedule
 	if err = tx.Where("id = ?", schedule.ID).First(&dbSchedule).Error; err != nil {
 		tx.Rollback()
-		log.Debug("Error finding schedule in Database: ", err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Error finding schedule in Database: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 
 	// Update many-to-many associations - lookup existing records by ID to avoid duplicates
@@ -360,8 +347,8 @@ func UpdateSchedule(c fiber.Ctx) error {
 	}
 	if err = tx.Model(&dbSchedule).Association("Healers").Replace(existingHealers); err != nil {
 		tx.Rollback()
-		log.Debug("Error updating healers: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating healers: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Attendees
@@ -376,22 +363,22 @@ func UpdateSchedule(c fiber.Ctx) error {
 	}
 	if err = tx.Model(&dbSchedule).Association("Attendees").Replace(existingAttendees); err != nil {
 		tx.Rollback()
-		log.Debug("Error updating attendees: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating attendees: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Meditations - these should have IDs if they exist
 	if err = tx.Model(&dbSchedule).Association("Meditations").Replace(schedule.Meditations); err != nil {
 		tx.Rollback()
-		log.Debug("Error updating meditations: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating meditations: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// SicknessNatures - these should have IDs if they exist
 	if err = tx.Model(&dbSchedule).Association("SicknessNatures").Replace(schedule.SicknessNatures); err != nil {
 		tx.Rollback()
-		log.Debug("Error updating sickness natures: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error updating sickness natures: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Update the main schedule fields from the request
@@ -417,18 +404,86 @@ func UpdateSchedule(c fiber.Ctx) error {
 
 	if err = tx.Model(&dbSchedule).Updates(updates).Error; err != nil {
 		tx.Rollback()
-		log.Debug("Error saving schedule updates: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error saving schedule updates: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	if err = tx.Commit().Error; err != nil {
 		tx.Rollback()
-		log.Debug("Error committing transaction: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error committing transaction: " + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Preload associations for the response using the main DB connection
 	db.Preload("Healers.Person").Preload("Attendees").Preload("Meditations").Preload("SicknessNatures").Preload("Center").First(&dbSchedule, dbSchedule.ID)
 
 	return c.JSON(dbSchedule)
+}
+
+// fnv1a64 hashes s with the 64-bit FNV-1a algorithm. It derives stable,
+// collision-resistant keys for the Postgres advisory locks that serialize
+// bookings for the same provider or booking identity.
+func fnv1a64(s string) uint64 {
+	h := fnv.New64a()
+	_, _ = h.Write([]byte(s))
+	return h.Sum64()
+}
+
+// validScheduleStatus reports whether status is a sanctioned booking lifecycle
+// state. The comparison is case-sensitive; empty and unknown values fail.
+func validScheduleStatus(status string) bool {
+	switch status {
+	case models.ScheduleStatusPending,
+		models.ScheduleStatusConfirmed,
+		models.ScheduleStatusCompleted,
+		models.ScheduleStatusCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
+// healerRecordName resolves a healer's display name, preferring the related
+// Person record and falling back to the virtual FirstName/LastName mirrors.
+func healerRecordName(h models.Healer) string {
+	first, last := h.Person.FirstName, h.Person.LastName
+	if first == "" && last == "" {
+		first, last = h.FirstName, h.LastName
+	}
+	return strings.TrimSpace(strings.Join([]string{first, last}, " "))
+}
+
+// PublicBookingSummary is the PII-free projection of a booking returned to the
+// anonymous public site. It deliberately omits attendees and any contact data.
+type PublicBookingSummary struct {
+	ID          uint32    `json:"id"`
+	Title       string    `json:"title"`
+	StartDate   time.Time `json:"startDate"`
+	EndDate     time.Time `json:"endDate"`
+	BgColor     string    `json:"bgColor"`
+	HealerNames []string  `json:"healerNames"`
+	CenterName  string    `json:"centerName"`
+	Status      string    `json:"status"`
+}
+
+// buildPublicBookingSummary builds the privacy-safe booking payload from a
+// schedule. It never copies attendee or contact fields, and it mirrors the
+// schedule's real status so a missing status can never fabricate "confirmed".
+func buildPublicBookingSummary(_ *gorm.DB, schedule *models.Schedule) PublicBookingSummary {
+	names := make([]string, 0, len(schedule.Healers))
+	for _, h := range schedule.Healers {
+		if name := healerRecordName(h); name != "" {
+			names = append(names, name)
+		}
+	}
+	return PublicBookingSummary{
+		ID:          schedule.ID,
+		Title:       schedule.Title,
+		StartDate:   schedule.StartDate,
+		EndDate:     schedule.EndDate,
+		BgColor:     schedule.BgColor,
+		HealerNames: names,
+		CenterName:  schedule.Center.Name,
+		Status:      schedule.Status,
+	}
 }

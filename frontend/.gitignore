@@ -1,7 +1,9 @@
 .DS_Store
 node_modules
 /dist/*
-/dev-dist/*
+/dev-dist
+dist
+dev-dist
 # local env files
 .env.local
 .env.*.local
@@ -18,6 +20,9 @@ debug.log
 *.njsproj
 *.sln
 *.sw?
+
+# Generated verification output (preview-body-glb.mjs, shot.mjs, ...)
+/preview/
 
 #Electron-builder output
 /dist_electron

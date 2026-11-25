@@ -24,8 +24,8 @@ func DeleteCenter(c fiber.Ctx) error {
 	var center models.Center
 	err := db.Where("id = ?", id).First(&center).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	err = db.Unscoped().Delete(center).Error
@@ -70,14 +70,35 @@ func SaveCenter(c fiber.Ctx) error {
 		address = c.FormValue("address")
 		photo = c.FormValue("photo")
 
-		files := form.File["files"]
-		if len(files) > 0 {
-			formHasFile = true
-			photoFile = files[0]
-			parentDir := config.GetDataRoot() + utilities.GetPathSeparator() + "public/images"
+files := form.File["files"]
+			if len(files) > 0 {
+				formHasFile = true
+				photoFile = files[0]
+				root, err := config.GetDataRoot()
+				if err != nil {
+					return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to get data root: " + err.Error()})
+				}
+				parentDir := root + utilities.GetPathSeparator() + "public/images"
 
 			if photoFile.Filename == "" {
 				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid image file name"})
+			}
+
+			// Center photos are images only. Match the document upload
+			// validation strategy: size cap, extension allowlist, MIME check,
+			// and magic-byte content detection.
+			imageConfig := utilities.UploadConfig{
+				MaxSize: 10 * 1024 * 1024,
+				AllowedExts: map[string]bool{
+					".jpg": true, ".jpeg": true, ".png": true, ".webp": true, ".gif": true,
+				},
+				AllowedMimes: map[string]bool{
+					"image/jpeg": true, "image/png": true, "image/webp": true, "image/gif": true,
+				},
+				ContentCheck: true,
+			}
+			if err := utilities.ValidateUpload(photoFile, imageConfig); err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 			}
 
 			serverFullFileName, err = utilities.GenerateNextUniqueFileName(parentDir, c)
@@ -177,8 +198,8 @@ func GetCenter(c fiber.Ctx) error {
 	id := c.Params("id")
 	var center models.Center
 	if err := db.Where("id = ?", id).First(&center).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	return c.JSON(center)
@@ -192,8 +213,8 @@ func GetAllCenters(c fiber.Ctx) error {
 	}
 	var centers []models.Center
 	if err := db.Find(&centers).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	return c.JSON(centers)

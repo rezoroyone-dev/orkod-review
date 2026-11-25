@@ -6,6 +6,7 @@ import (
 	"PranicServer/services"
 	"errors"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v3/log"
@@ -16,16 +17,42 @@ import (
 	"gorm.io/gorm"
 )
 
+// CheckPatientEmail checks if a patient account exists for the given email
+// This is used for email-first login flow - returns existence without leaking details
+func CheckPatientEmail(c fiber.Ctx) error {
+	db := database.GetDB(c)
+
+	type Request struct {
+		Email string `json:"email"`
+	}
+
+	var req Request
+	if err := c.Bind().Body(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
+	}
+
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	if email == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Email is required"})
+	}
+
+	var existingPatient models.Patient
+	err := db.Where("LOWER(email) = ?", email).First(&existingPatient).Error
+	exists := err == nil
+
+	return c.JSON(fiber.Map{
+		"exists": exists,
+	})
+}
+
 // PatientRegister handles patient registration for the self-service portal
 func PatientRegister(c fiber.Ctx) error {
 	db := database.GetDB(c)
 
 	type Request struct {
-		Email    string `json:"email"`
-		Password string `json:"password"`
-		Phone    string `json:"phone"`
-		// Optional: link to existing person record
-		PersonID  uint32 `json:"personId"`
+		Email     string `json:"email"`
+		Password  string `json:"password"`
+		Phone     string `json:"phone"`
 		FirstName string `json:"firstName"`
 		LastName  string `json:"lastName"`
 	}
@@ -35,7 +62,8 @@ func PatientRegister(c fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
 	}
 
-	if req.Email == "" || req.Password == "" {
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	if email == "" || req.Password == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Email and password are required"})
 	}
 
@@ -45,7 +73,7 @@ func PatientRegister(c fiber.Ctx) error {
 
 	// Check if patient already exists
 	var existingPatient models.Patient
-	if err := db.Where("email = ?", req.Email).First(&existingPatient).Error; err == nil {
+	if err := db.Where("LOWER(email) = ?", email).First(&existingPatient).Error; err == nil {
 		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": "An account with this email already exists"})
 	}
 
@@ -65,35 +93,26 @@ func PatientRegister(c fiber.Ctx) error {
 	}()
 
 	var personID uint32
-
-	// If person ID provided, verify it exists
-	if req.PersonID > 0 {
-		var person models.Person
-		if err := tx.First(&person, req.PersonID).Error; err != nil {
-			tx.Rollback()
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Person not found"})
-		}
-		personID = req.PersonID
-	} else if req.FirstName != "" && req.LastName != "" {
-		// Create new person record
-		person := models.Person{
-			FirstName: req.FirstName,
-			LastName:  req.LastName,
-			Phone:     req.Phone,
-			Email:     req.Email,
-			IsActive:  true,
-			IsStaff:   false,
-		}
-		if err := tx.Create(&person).Error; err != nil {
-			tx.Rollback()
-			log.Debugf("Failed to create person: %v", err)
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create account"})
-		}
-		personID = person.ID
-	} else {
+	firstName := strings.TrimSpace(req.FirstName)
+	lastName := strings.TrimSpace(req.LastName)
+	if firstName == "" || lastName == "" {
 		tx.Rollback()
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Either personId or firstName/lastName is required"})
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "First name and last name are required"})
 	}
+	person := models.Person{
+		FirstName: firstName,
+		LastName:  lastName,
+		Phone:     strings.TrimSpace(req.Phone),
+		Email:     email,
+		IsActive:  true,
+		IsStaff:   false,
+	}
+	if err := tx.Create(&person).Error; err != nil {
+		tx.Rollback()
+		log.Debugf("Failed to create person: %v", err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create account"})
+	}
+	personID = person.ID
 
 	// Generate verification token
 	verificationToken, err := services.GenerateRecoveryToken()
@@ -105,7 +124,7 @@ func PatientRegister(c fiber.Ctx) error {
 	// Create patient account
 	patient := models.Patient{
 		PersonID:          personID,
-		Email:             req.Email,
+		Email:             email,
 		PasswordHash:      string(hashedPassword),
 		IsActive:          true,
 		EmailVerified:     false,
@@ -300,16 +319,27 @@ func PatientAuthMiddleware() fiber.Handler {
 		tokenString := authHeader[7:]
 
 		// Parse and validate token
+		secret := os.Getenv("JWT_SECRET")
+		if secret == "" || secret == "change-this-to-a-long-random-256-bit-secret-in-production" || secret == "generate-a-random-256-bit-secret-here" {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "JWT secret not configured"})
+		}
 		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-			return []byte(os.Getenv("JWT_SECRET")), nil
+			return []byte(secret), nil
 		})
 
 		if err != nil || !token.Valid {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid or expired token"})
 		}
 
-		claims := token.Claims.(jwt.MapClaims)
-		patientID := uint32(claims["patient_id"].(float64))
+		claims, ok := token.Claims.(jwt.MapClaims)
+		if !ok {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid token claims"})
+		}
+		patientIDRaw, ok := claims["patient_id"].(float64)
+		if !ok {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid token: missing patient_id"})
+		}
+		patientID := uint32(patientIDRaw)
 
 		// Load patient
 		db := database.GetDB(c)
@@ -338,6 +368,10 @@ func createPatientJWT(patient *models.Patient) (string, error) {
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
 		return "", errors.New("JWT_SECRET not set")
+	}
+	// Reject known placeholder values
+	if secret == "change-this-to-a-long-random-256-bit-secret-in-production" || secret == "generate-a-random-256-bit-secret-here" {
+		return "", errors.New("JWT_SECRET is set to a placeholder value")
 	}
 
 	return token.SignedString([]byte(secret))

@@ -1,35 +1,38 @@
 {
+	# Disable admin API in production for security
+    admin off
+
 	debug
 	email abdolhak@gmail.com
 
 	log {
-		output discard
 		output stdout
+		# output discard
 		# output file /logs/server.log
 	}
 }
 
+# ---------- reusable snippets ----------
+
 (cacheStaticFiles) {
 	@static {
 		file
-		path *.ico *.css *.js *.gif *.webp *.avif *.jpg *.jpeg *.png *.svg *.woff *.woff2 *.xls *.xlsx *.ogg
+		path *.ico *.css *.js *.gif *.webp *.avif *.jpg *.jpeg *.png *.svg *.woff *.woff2 *.ogg
 	}
-
 	handle @static {
-		header Cache-Control max-age=31536000
+		header @static Cache-Control "public, max-age=31536000, immutable"
 	}
 }
 
-www.orkodcenter.local:443, orkodcenter.local:443 {
+# All the route & proxy logic lives here
+(siteConfig) {
+	# Enable compression
 	encode zstd gzip
 
-	tls internal
-    encode zstd gzip
-
-	# enable HSTS
+	# HSTS (harmless on .local, important for public domain)
 	header Strict-Transport-Security max-age=31536000;
 
-	# add another section for the /admin dashboard
+	# Your existing /admin dashboard (commented out, keep as is)
 	# handle_path /admin/* {
 	# 	root * /srv/phealing/admin
 	# 	import cacheStaticFiles
@@ -39,6 +42,7 @@ www.orkodcenter.local:443, orkodcenter.local:443 {
 	handle {
 		root * /srv/phealing
 		import cacheStaticFiles
+		try_files {path} /index.html
 		file_server
 	}
 
@@ -46,13 +50,13 @@ www.orkodcenter.local:443, orkodcenter.local:443 {
 		path /api/*
 	}
 	handle @api {
-		reverse_proxy app:443 {
-			# header_up Host "phealing"
-			transport http {
-				tls
-				tls_insecure_skip_verify
-			}
-		}
+		reverse_proxy app:9091 
+		# {
+		# 	transport http {
+		# 		tls
+		# 		tls_insecure_skip_verify
+		# 	}
+		# }
 	}
 
 	handle_path /docs/* {
@@ -61,28 +65,125 @@ www.orkodcenter.local:443, orkodcenter.local:443 {
 		file_server /srv/docs
 	}
 
-	handle /ZenAgenda/api/* {
-		uri strip_prefix /ZenAgenda
-		reverse_proxy zenAgenda:9091
-	}
-
 	handle_path /ZenAgenda/* {
 		uri strip_prefix /ZenAgenda
 		root * /srv/agenda/
 		import cacheStaticFiles
 		try_files {path} /index.html
 		file_server
-	} 
+	}
 
 	@disallowed {
 		path /xmlrpc.php
 		path *.sql
 		path /wp-content/uploads/*.php
 	}
-
 	rewrite @disallowed '/index.php'
 }
 
-http://www.orkodcenter.local, http://orkodcenter.local {
+# ---------- domain blocks ----------
+
+# Public .com sites (automatic Let’s Encrypt / ZeroSSL)
+www.orkodcenter.com:443, orkodcenter.com:443 {
+	import siteConfig
+}
+
+# Optional explicit HTTP→HTTPS redirect for .com (not strictly needed,
+# Caddy does it by default, but you can add it for clarity)
+http://www.orkodcenter.com, http://orkodcenter.com {
     redir https://{host}{uri} permanent
+}
+
+# Local .local sites (self‑signed cert, explicit HTTP→HTTPS redirect)
+www.orkodcenter.local:443, orkodcenter.local:443 {
+	tls internal
+	import siteConfig
+	# Disable HSTS for local testing only
+	header Strict-Transport-Security "max-age=0"
+}
+
+http://www.orkodcenter.local, http://orkodcenter.local {
+	 redir https://{host}{uri} permanent
+}
+
+# Local development on localhost (plain HTTP — used when running against the
+# local dev stack on Windows; bypasses the self-signed TLS sites).
+localhost:80 {
+	import siteConfig
+}
+
+
+# Second Web App
+www.orkodcenter.com:8443, orkodcenter.com:8443, www.orkodcenter.local:8443, orkodcenter.local:8443 {
+    # API requests
+    handle /api/* {
+        reverse_proxy api:8080
+    }
+
+    # MinIO proxy with CORS headers for document access
+    @options method OPTIONS
+    handle @options {
+        header Access-Control-Allow-Origin "*"
+        header Access-Control-Allow-Methods "GET, PUT, DELETE, OPTIONS"
+        header Access-Control-Allow-Headers "*"
+        header Access-Control-Max-Age "3600"
+        respond "" 204
+    }
+
+    # MinIO storage proxy for documents
+    # Request: /documents/storage/documents/filename
+    # Rewrite to: /documents/filename for MinIO (bucket=documents, key=filename)
+    handle /documents/storage/* {
+        uri strip_prefix /documents/storage
+        reverse_proxy minio:9000
+        header Access-Control-Allow-Origin *
+        header Access-Control-Allow-Origin '*'
+        header Access-Control-Expose-Headers '*'
+    }
+
+    handle /documents/upload-url* {
+        reverse_proxy api:8080
+    }
+
+    handle /documents/invoices/* {
+        reverse_proxy api:8080
+    }
+
+    # Service Worker with correct MIME type
+    handle /sw.js {
+        root * /srv/rental
+        header Content-Type "application/javascript"
+        file_server
+    }
+
+    # MinIO proxy for listing images
+    # Request: /storage/listings/{listingID}/{image}.png
+    # Strip /storage prefix and proxy to MinIO bucket "listings"
+    handle /storage/listings/* {
+        uri strip_prefix /storage
+        reverse_proxy minio:9000 {
+            header_up Host minio:9000
+        }
+        header Access-Control-Allow-Origin '*'
+        header Access-Control-Expose-Headers '*'
+    }
+
+    # Static files and SPA routing
+    handle {
+        root * /srv/rental/
+		import cacheStaticFiles
+        try_files {path} /index.html
+        file_server
+    }
+
+    # Optional: Add security headers
+    header {
+        Strict-Transport-Security "max-age=31536000;"
+        X-Content-Type-Options "nosniff"
+        # Allow Stripe Connect iframe embedding
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "no-referrer-when-downgrade"
+        # CSP that allows Stripe Connect onboarding and Google Fonts
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://connect.stripe.com; style-src 'self' 'unsafe-inline' 'unsafe-hashes' https://connect.stripe.com https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://connect.stripe.com; frame-src 'self' https://connect.stripe.com https://js.stripe.com; connect-src 'self' https://api.stripe.com https://connect.stripe.com; object-src 'none'; base-uri 'self'; worker-src 'self';"
+    }
 }

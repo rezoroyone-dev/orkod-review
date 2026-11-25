@@ -47,13 +47,39 @@ var (
 	cacheTTL = time.Hour // Cache TTL: 1 hour
 )
 
-func init() {
-	parentDir = config.GetDataRoot() + pathSep + "licenseFiles" + pathSep
-	licenseFile = parentDir + "license.dat"
-	licenseRequestFile = parentDir + "licenseRequest.dat"
+// License mode, set from LICENSE_MODE env var.
+//   "dev"      — licensing is advisory; a missing/invalid license logs a
+//                 warning and allows the server to start for local
+//                 development and testing.
+//   "prod"     — licensing is enforced; a missing, invalid or expired
+//                 license causes CheckLicense to reject every request.
+//   (default)  — legacy behaviour: missing license file allows the server to
+//                 run (fail-open). Kept for backward compatibility; new
+//                 deployments should set LICENSE_MODE=prod.
+var licenseMode string
 
+func init() {
 	// Initialize cache timestamp to trigger first-time check
 	licenseCache.timestamp = time.Time{}
+
+	licenseMode = strings.ToLower(os.Getenv("LICENSE_MODE"))
+	if licenseMode == "" {
+		licenseMode = "legacy"
+	}
+
+	// Resolve the license directory. If the configuration is unavailable
+	// (e.g. running tests outside the app root), fall back to a temporary
+	// directory rather than crashing the process. The license check will
+	// simply report "not found" in that case.
+	parentDir = ""
+	if root, err := config.GetDataRoot(); err == nil && root != "" {
+		parentDir = root + pathSep + "licenseFiles" + pathSep
+	}
+	if parentDir == "" {
+		parentDir = os.TempDir() + pathSep + "pranic-license-files" + pathSep
+	}
+	licenseFile = parentDir + "license.dat"
+	licenseRequestFile = parentDir + "licenseRequest.dat"
 }
 
 // getCachedLicense checks the cache first, returns cached value if valid
@@ -179,8 +205,17 @@ func PerformLicenseChecks() {
 	var isValid bool
 
 	if !licenseFileFound {
-		log.Debug("License file not found. Running in unlicensed mode.")
-		isValid = true // Allow the app to run if license file is missing
+		switch licenseMode {
+		case "prod":
+			log.Error("License file not found in production mode. Rejecting all requests.")
+			isValid = false
+		case "dev":
+			log.Warn("License file not found in development mode. Continuing without a valid license.")
+			isValid = true
+		default: // legacy
+			log.Debug("License file not found. Running in unlicensed mode.")
+			isValid = true
+		}
 	} else if isExpired {
 		log.Debug("License is expired or not valid.")
 		isValid = false
@@ -203,9 +238,13 @@ func IsExpired() (bool, bool) {
 	diskUID := getDiskUID()
 
 	fileInfo, err := os.Stat(licenseFile)
-	if os.IsNotExist(err) || fileInfo.IsDir() {
+	if os.IsNotExist(err) || (err == nil && fileInfo.IsDir()) {
 		// fmt.Println("Error: License File does not exist " + err.Error())
-		log.Error("License File does not exist: " + err.Error())
+		if err != nil {
+			log.Error("License File does not exist: ", err)
+		} else {
+			log.Error("License File does not exist: path is a directory")
+		}
 		licenseFileFound = false
 		isExpired = true // Effectively expired if file not found
 		return isExpired, licenseFileFound
@@ -247,7 +286,12 @@ func IsExpired() (bool, bool) {
 func getDiskUID() string {
 	block, err := ghw.Block()
 	if err != nil {
-		log.Fatal("Error getting hardware info", err)
+		// ghw can fail in containers and CI. Previously this called log.Fatal,
+		// which crashed the server whenever hardware info was unavailable. We
+		// now return an empty string so the license check degrades to
+		// "expired" rather than taking the whole server down.
+		log.Warn("could not read hardware info for license check: %v", err)
+		return ""
 	}
 
 	var diskUID string = ""

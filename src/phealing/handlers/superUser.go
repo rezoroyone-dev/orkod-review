@@ -68,7 +68,10 @@ func validatePassword(password string) string {
 // GetMe returns current authenticated user profile
 func GetMe(c fiber.Ctx) error {
 	db := database.GetDB(c)
-	user := c.Locals("user").(*models.SuperUser)
+	user, ok := c.Locals("user").(*models.SuperUser)
+	if !ok || user == nil {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	}
 
 	var superUser models.SuperUser
 	db.Preload("Roles.Permissions").Preload("Person").Where("id = ?", user.ID).First(&superUser)
@@ -124,12 +127,14 @@ func DeleteUser(c fiber.Ctx) error {
 	// Delete associations first
 	if err := tx.Model(&user).Association("Roles").Clear(); err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	if err := tx.Where("id = ?", id).Delete(&user).Error; err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	authUser := c.Locals("user").(*models.SuperUser)
@@ -152,7 +157,8 @@ func UpdateUser(c fiber.Ctx) error {
 
 	if err := db.Where("id = ?", id).First(&user).Error; err != nil {
 		log.Debug(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "User not found"})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 
 	var updateData models.SuperUser
@@ -189,8 +195,8 @@ func UpdateUser(c fiber.Ctx) error {
 
 	// Use selective column update instead of Save (which writes ALL fields including person_id=0)
 	if err := db.Model(&user).Updates(updateMap).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	// Re-read the current person_id from DB in case it wasn't in the update
@@ -352,8 +358,8 @@ func GetUser(c fiber.Ctx) error {
 	id := c.Params("id")
 	var user models.SuperUser
 	if err := db.Preload("Roles").Preload("Person").Where("id = ?", id).First(&user).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 	user.FirstName = user.Person.FirstName
 	user.LastName = user.Person.LastName
@@ -377,8 +383,8 @@ func GetUsers(c fiber.Ctx) error {
 	}
 	var users []models.SuperUser
 	if err := db.Preload("Roles").Preload("Person").Find(&users).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 	for i := range users {
 		users[i].FirstName = users[i].Person.FirstName

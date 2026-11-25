@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useTheme } from 'vuetify';
-import colors from 'vuetify/lib/util/colors'; // Vuetify 3 colors import
+import colors from 'vuetify/util/colors';
 
 const theme = useTheme();
 

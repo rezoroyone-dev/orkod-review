@@ -24,8 +24,8 @@
         </v-card-title>
         <v-autocomplete v-model="selectedHealerLevel" :items="healerLevels" class="mx-5"
         :item-title="item => item.id + ' ' + $t(item.text)" :item-value="item=>item.id" chips>
-          <template v-slot:selection="{ attrs, item, select, selected }">
-            <v-chip v-bind="attrs" :model-value="selected" closable @click="select" @click:close="removeHealerLevel(item.raw)">
+          <template v-slot:selection="{ item }">
+            <v-chip :model-value="true" closable @click:close="removeHealerLevel(item.raw)">
               {{$t(item.raw.text) }}
             </v-chip>
           </template>
@@ -41,13 +41,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
-import { useUserStore } from '@/stores/user';
-import { isEmptyOrUndefined, personsHasPerson, getIndexOfArrayObject } from '@/utilities/MyUtilities';
-import UserService from '@/services/UserService';
+import { HealingLevelEnum } from '@/enumerators/HealingLevelEnum';
 import Person from '@/interfaces/Person';
 import Healer from '@/models/Healer';
-import { HealingLevelEnum } from '@/enumerators/HealingLevelEnum';
+import UserService from '@/services/UserService';
+import { useUserStore } from '@/stores/user';
+import { getIndexOfArrayObject, isEmptyOrUndefined, personsHasPerson } from '@/utilities/MyUtilities';
+import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
   showDialog: { type: Boolean, required: false },
@@ -70,8 +70,8 @@ onMounted(() => {
   selectedParticipants.value = [];
 });
 
-const addToList = (item: Healer) => {
-  let person: Healer = Object.assign({}, item);
+const addToList = (item: Person & { fullName?: string }) => {
+  let person: Healer = Object.assign({}, item) as Healer;
   if (selectedParticipants.value === undefined) {
     return;
   }

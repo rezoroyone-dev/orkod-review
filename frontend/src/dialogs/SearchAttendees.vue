@@ -16,7 +16,7 @@
     </v-expand-transition>
     <v-menu offset-y origin="center center" :nudge-bottom="10" transition="scale-transition">
       <v-list class="pa-0">
-        <v-list-item v-for="(item,i) in items" :key="i" @click="addToList(item)" ripple="ripple" rel="noopener">
+        <v-list-item v-for="(item,i) in items" :key="i" @click="addToList(item)" :ripple="true" rel="noopener">
           <v-list-item-title>{{ item.fullName }}</v-list-item-title>
         </v-list-item>
       </v-list>

@@ -3,9 +3,9 @@
     <v-row justify="center">
       <v-col cols="12" md="8" lg="6">
         <v-card elevation="4" class="pa-8">
-          <v-card-title class="text-h4 font-weight-bold text-center mb-6">
+          <h1 class="v-card-title text-h4 font-weight-bold text-center mb-6">
             {{ t('Contact_Us') }}
-          </v-card-title>
+          </h1>
           
           <v-form ref="form" v-model="valid" @submit.prevent="submit">
             <v-text-field
@@ -75,7 +75,7 @@
             type="error"
             class="mt-6"
             closable
-            @click:close="error = false"
+            @click:close="error = ''"
           >
             {{ error }}
           </v-alert>

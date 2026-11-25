@@ -5,14 +5,14 @@
  * This test verifies that when creating/updating a treatment with N healers,
  * the backend returns exactly N healers (not more)
  */
-import { ModeEnum } from '@/enumerators/ModeEnum';
+import { TreatmentStatusEnum } from '@/enumerators/TreatmentStatusEnum';
 import SuperUser from '@/interfaces/SuperUser';
 import Treatment from '@/interfaces/Treatment';
 import HealerService from '@/services/HealerService';
 import TreatmentService from '@/services/TreatmentService';
+import { useUserStore } from '@/stores/user';
 import axios from 'axios';
 import { createPinia, setActivePinia } from 'pinia';
-import { useUserStore } from '@/stores/user';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
@@ -64,8 +64,8 @@ describe('Treatment Healers Duplication Issue', () => {
       personID,
       nature: 1,
       diagnostic: 1,
-      mode: ModeEnum.Mode.LOCAL,
-      status: 'OPEN',
+      mode: 1,
+      status: TreatmentStatusEnum.Status.OPEN,
       startDate: new Date().toISOString(),
       startTime: '14:00',
       healers: healers,
@@ -89,8 +89,8 @@ describe('Treatment Healers Duplication Issue', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '14:00',
         healers: healers,
@@ -118,8 +118,8 @@ describe('Treatment Healers Duplication Issue', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '14:30',
         healers: healers,
@@ -147,8 +147,8 @@ describe('Treatment Healers Duplication Issue', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '15:00',
         healers: healers,
@@ -179,8 +179,8 @@ describe('Treatment Healers Duplication Issue', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: ModeEnum.Mode.LOCAL,
-        status: 'OPEN',
+        mode: 1,
+        status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '15:30',
         healers: duplicatedHealers,

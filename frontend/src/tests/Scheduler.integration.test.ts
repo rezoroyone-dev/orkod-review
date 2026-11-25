@@ -122,10 +122,13 @@ describe('Scheduler Integration Flow', () => {
   it('should flow: external user books -> admin modifies -> admin deletes', async () => {
     // 1. External User Books a Session (Public)
     const uniqueId = Date.now();
+    const availableHealers = (await axios.get('http://127.0.0.1:9091/api/public/availableHealers')).data;
+    expect(availableHealers.length).toBeGreaterThan(0);
     const publicBookingData = {
       title: 'External Public Booking',
       start: fmtISO(startOfHour(addDays(new Date(), 2))),
       end: fmtISO(addMinutes(startOfHour(addDays(new Date(), 2)), 30)),
+      healers: [{ id: availableHealers[0].id }],
       attendees: [
         {
           firstName: `PublicUser_${uniqueId}`,
@@ -134,19 +137,18 @@ describe('Scheduler Integration Flow', () => {
           phone: `${uniqueId}`.slice(-10),
         }
       ],
-      isLocal: false,
-      calendarID: "1"
+      consent: true,
     };
 
     console.log('Public user booking session...');
     const publicUrl = 'http://127.0.0.1:9091/api/public/bookSession';
     const publicResponse = await axios.post(publicUrl, publicBookingData);
     const bookedEvent = publicResponse.data;
-    
+
     expect(bookedEvent.id).toBeGreaterThan(0);
-    expect(bookedEvent.attendees).toBeDefined();
-    expect(bookedEvent.attendees.length).toBeGreaterThan(0);
-    expect(bookedEvent.attendees[0].firstName).toBe(`PublicUser_${uniqueId}`);
+    expect(bookedEvent.title).toBe('External Public Booking');
+    expect(bookedEvent.attendees).toBeUndefined();
+    expect(JSON.stringify(bookedEvent)).not.toContain(`public_${uniqueId}@example.com`);
 
     // 2. Admin Modifies the Event (Authenticated)
     console.log('Admin fetching event details...');

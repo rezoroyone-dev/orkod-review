@@ -8,6 +8,10 @@ import (
 	"PranicServer/services"
 )
 
+// test_qr is a manual TOTP/QR development utility. It is not a test (no
+// _test.go suffix) and is never imported by the production server. It
+// exercises the TOTP service end-to-end for debugging QR code generation
+// and validation. Run with: go run test_qr.go
 func main_test() {
 	// Test the TOTP service with local QR code generation
 	totpService := services.NewTOTPService("Test App")
@@ -38,5 +42,5 @@ func main_test() {
 		fmt.Printf("Validation test (with wrong code): %v\n", valid)
 	}
 
-	fmt.Println("✅ TOTP service test completed successfully!")
+	fmt.Println("TOTP service test completed successfully!")
 }

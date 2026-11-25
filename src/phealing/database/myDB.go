@@ -1,22 +1,31 @@
 package database
 
 import (
-	"PranicServer/config"
+	"context"
 	"fmt"
 	"strconv"
-
-	"github.com/gofiber/fiber/v3/log"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/log"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+
+	"PranicServer/config"
 )
 
 var db *gorm.DB
 
 func init() {
 	configParams := config.GetConfigParams()
+
+	// If configParams is nil (e.g. running tests without a config.json), skip
+	// database initialization. The global `db` stays nil, and every caller
+	// already checks for nil via GetDB().
+	if configParams == nil {
+		return
+	}
 
 	username := configParams.DbUser
 	password := configParams.DbPassword
@@ -61,6 +70,34 @@ func init() {
 		log.Fatal("Failed to connect database: ", err)
 		return
 	}
+
+	// Configure connection pool
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Debug("Failed to get underlying sql.DB: ", err)
+	} else {
+		// Set connection pool limits
+		maxOpenConns := 25
+		maxIdleConns := 5
+		connMaxLifetime := 30 * time.Minute
+		connMaxIdleTime := 5 * time.Minute
+
+		if configParams.DBMaxOpenConns != "" {
+			if v, err := strconv.Atoi(configParams.DBMaxOpenConns); err == nil && v > 0 {
+				maxOpenConns = v
+			}
+		}
+		if configParams.DBMaxIdleConns != "" {
+			if v, err := strconv.Atoi(configParams.DBMaxIdleConns); err == nil && v > 0 {
+				maxIdleConns = v
+			}
+		}
+
+		sqlDB.SetMaxOpenConns(maxOpenConns)
+		sqlDB.SetMaxIdleConns(maxIdleConns)
+		sqlDB.SetConnMaxLifetime(connMaxLifetime)
+		sqlDB.SetConnMaxIdleTime(connMaxIdleTime)
+	}
 }
 
 // GetConnection ... returns database connection (kept for backward compatibility)
@@ -86,4 +123,19 @@ func GetDB(c fiber.Ctx) *gorm.DB {
 		}
 	}
 	return db
+}
+
+// HealthCheck verifies database connectivity with a short timeout.
+// Returns nil if healthy, error if unavailable.
+func HealthCheck() error {
+	if db == nil {
+		return fmt.Errorf("database not initialized")
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		return fmt.Errorf("failed to get sql.DB: %w", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	return sqlDB.PingContext(ctx)
 }

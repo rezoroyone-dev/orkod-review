@@ -6,7 +6,6 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 describe('Contact Message Integration', () => {
-  const adminCreds: SuperUser = { id: undefined, userName: 'admin', passWord: 'R8g9f6T@21/N' };
   let adminUser: SuperUser;
 
   beforeAll(async () => {

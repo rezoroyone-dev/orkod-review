@@ -1,9 +1,29 @@
+# Environment files with secrets
 .env
+*.env
+.env.staging
+frontend/.env.staging
 src/phealing/.env
 src/zenAgenda/.env
+src/zenAgenda/frontend/.env
+frontend/.env.dev
+frontend/.env.development
+frontend/.env.prod
+frontend/.env.production
+frontend/.env.local
+kanboard.env
+# Local environment files anywhere under frontend/
+frontend/.env*
+# Application config (non-secret but local)
+src/phealing/config.json
+src/zenAgenda/config.json
+
+# Build artifacts
 bin/
 tmp/
 dist/
+build/
+coverage/
 vendor/
 *.log
 *.exe
@@ -11,6 +31,17 @@ vendor/
 tmp/
 bin/
 docs/
+
+# Dependency directories
+node_modules/
+frontend/node_modules/
+src/zenAgenda/frontend/node_modules/
+
+# Generated screenshots and verification artifacts
+after-screenshots/
+before-screenshots/
+contact-sheet/
+screenshots-review-fresh/
 
 # Ignore everything under volumes/
 volumes/**/*

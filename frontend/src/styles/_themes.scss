@@ -1,0 +1,436 @@
+// =====================================================================================
+// Orkod CSS Custom Properties — Purple & Gold Design System
+// Mapped per theme (light / dark).
+// =====================================================================================
+
+@use './tokens' as *;
+
+// ── Shared (both themes) ─────────────────────────────────────────────────────────────
+:root {
+  // Brand — Purple & Gold
+  --color-purple-deepest:   #{$color-purple-deepest};
+  --color-purple-dark:      #{$color-purple-dark};
+  --color-purple-deep:      #{$color-purple-deep};
+  --color-purple-primary:   #{$color-purple-primary};
+  --color-purple-bright:    #{$color-purple-bright};
+  --color-purple-lavender:  #{$color-purple-lavender};
+  --color-purple-pale:      #{$color-purple-pale};
+  --color-purple-vlight:    #{$color-purple-vlight};
+
+  --color-gold-deep:        #{$color-gold-deep};
+  --color-gold-primary:     #{$color-gold-primary};
+  --color-gold-champagne:   #{$color-gold-champagne};
+  --color-gold-light:       #{$color-gold-light};
+
+  // Neutrals
+  --color-white:            #{$color-white};
+  --color-text-primary:     #{$color-text-primary};
+  --color-text-muted:       #{$color-text-muted};
+  --color-text-disabled:    #9AA89E;
+  --color-border:           #{$color-border};
+  --color-border-strong:    #C7D6C0;
+  --color-surface:          #{$color-surface};
+  --color-surface-alt:      #{$color-surface-alt};
+  --color-bg-page:          #{$color-bg-page};
+  --color-bg-page-alt:      #{$color-bg-page-alt};
+
+  // ── Spec design tokens (Orkod visual system) ──────────────────────────────────────
+  // Canonical names used by the redesign spec. Existing tokens above are kept as the
+  // implementation detail; these are the contract the design is built against.
+  --color-black:            #07130D;
+  --color-background:       #F7FAF5;
+  --color-surface-raised:   #FFFFFF;
+  --color-purple:           #2F6848;
+  --color-purple-bright:    #3F855F;
+  --color-lavender:         #DCE8D8;
+  --color-gold-deep:        #A98C36;
+  --color-gold:             #C6A24A;
+  --color-gold-soft:        #F2E2B9;
+  --color-border-active:    rgba(198, 162, 74, 0.55);
+
+  // Status (semantic — medical/validation)
+  --color-success:          #{$color-success};
+  --color-success-bg:       #{$color-success-bg};
+  --color-warning:          #{$color-warning};
+  --color-warning-bg:       #{$color-warning-bg};
+  --color-error:            #{$color-error};
+  --color-error-bg:         #{$color-error-bg};
+  --color-info:             #{$color-info};
+
+  // Gradients
+  --gradient-purple-primary: #{$gradient-purple-primary};
+  --gradient-purple-hero:    #{$gradient-purple-hero};
+  --gradient-purple-soft:    #{$gradient-purple-soft};
+  --gradient-gold-primary:   #{$gradient-gold-primary};
+  --gradient-gold-soft:      #{$gradient-gold-soft};
+  --gradient-surface:        #{$gradient-surface};
+  --gradient-purple-gold:    #{$gradient-purple-gold};
+  --gradient-ring-gold:      #{$gradient-ring-gold};
+
+  // Referenced-but-previously-undefined tokens. These aliases were used across
+  // the site (the header's Book button fill, the eyebrow gold rule, the
+  // icon-chip tiles, the public footer's base gradient) but never declared, so
+  // the declarations silently resolved to transparent and the elements rendered
+  // with no background at all — the footer's white text sat on the page colour.
+  --color-green:             #2F6848;
+  --color-green-dark:        #214B35;
+  --color-green-soft:        #EAF1E7;
+  --color-off-white:         #F7FAF5;
+  --color-purple:            #2F6848;
+  --color-purple-soft:       #EAF1E7;
+  --font-family-heading:     #{$font-family-display};
+  --gradient-gold:           #{$gradient-gold-primary};
+  --gradient-turquoise:      #{$gradient-purple-primary};
+  --gradient-green:          linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+  --gradient-hero-deep:      #{$gradient-purple-hero};
+  --gradient-body-stage:     #{$gradient-body-void};
+  --gradient-hairline-gold:  linear-gradient(90deg, rgba(47, 104, 72, 0) 0%, rgba(47, 104, 72, 0.55) 50%, rgba(47, 104, 72, 0) 100%);
+  --spacing-md:              16px;
+  --spacing-lg:              24px;
+  --spacing-xl:              32px;
+
+  // Surface variants used across views but not previously declared as vars.
+  --color-surface-pale:      #F2F7F3;
+  --color-surface-sage-soft: #FAFCFA;
+  --color-surface-sage-hover:#E8F0E9;
+  --color-sage-muted:        #8FA896;
+
+  // Body Explorer stage colors.
+  --color-stage-bg:          #142622;
+  --color-stage-void:        #061009;
+
+  // Colors used across views without a declared var.
+  --color-forest-deep:       #143324;
+  --color-text-deep:         #39493D;
+  --color-text-primary-dark: #1F3328;
+  --color-gold-text:         #15100A;
+  --color-gold-ink:          #6B5520;
+
+  // Body Explorer Stage (dedicated dark environment)
+  --gradient-body-void:      #{$gradient-body-void};
+  --gradient-body-purple:    #{$gradient-body-purple};
+  --gradient-body-gold-core: #{$gradient-body-gold-core};
+  --gradient-body-violet:    #{$gradient-body-violet};
+
+  // Elevation
+  --shadow-sm:     #{$shadow-sm};
+  --shadow-md:     #{$shadow-md};
+  --shadow-lg:     #{$shadow-lg};
+  --shadow-xl:     #{$shadow-xl};
+  --shadow-purple: #{$shadow-purple};
+  --shadow-purple-sm: #{$shadow-purple-sm};
+  --shadow-purple-glow: #{$shadow-purple-glow};
+  --shadow-gold:   #{$shadow-gold};
+  --shadow-gold-sm:#{$shadow-gold-sm};
+  --shadow-card:   #{$shadow-card};
+  --shadow-card-hover: #{$shadow-card-hover};
+  --shadow-inner:  #{$shadow-inner};
+
+  // Radius scale
+  --radius-sm:     #{$radius-sm};
+  --radius-md:     #{$radius-md};
+  --radius-lg:     #{$radius-lg};
+  --radius-xl:     #{$radius-xl};
+  --radius-2xl:    #{$radius-2xl};
+  --radius-3xl:    #{$radius-3xl};
+  --radius-full:   #{$radius-full};
+
+  // Typography
+  --font-family-latin:     #{$font-family-latin};
+  --font-family-arabic:    #{$font-family-arabic};
+  --font-family-display:   #{$font-family-display};
+  --font-family-mono:      #{$font-family-mono};
+
+  // Motion tokens
+  --ease-out:      #{$ease-out};
+  --ease-in-out:   #{$ease-in-out};
+  --ease-spring:   #{$ease-spring};
+  --duration-fast: #{$duration-fast};
+  --duration-base: #{$duration-base};
+  --duration-slow: #{$duration-slow};
+}
+
+// ── Light theme (nature green) ──────────────────────────────────────────────────────
+// Vuetify 3 applies `v-theme--light` / `v-theme--dark` on <html>; the legacy
+// `theme--*` classes and the data-theme attribute are kept as fallbacks.
+.v-theme--light,
+.theme--light,
+:root[data-theme="light"],
+:root:not([data-theme]),
+:root.v-theme--light {
+  // Primary brand colors — nature green; gold stays the transactional accent.
+  --color-primary:        #2F6848;
+  --color-primary-darken: #214B35;
+  --color-primary-light:  #3F855F;
+  --color-primary-soft:   #EAF1E7;
+  --color-secondary:      #C6A24A;
+  --color-secondary-dark: #A98C36;
+  --color-accent:         #C6A24A;
+  --color-background:     #F7FAF5;
+  --color-surface:        #FFFFFF;
+  --color-surface-alt:    #EAF1E7;
+  --color-border:         #D8E2D5;
+  --color-border-strong:  #C7D6C0;
+  --color-text-primary:   #18251C;
+  --color-text-secondary: #5D7163;
+  --color-text-muted:     #5D7163;
+
+  // Purple/gold design-system vars: the public site is green + gold; the
+  // admin (dark theme) re-declares the original purple values below so one
+  // :root block can serve both shells.
+  --color-purple-deepest:  #07130D;
+  --color-purple-dark:     #143324;
+  --color-purple-deep:     #214B35;
+  --color-purple-primary:  #2F6848;
+  --color-purple-bright:   #3F855F;
+  --color-purple-lavender: #DCE8D8;
+  --color-purple-pale:     #EAF1E7;
+  --color-purple-vlight:   #F7FAF5;
+  --color-gold-deep:       #A98C36;
+  --color-gold-primary:    #C6A24A;
+  --color-gold-champagne:  #F2E2B9;
+  --color-gold-light:      #F2E2B9;
+  --color-gold-soft:       #F7FAF5;
+  --color-gold-soft-dark:  #F2E2B9;
+
+  // Semantic aliases
+  --color-success:        #{$color-success};
+  --color-success-bg:     #{$color-success-bg};
+  --color-warning:        #{$color-warning};
+  --color-warning-bg:     #{$color-warning-bg};
+  --color-error:          #{$color-error};
+  --color-error-bg:       #{$color-error-bg};
+  --color-info:           #{$color-info};
+
+  // Spec design tokens — re-declared for the light theme so they never
+  // fall back to the :root values (which are the admin purple palette).
+  --color-black:            #07130D;
+  --color-background:       #F7FAF5;
+  --color-surface-raised:   #FFFFFF;
+  --color-purple:           #2F6848;
+  --color-purple-bright:    #3F855F;
+  --color-lavender:         #DCE8D8;
+  --color-gold-deep:        #A98C36;
+  --color-gold:             #C6A24A;
+  --color-gold-soft:        #F2E2B9;
+  --color-border-active:    rgba(198, 162, 74, 0.55);
+
+  // Green aliases used across views
+  --color-green:            #2F6848;
+  --color-green-dark:       #214B35;
+  --color-green-soft:       #EAF1E7;
+  --color-off-white:        #F7FAF5;
+  --color-purple-soft:      #EAF1E7;
+
+  // Surface variants
+  --color-surface-pale:      #F2F7F3;
+  --color-surface-sage-soft: #FAFCFA;
+  --color-surface-sage-hover:#E8F0E9;
+  --color-sage-muted:        #8FA896;
+
+  // Stage colors (body explorer)
+  --color-stage-bg:          #142622;
+  --color-stage-void:        #061009;
+
+  // Text depth variants
+  --color-forest-deep:       #143324;
+  --color-text-deep:         #39493D;
+  --color-text-primary-dark: #1F3328;
+  --color-gold-text:         #15100A;
+  --color-gold-ink:          #6B5520;
+
+  // Body Explorer Stage gradients
+  --gradient-body-void:      #{$gradient-body-void};
+  --gradient-body-purple:    #{$gradient-body-purple};
+  --gradient-body-gold-core: #{$gradient-body-gold-core};
+  --gradient-body-violet:    #{$gradient-body-violet};
+
+  // Text on dark/colored surfaces
+  --color-text-on-primary:   #{$color-white};
+  --color-text-on-dark:      #{$color-white};
+
+  // Brand component aliases (green/gold)
+  --color-brand-purple:       #2F6848;
+  --color-brand-purple-dark:  #214B35;
+  --color-brand-purple-light: #3F855F;
+  --color-brand-purple-soft:  #EAF1E7;
+  --color-brand-gold:         #C6A24A;
+  --color-brand-gold-deep:    #A98C36;
+  --color-brand-gold-champagne: #F2E2B9;
+  --color-brand-gold-light:   #F2E2B9;
+  --color-brand-muted:        #5D7163;
+  --color-hero-purple:        #143324;
+  --color-hero-deep:          #214B35;
+  --color-deep-purple:        #214B35;
+  --color-gradient-purple:    linear-gradient(135deg, #214B35 0%, #2F6848 100%);
+  --color-gradient-gold:      linear-gradient(135deg, #C6A24A 0%, #F2E2B9 100%);
+
+  // Legacy mappings (components using old bronze/turquoise tokens)
+  --color-turquoise:       #2F6848;
+  --color-turquoise-dark:  #214B35;
+  --color-turquoise-light: #3F855F;
+  --color-turquoise-soft:  #EAF1E7;
+  --color-teal:            #214B35;
+  --color-gold:            #C6A24A;
+  --color-gold-strong:     #A98C36;
+  --color-gold-light:      #F2E2B9;
+  --color-gold-soft:       #F2E2B9;
+  --color-gold-ink:        #A98C36;
+  --color-charcoal:        #18251C;
+  --color-charcoal-light:  #5D7163;
+  --color-charcoal-muted:  #5D7163;
+  --color-deep-teal:       #214B35;
+  --color-mid-teal:        #2F6848;
+  --color-cream:           #F7FAF5;
+  --color-light-gold:      #F2E2B9;
+  --color-gold-deep:       #A98C36;
+  --color-gold-bright:     #F2E2B9;
+  --color-gold-mid:        #C6A24A;
+  --color-gold-bg:         #F2E2B9;
+  --gradient-purple:       linear-gradient(135deg, #214B35 0%, #2F6848 100%);
+}
+
+// ── Dark theme (admin) ───────────────────────────────────────────────────────────────
+.v-theme--dark,
+.theme--dark,
+:root[data-theme="dark"],
+:root.v-theme--dark {
+  --color-primary:        #{$color-purple-bright};
+  --color-primary-darken: #{$color-purple-primary};
+  --color-primary-light:  #{$color-purple-lavender};
+  --color-primary-soft:   #{$color-purple-deep};
+  --color-secondary:      #{$color-gold-champagne};
+  --color-secondary-dark: #{$color-gold-primary};
+  --color-accent:         #{$color-gold-champagne};
+  --color-background:     #0B0718;
+  --color-surface:        #100B1E;
+  --color-surface-alt:    #0A0712;
+  --color-surface-raised: #160D2B;
+  --color-border:         rgba(196, 181, 253, 0.16);
+  --color-border-strong:  rgba(196, 181, 253, 0.28);
+  --color-border-active:  rgba(212, 175, 55, 0.50);
+  --color-text-primary:   #F5F1FA;
+  --color-text-secondary: #BEB6CC;
+  --color-text-muted:     #8E859F;
+
+  // Purple/gold design-system vars (admin) — re-declared because the light
+  // block's `:root:not([data-theme])` still matches under a class-only theme.
+  --color-purple-deepest:  #{$color-purple-deepest};
+  --color-purple-dark:     #{$color-purple-dark};
+  --color-purple-deep:     #{$color-purple-deep};
+  --color-purple-primary:  #{$color-purple-primary};
+  --color-purple-bright:   #{$color-purple-bright};
+  --color-purple-lavender: #{$color-purple-lavender};
+  --color-purple-pale:     #{$color-purple-pale};
+  --color-purple-vlight:   #{$color-purple-vlight};
+  --color-gold-deep:       #{$color-gold-deep};
+  --color-gold-primary:    #{$color-gold-primary};
+  --color-gold-champagne:  #{$color-gold-champagne};
+  --color-gold-light:      #{$color-gold-light};
+  --color-gold-soft:       #{$color-gold-soft};
+  --color-gold-soft-dark:  #{$color-gold-soft-dark};
+
+  --color-success:        #{$color-success};
+  --color-warning:        #{$color-gold-champagne};
+  --color-error:          #{$color-error};
+  --color-info:           #{$color-info};
+
+  // Spec design tokens — re-declared for the dark theme
+  --color-black:            #{$color-void};
+  --color-background:       #0B0718;
+  --color-surface-raised:   #160D2B;
+  --color-purple:           #{$color-purple-bright};
+  --color-purple-bright:    #{$color-purple-lavender};
+  --color-lavender:         #{$color-purple-deep};
+  --color-gold-deep:        #{$color-gold-primary};
+  --color-gold:             #{$color-gold-champagne};
+  --color-gold-soft:        #{$color-gold-light};
+  --color-border-active:    rgba(212, 175, 55, 0.50);
+
+  // Green aliases — dark theme keeps the purple admin palette but green
+  // aliases are still used by some views; map them to purple for consistency.
+  --color-green:            #{$color-purple-bright};
+  --color-green-dark:       #{$color-purple-primary};
+  --color-green-soft:       #{$color-purple-deep};
+  --color-off-white:        #{$color-purple-pale};
+  --color-purple-soft:      #{$color-purple-deep};
+
+  // Surface variants (dark)
+  --color-surface-pale:      #1A1030;
+  --color-surface-sage-soft: #160D2B;
+  --color-surface-sage-hover:#24113D;
+  --color-sage-muted:        #{$color-purple-lavender};
+
+  // Stage colors (dark admin — same near-black void)
+  --color-stage-bg:          #0A0712;
+  --color-stage-void:        #020204;
+
+  // Text depth variants (dark)
+  --color-forest-deep:       #{$color-white};
+  --color-text-deep:         #{$color-purple-lavender};
+  --color-text-primary-dark:#{$color-white};
+  --color-gold-text:         #{$color-gold-deep};
+  --color-gold-ink:          #{$color-gold-champagne};
+
+  // Body Explorer Stage gradients (dark)
+  --gradient-body-void:      #{$gradient-body-void};
+  --gradient-body-purple:    #{$gradient-body-purple};
+  --gradient-body-gold-core: #{$gradient-body-gold-core};
+  --gradient-body-violet:    #{$gradient-body-violet};
+
+  // Text on dark/colored surfaces
+  --color-text-on-primary:   #{$color-white};
+  --color-text-on-dark:      #{$color-white};
+
+  // Brand component aliases (dark)
+  --color-brand-purple:       #{$color-purple-bright};
+  --color-brand-purple-dark:  #{$color-purple-primary};
+  --color-brand-purple-light: #{$color-purple-lavender};
+  --color-brand-purple-soft:  #{$color-purple-deep};
+  --color-brand-gold:         #{$color-gold-champagne};
+  --color-brand-gold-deep:    #{$color-gold-primary};
+  --color-brand-gold-champagne: #{$color-gold-light};
+  --color-brand-gold-light:   #{$color-gold-light};
+  --color-brand-muted:        #{$color-purple-lavender};
+  --color-hero-purple:        #{$color-white};
+  --color-hero-deep:          #{$color-purple-deepest};
+  --color-deep-purple:        #{$color-purple-dark};
+  --color-gradient-purple:    #{$gradient-purple-hero};
+  --color-gradient-gold:      #{$gradient-gold-primary};
+
+  // Legacy mappings (dark)
+  --color-turquoise:       #{$color-purple-bright};
+  --color-turquoise-dark:  #{$color-purple-primary};
+  --color-turquoise-light: #{$color-purple-lavender};
+  --color-turquoise-soft:  #{$color-purple-deep};
+  --color-teal:            #{$color-purple-deep};
+  --color-gold:            #{$color-gold-champagne};
+  --color-gold-strong:     #{$color-gold-primary};
+  --color-gold-light:      #{$color-gold-light};
+  --color-gold-soft:       #{$color-gold-soft-dark};
+  --color-gold-ink:        #{$color-white};
+  --color-charcoal:        #{$color-white};
+  --color-charcoal-light:  #{$color-purple-pale};
+  --color-charcoal-muted:  #{$color-purple-lavender};
+  --color-deep-teal:       #{$color-purple-deep};
+  --color-mid-teal:        #{$color-purple-bright};
+  --color-cream:           #{$color-purple-dark};
+  --color-light-gold:      #{$color-gold-champagne};
+  --color-gold-deep:       #{$color-gold-primary};
+  --color-gold-bright:     #{$color-gold-champagne};
+  --color-gold-mid:        #{$color-gold-champagne};
+  --color-gold-bg:         #{$color-gold-soft-dark};
+  --gradient-purple:       #{$gradient-purple-hero};
+}
+
+// Font family switching
+:root {
+  html { font-family: var(--font-family-latin); }
+}
+
+html[dir="rtl"] { font-family: var(--font-family-arabic); }
+html[dir="ltr"] { font-family: var(--font-family-latin); }
+
+// Heading face follows the writing direction: the display serif is Latin-only.
+html[dir="rtl"] { --font-family-heading: #{$font-family-arabic}; }
+html[dir="ltr"] { --font-family-heading: #{$font-family-display}; }

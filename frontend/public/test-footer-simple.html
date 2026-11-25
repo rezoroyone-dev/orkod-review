@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orkod Footer Test</title>
+<style>
+html { overflow: auto; }
+body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; background: #F7FAF5; color: #18251C; }
+.public-footer { background: #F7FAF5; color: #18251C; padding: 48px 24px; }
+.pf-inner { max-width: 1240px; margin: 0 auto; }
+.pf-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 32px; }
+.pf-brand-col { display: flex; flex-direction: column; gap: 16px; }
+.pf-brand { display: flex; align-items: center; gap: 10px; }
+.pf-brand-logo { width: 32px; height: 32px; }
+.pf-brand-name { font-size: 18px; font-weight: 700; letter-spacing: -0.03em; color: #18251C; }
+.pf-brand-dot { color: #2F6848; }
+.pf-tagline { font-size: 13px; line-height: 1.6; color: #5D7163; max-width: 280px; overflow-wrap: anywhere; word-wrap: break-word; min-width: 0; }
+.pf-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pf-heading { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5D7163; margin: 0 0 6px; }
+.pf-col a { font-size: 13px; line-height: 1.8; color: #5D7163; text-decoration: none; overflow-wrap: anywhere; word-wrap: break-word; min-width: 0; }
+.pf-col a:hover { color: #2F6848; }
+.pf-contact { display: flex; align-items: center; gap: 8px; color: #18251C; font-size: 13px; overflow-wrap: anywhere; word-wrap: break-word; min-width: 0; }
+.pf-bottom { border-top: 1px solid #D8E2D5; padding-block: 16px; text-align: center; font-size: 12px; color: #5D7163; }
+@media (max-width: 960px) {
+  .pf-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+}
+@media (max-width: 767px) {
+  .pf-inner { width: min(100% - 24px, 1280px); padding-block: 36px 28px; }
+  .pf-grid { grid-template-columns: 1fr; gap: 24px; }
+}
+</style>
+</head>
+<body style="margin: 0; padding: 0; width: 100vw; height: auto; overflow: auto; font-family: system-ui, -apple-system, sans-serif;">
+  <footer class="public-footer">
+    <div class="pf-inner">
+      <div class="pf-grid">
+        <div class="pf-brand-col">
+          <div class="pf-brand">
+            <img src="/src/static/OrkodMark.png" alt="Orkod" class="pf-brand-logo" style="width: 32px; height: 32px;">
+            <span class="pf-brand-name">Orkod<span class="pf-brand-dot">.</span></span>
+          </div>
+          <p class="pf-tagline">Un parcours fond&eacute; sur la science vers un mieux-&ecirc;tre holistique</p>
+        </div>
+        <nav class="pf-col" aria-label="Liens rapides">
+          <p class="pf-heading">Liens rapides</p>
+          <a href="/">Accueil</a>
+          <a href="/start">Commencer</a>
+          <a href="/body">Explorateur du corps</a>
+          <a href="/quiz">Quiz</a>
+          <a href="/symptoms">Sympt&ocirc;mes</a>
+          <a href="/conditions">Pathologies</a>
+        </nav>
+        <nav class="pf-col" aria-label="Autres">
+          <p class="pf-heading">Autres</p>
+          <a href="/practitioners">Praticiens</a>
+          <a href="/doctors">Docteurs</a>
+          <a href="/academy">Acad&eacute;mie</a>
+          <a href="/community">Communaut&eacute;</a>
+          <a href="/book">Livre</a>
+        </nav>
+        <div class="pf-col">
+          <p class="pf-heading">Contactez-nous</p>
+          <div class="pf-contact"><span>info@orkod.com</span></div>
+          <div class="pf-contact"><span>+212 600 000 000</span></div>
+          <div class="pf-contact"><span>Casablanca, Morocco</span></div>
+        </div>
+      </div>
+      <div class="pf-bottom">
+        <span>&copy; 2026 Orkod. Tous droits r&eacute;serv&eacute;s</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

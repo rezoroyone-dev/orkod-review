@@ -11,9 +11,10 @@ export default class Language {
 
     public static get langs():Language[] {
         return [
+            new Language("English", langsEnum.ENGLISH),
             new Language("العربية", langsEnum.ARABIC),
             new Language("Français", langsEnum.FRENCH),
-            new Language("English", langsEnum.ENGLISH),
+            new Language("Bahasa Indonesia", langsEnum.INDONESIAN),
         ];
     }
 
@@ -26,6 +27,9 @@ export default class Language {
         }
         if (browserLanguage.startsWith("ar")){
             return langsEnum.ARABIC
+        }
+        if (browserLanguage.startsWith("id")){
+            return langsEnum.INDONESIAN
         }
         return langsEnum.ENGLISH
     }

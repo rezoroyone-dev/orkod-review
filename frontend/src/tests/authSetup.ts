@@ -1,6 +1,7 @@
 import { beforeAll, afterAll } from 'vitest';
 import SuperUserService from '@/services/SuperUserService';
 import SuperUser from '@/interfaces/SuperUser';
+import { hasTestAdminCredentials, TEST_ADMIN_PASSWORD, TEST_ADMIN_USERNAME } from './testCredentials';
 
 // Global test authentication state
 let authenticatedUser: SuperUser | null = null;
@@ -13,14 +14,16 @@ export async function setupTestAuth() {
     return authenticatedUser;
   }
 
+  if (!hasTestAdminCredentials()) {
+    console.warn('TEST_ADMIN_PASSWORD is not set; skipping test authentication.');
+    return null;
+  }
+
   try {
-    // Use real credentials from the test
-    const adminCreds: SuperUser = { userName: 'admin', passWord: 'R8g9f6T@21/N' };
-    
     console.log('Setting up test authentication...');
     authenticatedUser = await SuperUserService.authenticate(
-      adminCreds.userName, 
-      adminCreds.passWord
+      TEST_ADMIN_USERNAME,
+      TEST_ADMIN_PASSWORD
     );
     
     // Store in localStorage for the test HTTP adapter to pick up

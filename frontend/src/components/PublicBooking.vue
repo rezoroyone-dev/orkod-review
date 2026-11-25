@@ -79,11 +79,21 @@
                       <v-col cols="12">
                         <v-text-field v-model="bookingInfo.phone" :label="t('Phone')" required :rules="[v => !!v || t('Field_Required')]"></v-text-field>
                       </v-col>
+                      <v-col cols="12">
+                        <v-checkbox
+                          v-model="consent"
+                          :label="t('Booking_Consent_Label')"
+                          density="comfortable"
+                          hide-details="auto"
+                          class="mt-2"
+                        ></v-checkbox>
+                        <p class="text-caption text-medium-emphasis mt-1 mb-0">{{ t('Privacy_Notice') }}</p>
+                      </v-col>
                     </v-row>
                   </v-form>
                   <div class="d-flex justify-space-between mt-6">
                     <v-btn variant="text" @click="step = 1">{{ t('Back') }}</v-btn>
-                    <v-btn color="success" size="large" @click="confirmBooking" :disabled="!isFormValid || bookingLoading" :loading="bookingLoading">
+                    <v-btn color="success" size="large" @click="confirmBooking" :disabled="!isFormValid || !consent || bookingLoading" :loading="bookingLoading">
                       {{ t('Confirm_Booking') }}
                     </v-btn>
                   </div>
@@ -192,6 +202,7 @@ const minDate = new Date().toISOString().split('T')[0];
 const availableSlots = ref<any[]>([]);
 const selectedSlot = ref<any>(null);
 const isFormValid = ref(false);
+const consent = ref(false);
 const bookingForm = ref<any>(null);
 
 const bookingInfo = ref({
@@ -240,7 +251,10 @@ async function loadAvailableSlots() {
     const healerId = healers.value.length > 0 ? healers.value[0].id : null;
     const healerName = healers.value.length > 0 ? `${healers.value[0].firstName} ${healers.value[0].lastName}` : '';
     
-    availableSlots.value = slots.map(slot => ({
+    // Filter slots based on current time if selected date is today
+    const filteredSlots = filterSlotsByTime(slots);
+    
+    availableSlots.value = filteredSlots.map(slot => ({
       startTime: slot.start,
       endTime: slot.end,
       healerId: healerId,
@@ -253,6 +267,28 @@ async function loadAvailableSlots() {
   } finally {
     loadingSlots.value = false;
   }
+}
+
+function filterSlotsByTime(slots: any[]) {
+  const today = new Date();
+  const selectedDateObj = new Date(selectedDate.value);
+  
+  // Check if selected date is today
+  const isToday = selectedDateObj.toDateString() === today.toDateString();
+  
+  if (!isToday) {
+    // If not today, return all slots
+    return slots;
+  }
+  
+  // If today, filter slots that are at least 1 hour from now
+  const oneHourFromNow = new Date(today.getTime() + 60 * 60 * 1000);
+  const oneHourFromNowStr = oneHourFromNow.toTimeString().substring(0, 5);
+  
+  return slots.filter(slot => {
+    // Compare slot start time with one hour from now
+    return slot.start >= oneHourFromNowStr;
+  });
 }
 
 function generateTimeSlots(start: string, end: string, durationMinutes: number) {
@@ -296,7 +332,8 @@ async function confirmBooking() {
       }],
       busy: true,
       category: 'time',
-      isLocal: true
+      isLocal: true,
+      consent: consent.value
     };
 
     await AvailabilityService.bookSession(bookingData);
@@ -315,6 +352,8 @@ async function confirmBooking() {
     const errorMsg = e.response?.data?.error || String(e);
     if (errorMsg === "Already_has_upcoming_booking") {
       showMsgBox(t("Warning"), t('Already_has_upcoming_booking'));
+    } else if (errorMsg === "Consent_required") {
+      showMsgBox(t("Error"), t('Booking_Err_Consent'));
     } else {
       showMsgBox(t("Error"), `${t("Failed_to_book_session")}: ${e}`);
     }
@@ -326,6 +365,7 @@ async function confirmBooking() {
 function startNewBooking() {
   step.value = 1;
   selectedSlot.value = null;
+  consent.value = false;
   bookingInfo.value = {
     firstName: '',
     lastName: '',
@@ -341,7 +381,7 @@ function startNewBooking() {
 .v-stepper-header {
   box-shadow: none !important;
 }
-@media (max-width: 600px) {
+@media (max-width: 599px) {
   .v-stepper-item {
     padding: 12px 8px !important;
   }

@@ -31,7 +31,7 @@
           :prepend-icon="item.icon"
           :title="mini ? '' : t(item.title)"
           rounded="lg"
-          active-color="primary"
+          base-color="primary"
           class="mb-1"
         >
           <template v-if="mini" #prepend>
@@ -57,7 +57,7 @@
             :prepend-icon="item.icon"
             :title="mini ? '' : t(item.title)"
             rounded="lg"
-            active-color="primary"
+            base-color="primary"
             class="mb-1"
           >
             <template v-if="mini" #prepend>
@@ -84,7 +84,7 @@
             :prepend-icon="item.icon"
             :title="mini ? '' : t(item.title)"
             rounded="lg"
-            active-color="primary"
+            base-color="primary"
             class="mb-1"
           >
             <template v-if="mini" #prepend>
@@ -111,7 +111,7 @@
             :prepend-icon="item.icon"
             :title="mini ? '' : t(item.title)"
             rounded="lg"
-            active-color="primary"
+            base-color="primary"
             class="mb-1"
           >
             <template v-if="mini" #prepend>
@@ -140,7 +140,7 @@
             :prepend-icon="item.icon"
             :title="mini ? '' : t(item.title)"
             rounded="lg"
-            active-color="primary"
+            base-color="primary"
             class="mb-1"
           >
             <template v-if="mini" #prepend>
@@ -185,7 +185,6 @@ const drawerIsVisible = computed({
 
 // Use the user store's permission helpers
 const hasPermission = (permission: string) => userStore.hasPermission(permission);
-const hasAnyPermission = (permissions: string[]) => userStore.hasAnyPermission(permissions);
 
 // Determine if the current user is an admin (has all permissions)
 const isAdmin = computed(() => userStore.hasRole('admin'));

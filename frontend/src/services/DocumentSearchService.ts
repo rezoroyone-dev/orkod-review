@@ -1,5 +1,5 @@
+import type Document from '@/interfaces/Document';
 import api from '@/plugins/axios';
-import type { Document } from '@/interfaces/Document';
 
 export interface DocumentSearchResult {
   data: Document[];

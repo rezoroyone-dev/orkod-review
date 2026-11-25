@@ -1,12 +1,6 @@
 package sms
 
 import (
-	"PranicServer/config"
-	"PranicServer/database"
-	"PranicServer/logger"
-	"PranicServer/models"
-	"PranicServer/services"
-	"PranicServer/utilities"
 	"encoding/json"
 	"errors"
 	"io/ioutil"
@@ -16,12 +10,26 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/log"
 
-	"github.com/gofiber/fiber/v3"
+	"PranicServer/config"
+	"PranicServer/database"
+	"PranicServer/logger"
+	"PranicServer/models"
+	"PranicServer/services"
+	"PranicServer/utilities"
 )
 
-var jsonFileName string = config.GetDataRoot() + utilities.GetPathSeparator() + "smsTemplates.json"
+var jsonFileName string
+
+func init() {
+	root, err := config.GetDataRoot()
+	if err != nil || root == "" {
+		root = os.TempDir()
+	}
+	jsonFileName = root + utilities.GetPathSeparator() + "smsTemplates.json"
+}
 
 // SMS is the patientsSchedules
 type SMS struct {

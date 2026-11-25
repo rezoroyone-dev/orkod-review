@@ -102,14 +102,6 @@
             </v-col>
             <v-col cols="12">
               <v-btn color="success" @click="startMyPDFViewer()">{{$t('protocol')}}</v-btn>
-              <MyPDFViewer
-                v-if="showMyPDFViewer"
-                @MyPDFViewerResized="updateDialogWidth($event)"
-                :pdfFileInfo="pdfFileInfo"
-                :showMyPDFViewer="showMyPDFViewer"
-                @closeMyPDFViewer="showMyPDFViewer=false"
-                embedded
-              />
             </v-col>
           </v-row>
         </v-container>
@@ -120,14 +112,21 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
+
+  <MyPDFViewer
+    v-if="showMyPDFViewer"
+    :pdfFileInfo="pdfFileInfo"
+    :showMyPDFViewer="showMyPDFViewer"
+    @closeMyPDFViewer="showMyPDFViewer=false"
+  />
 </template>
 
 <script setup lang="ts">
+import { IPDFFileInfo } from '@/composables/useTreatment';
 import MyPDFViewer from "@/dialogs/MyPDFViewer.vue";
 import { langsEnum } from '@/enumerators/enums';
 import Diagnostic from '@/interfaces/Diagnostic';
 import Treatment from "@/interfaces/Treatment";
-import { IPDFFileInfo } from '@/composables/useTreatment';
 import SicknessNatureService from '@/services/SicknessNatureService';
 import { useAppStore } from '@/stores/app';
 import { dateFormater } from '@/utilities/dateTime';
@@ -160,6 +159,9 @@ watch(() => props.TreatmentDetailsDialog, (newVal) => {
   }
 });
 
+// Computed properties that are dependencies
+const locale = computed(() => appStore.locale);
+
 const healersFullName = computed(() => {
   if (props.treatment?.healers && props.treatment.healers.length > 0) {
     return props.treatment.healers.map(h => {
@@ -169,14 +171,23 @@ const healersFullName = computed(() => {
   return "";
 });
 
-const dialogWidth = ref(800);
-const showMyPDFViewer = ref(false);
-const pdfFileInfo = ref<IPDFFileInfo>({ lang: '', fileName: '' });
+const treatmentNature = computed(() => {
+  let result: string = "";
+  if (props.treatment) {
+    const activeLang: langsEnum = Language.getActiveLang(locale.value);
+    result = SicknessNatureService.getNatureDescription(props.treatment.nature, activeLang);
+  }
+  return result;
+});
 
-const hideDialog = () => {
-  showMyPDFViewer.value = false;
-  emit('close');
-};
+const treatmentDiagnostic = computed(() => {
+  let result: string = "";
+  if (props.treatment) {
+    const activeLang: langsEnum = Language.getActiveLang(locale.value);
+    result = SicknessNatureService.getDiagnosticDescription(props.treatment.nature, props.treatment.diagnostic, activeLang);
+  }
+  return result;
+});
 
 const StartDate = computed(() => {
   let result: string = "";
@@ -207,36 +218,33 @@ const healingFrequency = computed(() => {
   return result;
 });
 
-// Protocol computed property - currently not used but kept for future use
-// const protocol = computed(() => {
-//   let result: string = "";
-//   if (props.treatment) {
-//     const activeLang: langsEnum = Language.getActiveLang(locale.value);
-//     let diagList: Diagnostic[] = SicknessNatureService.getDiagnosticList(props.treatment.nature, activeLang);
-//     result = SicknessNatureService.getProtocol(diagList, props.treatment.diagnostic);
-//   }
-//   return result;
-// });
+// Refs for PDF viewer
+const dialogWidth = ref(800);
+const showMyPDFViewer = ref(false);
+const pdfFileInfo = ref<IPDFFileInfo>({ lang: '', fileName: '' });
 
-const locale = computed(() => appStore.locale);
-
-const treatmentNature = computed(() => {
-  let result: string = "";
-  if (props.treatment) {
-    const activeLang: langsEnum = Language.getActiveLang(locale.value);
-    result = SicknessNatureService.getNatureDescription(props.treatment.nature, activeLang);
+// Methods
+function startMyPDFViewer() {
+  if (!props.treatment?.diagnostic) {
+    return;
   }
-  return result;
-});
-
-const treatmentDiagnostic = computed(() => {
-  let result: string = "";
-  if (props.treatment) {
-    const activeLang: langsEnum = Language.getActiveLang(locale.value);
-    result = SicknessNatureService.getDiagnosticDescription(props.treatment.nature, props.treatment.diagnostic, activeLang);
+  const activeLang: langsEnum = Language.getActiveLang(locale.value);
+  let diagList: Diagnostic[] = SicknessNatureService.getDiagnosticList(props.treatment.nature, activeLang);
+  const protocol = SicknessNatureService.getProtocol(diagList, props.treatment.diagnostic);
+  
+  if (!protocol) {
+    return;
   }
-  return result;
-});
+  
+  pdfFileInfo.value.lang = locale.value;
+  pdfFileInfo.value.fileName = protocol;
+  showMyPDFViewer.value = true;
+}
+
+function hideDialog() {
+  showMyPDFViewer.value = false;
+  emit('close');
+}
 </script>
 
 <style scoped>

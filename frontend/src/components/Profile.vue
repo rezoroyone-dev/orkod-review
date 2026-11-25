@@ -166,7 +166,7 @@ const passwordRules = [
   (v: string) => /[A-Z]/.test(v) || t('Password_Uppercase'),
   (v: string) => /[a-z]/.test(v) || t('Password_Lowercase'),
   (v: string) => /[0-9]/.test(v) || t('Password_Digit'),
-  (v: string) => /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(v) || t('Password_Special'),
+  (v: string) => /[!@#$%^&*()_+\-=[]\{};:,.<>?]/.test(v) || t('Password_Special'),
 ];
 
 // Check password strength for visual feedback
@@ -180,7 +180,7 @@ function getPasswordStrength(pwd: string): { color: string; value: number; text:
   if (/[A-Z]/.test(pwd)) strength++;
   if (/[a-z]/.test(pwd)) strength++;
   if (/[0-9]/.test(pwd)) strength++;
-  if (/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(pwd)) strength++;
+  if (/[!@#$%^&*()_+\-={}[\]|;:,.<>?]/.test(pwd)) strength++;
   
   if (strength <= 2) return { color: 'error', value: strength * 15, text: t('Password_Weak') };
   if (strength <= 4) return { color: 'warning', value: strength * 15, text: t('Password_Medium') };

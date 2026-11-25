@@ -5,14 +5,91 @@ import (
 	"PranicServer/database"
 	"PranicServer/export"
 	"PranicServer/logger"
+	"PranicServer/utilities"
+	"bytes"
+	"encoding/json"
+	"io"
+	"net/http"
 	"strings"
-
-	"github.com/gofiber/fiber/v3/log"
-
 	"time"
 
 	"github.com/gofiber/fiber/v3"
 )
+
+// GenerateAgendaProxy proxies the agenda generation request to ZenAgenda backend
+// with server-side Basic Auth credentials
+func GenerateAgendaProxy(c fiber.Ctx) error {
+	type QueryData struct {
+		BirthDate string `json:"birthDate"`
+		Year      int    `json:"year"`
+		Language  string `json:"language"`
+	}
+
+	var data QueryData
+	if err := c.Bind().Body(&data); err != nil {
+		logger.CatchJSONError(fiber.StatusBadRequest, c, err, "error parsing agenda request")
+		return nil
+	}
+
+	// Get ZenAgenda credentials from environment
+	params := config.GetConfigParams()
+	zenAgendaUser := params.ZenAgendaUser
+	zenAgendaPass := params.ZenAgendaPassword
+
+	if zenAgendaUser == "" || zenAgendaPass == "" {
+		logger.CatchJSONError(fiber.StatusServiceUnavailable, c, nil, "ZenAgenda credentials not configured")
+		return nil
+	}
+
+	// Forward request to ZenAgenda backend
+	// In Docker, ZenAgenda is accessible at zenAgenda:9091
+	// In local dev, it might be at localhost:9091
+	zenAgendaURL := params.ZenAgendaURL
+	if zenAgendaURL == "" {
+		zenAgendaURL = "http://zenAgenda:9091"
+	}
+
+	reqBody, err := json.Marshal(data)
+	if err != nil {
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "failed to marshal request")
+		return nil
+	}
+
+	req, err := http.NewRequest("POST", zenAgendaURL+"/api/generateAgenda", bytes.NewBuffer(reqBody))
+	if err != nil {
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "failed to create request")
+		return nil
+	}
+
+	req.Header.Set("Content-Type", "application/json")
+	req.SetBasicAuth(zenAgendaUser, zenAgendaPass)
+
+	client := &http.Client{Timeout: 60 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		logger.CatchJSONError(fiber.StatusBadGateway, c, err, "failed to reach ZenAgenda service")
+		return nil
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		logger.CatchJSONError(fiber.StatusBadGateway, c, nil, "ZenAgenda service error: "+string(body))
+		return c.Status(fiber.StatusBadGateway).JSON(fiber.Map{"error": "Agenda service error"})
+	}
+
+	// Stream the PDF response back to the client
+	pdfData, err := io.ReadAll(resp.Body)
+	if err != nil {
+		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "failed to read PDF response")
+		return nil
+	}
+
+	fileName := "agenda_" + data.BirthDate + ".pdf"
+	c.Set("Content-Type", "application/pdf")
+	c.Set("Content-Disposition", `attachment; filename="`+fileName+`"`)
+	return c.Send(pdfData)
+}
 
 // GetTreatmentsReportData returns table data for treatments report
 func GetTreatmentsReportData(c fiber.Ctx) error {
@@ -93,8 +170,8 @@ func GetTreatmentsReportData(c fiber.Ctx) error {
 		err = db.Raw(queryStr, startDate, endDate, healerID).Scan(&tableData).Error
 	}
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	} else {
 		return c.JSON(tableData)
 	}
@@ -118,8 +195,8 @@ func GetPatientsReportData(c fiber.Ctx) error {
 	var tableData []PatientsTableEntry
 	err = db.Table("persons").Select("first_name,last_name,phone").Where("persons.id NOT in (select person_id from healers)").Scan(&tableData).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	} else {
 		return c.JSON(tableData)
 	}
@@ -137,7 +214,11 @@ func ExportToExcel(c fiber.Ctx) error {
 		return nil
 	}
 
-	var filePath = config.GetDataRoot() + "/uploadedFiles/Report.xlsx"
+	root, err := config.GetDataRoot()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to get data root: " + err.Error()})
+	}
+	var filePath = root + "/uploadedFiles/Report.xlsx"
 	if err := export.CreateExcelFile(data.Cels, filePath); err != nil {
 		logger.CatchJSONError(fiber.StatusInternalServerError, c, err, "Failed to generate Excel report")
 		return nil

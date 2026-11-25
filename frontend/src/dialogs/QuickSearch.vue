@@ -45,7 +45,7 @@ const userStore = useUserStore();
 const fullNameMaxLength = ref(30);
 const requestStatus = ref('');
 const loading = ref(false);
-const model = ref<Person | null>(null);
+const model = ref<Person & { fullName: string } | null>(null);
 const query = ref('');
 const results = ref<Person[]>([]);
 

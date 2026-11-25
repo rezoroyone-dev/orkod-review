@@ -1,16 +1,18 @@
 package server
 
 import (
-	"PranicServer/config"
-	"PranicServer/logger"
-	"PranicServer/routes"
 	"os"
 	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/log"
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/recover"
+
+	"PranicServer/config"
+	"PranicServer/logger"
+	"PranicServer/routes"
 )
 
 // serverInstance holds the Fiber app for graceful shutdown
@@ -25,10 +27,30 @@ func Start(configParams *config.ParamsStruct) {
 			if e, ok := err.(*fiber.Error); ok {
 				code = e.Code
 			}
+			message := "Internal_error"
+			if code < fiber.StatusInternalServerError {
+				message = err.Error()
+			} else {
+				log.Errorf("request failed: %v", err)
+			}
 			return c.Status(code).JSON(fiber.Map{
-				"error": err.Error(),
+				"error": message,
 			})
 		},
+		// BodyLimit caps the request body at 100 MiB. Per-file validation
+		// (document: 50 MB, meditation: 50 MB, center photo: 10 MB) enforces
+		// tighter limits inside the handlers, but a global cap prevents a
+		// single request from exhausting server memory before handler checks
+		// run.
+		BodyLimit: 100 * 1024 * 1024,
+		// ReadTimeout bounds how long the server spends reading a request.
+		// Uploads that stall are cut off instead of hanging indefinitely.
+		ReadTimeout: 60 * time.Second,
+		// WriteTimeout bounds how long the server spends writing a response.
+		WriteTimeout: 60 * time.Second,
+		// IdleTimeout closes keep-alive connections that have been idle longer
+		// than this, preventing slowloris-style resource exhaustion.
+		IdleTimeout: 120 * time.Second,
 	})
 
 	// Store reference for graceful shutdown
@@ -42,7 +64,7 @@ func Start(configParams *config.ParamsStruct) {
 	// Falls back to localhost origins for local development only.
 	corsOriginsStr := os.Getenv("CORS_ALLOWED_ORIGINS")
 	if corsOriginsStr == "" {
-		corsOriginsStr = "http://localhost:8080,http://localhost:9091,http://localhost:80,http://localhost:5173,http://127.0.0.1:9091,http://127.0.0.1:8080"
+		corsOriginsStr = "https://www.orkodcenter.com,https://orkodcenter.com,http://www.orkodcenter.local:8080,http://www.orkodcenter.local:9091,http://www.orkodcenter.local:80,http://www.orkodcenter.local:5173"
 	}
 	// Fiber v3 AllowOrigins is []string
 	corsOrigins := strings.Split(corsOriginsStr, ",")
@@ -56,12 +78,39 @@ func Start(configParams *config.ParamsStruct) {
 		MaxAge:           int(12 * time.Hour / time.Second),
 	}))
 
+	// Security headers: applied to every response.
+	// CSP is deliberately conservative: Vue/Vuetify inline styles and Google Fonts
+	// are allowed; no unsafe-eval, no wildcard origins.
+	httpsEnabled := configParams.HTTPS_ENABLED == "true"
+	app.Use(func(c fiber.Ctx) error {
+		c.Set("X-Content-Type-Options", "nosniff")
+		c.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		c.Set("X-Frame-Options", "DENY")
+		c.Set("Permissions-Policy", "geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()")
+
+		if httpsEnabled {
+			c.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
+		}
+
+		csp := "default-src 'self'; " +
+			"script-src 'self' 'unsafe-inline' https://www.googletagmanager.com/; " +
+			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com/; " +
+			"font-src 'self' https://fonts.gstatic.com/; " +
+			"img-src 'self' data: https:; " +
+			"connect-src 'self' https://api.orkodcenter.com wss:; " +
+			"frame-ancestors 'none'; " +
+			"base-uri 'self'; " +
+			"form-action 'self';"
+		c.Set("Content-Security-Policy", csp)
+
+		return c.Next()
+	})
+
 	// Setup routes
 	routes.Setup(app)
 
 	// listen and serve
 	var err error
-	var httpsEnabled bool = configParams.HTTPS_ENABLED == "true"
 	if httpsEnabled {
 		// Fiber v3: ListenTLS replaced by Listen with ListenConfig
 		err = app.Listen(":"+configParams.HTTPSPort, fiber.ListenConfig{

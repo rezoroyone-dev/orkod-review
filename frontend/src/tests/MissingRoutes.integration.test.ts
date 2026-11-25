@@ -9,9 +9,9 @@ import ReportingService from '@/services/ReportingService';
 import RoleService, { Role } from '@/services/RoleService';
 import SicknessNatureService from '@/services/SicknessNatureService';
 import { useSicknessNatureStore } from '@/stores/sicknessNature';
+import { useUserStore } from '@/stores/user';
 import axios from 'axios';
 import { createPinia, setActivePinia } from 'pinia';
-import { useUserStore } from '@/stores/user';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
@@ -122,7 +122,7 @@ describe('Comprehensive Backend Coverage Integration', () => {
       usedLanguage: SMSTemplate.usedLang,
       templates: templates
     };
-    await SMSTemplate.saveAllTemplates(response, adminUser);
+    await SMSTemplate.saveAllTemplates(adminUser, response);
   });
 
   it('should handle Document Upload and Management', async () => {

@@ -30,8 +30,8 @@ func init() {
 	db = database.GetConnection()
 
 	if db == nil {
-		log.Error("ERROR: Can not acess database, please try again later")
-		return
+		log.Error("FATAL: Cannot access database, exiting")
+		os.Exit(1)
 	}
 
 	// Check if database migration should be enabled
@@ -93,6 +93,9 @@ func main() {
 
 	// Cancel context to stop background tasks
 	cancel()
+
+	// Stop auth cache cleanup goroutine
+	auth.StopCacheCleanup()
 
 	// Give outstanding requests time to complete
 	time.Sleep(2 * time.Second)

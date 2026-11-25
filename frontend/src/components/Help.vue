@@ -56,7 +56,7 @@ const centersData: HelpItem[] = [
     body: `TBI’s 5 Best: SF Mocktails to Finish Dry January Strong TBI’s 5 Best: SF Mocktails to Finish Dry January Strong\n        TBI’s 5 Best: SF Mocktails to Finish Dry January Strong\n        `,
   },
   {
-    title: "Change your Pranic Healing App language settings",
+    title: "Change your Divine Healing App language settings",
     body: ` `,
   },
   {

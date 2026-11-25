@@ -18,6 +18,11 @@ func MigrateDB(db *gorm.DB) {
 
 	if dropAllTables {
 		db.Migrator().DropTable(
+			&models.Doctor{},
+			&models.Review{},
+			&models.HealerSpecialty{},
+			&models.Donation{},
+			&models.Setting{},
 			&models.DocumentTag{},
 			&models.NotificationLog{},
 			&models.EmailTemplate{},
@@ -97,6 +102,13 @@ func MigrateDB(db *gorm.DB) {
 		db.Migrator().AddColumn(&models.SuperUser{}, "password_reset_expiry")
 	}
 
+	// Ensure is_active column exists and backfill existing users as active
+	if db.Migrator().HasTable(&models.SuperUser{}) && !db.Migrator().HasColumn(&models.SuperUser{}, "is_active") {
+		db.Migrator().AddColumn(&models.SuperUser{}, "is_active")
+		// Backfill: all existing users should be active
+		db.Exec("UPDATE super_users SET is_active = true WHERE is_active = false OR is_active IS NULL")
+	}
+
 	db.AutoMigrate(&models.SuperUser{})
 	db.AutoMigrate(&models.Healer{})
 	db.AutoMigrate(&models.HealerAvailability{})
@@ -120,6 +132,15 @@ func MigrateDB(db *gorm.DB) {
 	db.AutoMigrate(&models.NotificationLog{})
 	db.AutoMigrate(&models.EmailTemplate{})
 	db.AutoMigrate(&models.DocumentTag{})
+
+	// Public-site models (specialty booking, doctor directory, reviews,
+	// donations and global settings). Doctor has a foreign key to Person, which
+	// is migrated above.
+	db.AutoMigrate(&models.Setting{})
+	db.AutoMigrate(&models.Doctor{})
+	db.AutoMigrate(&models.Review{})
+	db.AutoMigrate(&models.Donation{})
+	db.AutoMigrate(&models.HealerSpecialty{})
 }
 
 // CleanupAuditLogs removes audit logs older than 2 years

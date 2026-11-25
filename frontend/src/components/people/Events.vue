@@ -45,7 +45,7 @@ import SchedulerService from '@/services/SchedulerService';
 import { useAppStore } from '@/stores/app';
 import { useUserStore } from '@/stores/user';
 import { dateFormater } from '@/utilities/dateTime';
-import { format, addYears } from 'date-fns';
+import { addYears, format } from 'date-fns';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -100,7 +100,7 @@ async function updateEventsList() {
         events.value = await SchedulerService.getFutureSchedules( personID, startRange, endRange);
     }
   } catch (error) {
-    showMsgBox("Error", error)
+    showMsgBox("Error", String(error))
   } finally { loading.value = false }
 }
 

@@ -41,4 +41,20 @@ export default class HealerService {
       }
     }
   }
+
+  public static async getHealerSpecialties(healerID: number): Promise<string[]> {
+    if (healerID <= 0) {
+      throw new Error("ERROR: HealerID can not be -1 or undefined=> " + healerID);
+    }
+    const response = await apiClient.get("/getHealerSpecialties/" + healerID);
+    return response.data ?? [];
+  }
+
+  public static async saveHealerSpecialties(healerID: number, specialties: string[]): Promise<string[]> {
+    if (healerID <= 0) {
+      throw new Error("ERROR: HealerID can not be -1 or undefined=> " + healerID);
+    }
+    const response = await apiClient.post("/saveHealerSpecialties/" + healerID, { specialties });
+    return response.data ?? [];
+  }
 }

@@ -49,20 +49,34 @@ func cleanupPermissionCache() {
 	}
 }
 
+// stopCleanup can be used to stop the cache cleanup goroutine on shutdown
+var stopCleanup chan struct{}
+
 func init() {
 	// Initialize database connection
 	if db == nil {
 		db = database.GetConnection()
 	}
 
-	// Start periodic cache cleanup every 10 minutes
+	// Start periodic cache cleanup every 10 minutes with cancellation support
+	stopCleanup = make(chan struct{})
 	go func() {
 		ticker := time.NewTicker(10 * time.Minute)
 		defer ticker.Stop()
-		for range ticker.C {
-			cleanupPermissionCache()
+		for {
+			select {
+			case <-ticker.C:
+				cleanupPermissionCache()
+			case <-stopCleanup:
+				return
+			}
 		}
 	}()
+}
+
+// StopCacheCleanup stops the background cache cleanup goroutine
+func StopCacheCleanup() {
+	close(stopCleanup)
 }
 
 // Result   struct
@@ -304,11 +318,52 @@ func PermissionMiddleware(permission string) fiber.Handler {
 	}
 }
 
-// getJWTSecret returns the JWT signing secret from environment variable
+// getJWTSecret returns the JWT signing secret from environment variable.
+//
+// Startup behaviour depends on JWT_SECRET_MODE:
+//   "prod" (default) — the secret must be present, at least 32 bytes, and
+//     not one of the known placeholder values. Startup fails otherwise.
+//   "dev"           — a 32-byte random secret is generated at startup and
+//     logged once. This is only safe for local development; never use in
+//     production.
+//   "test"          — a deterministic 32-byte test secret is used so unit
+//     tests can create and validate tokens without environment setup.
 func getJWTSecret() []byte {
 	secret := os.Getenv("JWT_SECRET")
+	mode := strings.ToLower(os.Getenv("JWT_SECRET_MODE"))
+	if mode == "" {
+		mode = "prod"
+	}
+
+	if mode == "test" {
+		return []byte("test-secret-32-bytes-long-for-unit-tests!!")
+	}
+
+	if mode == "dev" {
+		if secret == "" {
+			// Generate a 32-byte random secret for local development only.
+			// This is logged once at startup and never persisted.
+			b := make([]byte, 32)
+			if _, err := rand.Read(b); err != nil {
+				log.Fatal("FATAL: failed to generate development JWT secret:", err)
+			}
+			secret = base64.StdEncoding.EncodeToString(b)
+			log.Warn("JWT_SECRET not set — generated a temporary development secret. " +
+				"Set JWT_SECRET in production.")
+		}
+		return []byte(secret)
+	}
+
+	// prod mode
 	if secret == "" {
 		log.Fatal("FATAL: JWT_SECRET environment variable is not set. Server cannot start without a secure JWT secret.")
+	}
+	if len(secret) < 32 {
+		log.Fatal("FATAL: JWT_SECRET must be at least 32 bytes. Generate a secure random secret.")
+	}
+	// Reject known placeholder values
+	if secret == "change-this-to-a-long-random-256-bit-secret-in-production" || secret == "generate-a-random-256-bit-secret-here" {
+		log.Fatal("FATAL: JWT_SECRET is set to a placeholder value. Generate a secure random secret for production.")
 	}
 	return []byte(secret)
 }
@@ -318,14 +373,19 @@ func CreateJWTToken(user *models.SuperUser) (string, error) {
 	token := jwt.New(jwt.SigningMethodHS256)
 	claims := token.Claims.(jwt.MapClaims)
 	claims["username"] = user.UserName
+	claims["user_id"] = user.ID
 	claims["exp"] = time.Now().Add(time.Hour * 24).Unix()
+	claims["iat"] = time.Now().Unix()
 
 	return token.SignedString(getJWTSecret())
 }
 
-// ValidateJWTToken validates a JWT token
+// ValidateJWTToken validates a JWT token and ensures the user still exists
 func ValidateJWTToken(tokenString string) (*models.SuperUser, error) {
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, errors.New("unexpected signing method")
+		}
 		return getJWTSecret(), nil
 	})
 
@@ -333,14 +393,32 @@ func ValidateJWTToken(tokenString string) (*models.SuperUser, error) {
 		return nil, err
 	}
 
-	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-		username := claims["username"].(string)
-		var superUser models.SuperUser
-		db.Where("user_name = ?", username).First(&superUser)
-		return &superUser, nil
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok || !token.Valid {
+		return nil, errors.New("invalid token")
 	}
 
-	return nil, err
+	username, ok := claims["username"].(string)
+	if !ok || username == "" {
+		return nil, errors.New("invalid token: missing username claim")
+	}
+
+	var superUser models.SuperUser
+	if db == nil {
+		return nil, errors.New("database unavailable")
+	}
+	if err := db.Where("user_name = ?", username).First(&superUser).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errors.New("user no longer exists")
+		}
+		return nil, errors.New("failed to validate user")
+	}
+
+	if !superUser.IsActive {
+		return nil, errors.New("user account is disabled")
+	}
+
+	return &superUser, nil
 }
 
 // Authenticate checks username/password and returns JWT + Refresh Token
@@ -384,11 +462,16 @@ func Authenticate(c fiber.Ctx) error {
 
 	// Check if 2FA is enabled and required
 	if superUser.TOTPEnabled {
-		// Return partial authentication response indicating 2FA is required
+		// Return a short-lived partial auth token instead of exposing userId directly
+		partialToken, err := CreatePartial2FAToken(&superUser)
+		if err != nil {
+			log.Debug("Error creating partial 2FA token:", err)
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to process 2FA"})
+		}
 		return c.JSON(fiber.Map{
-			"requires2FA": true,
-			"message":     "Two-factor authentication required",
-			"userId":      superUser.ID,
+			"requires2FA":  true,
+			"message":      "Two-factor authentication required",
+			"partialToken": partialToken,
 		})
 	}
 
@@ -433,6 +516,47 @@ func GenerateRefreshToken() (string, error) {
 	return base64.URLEncoding.EncodeToString(b), nil
 }
 
+// CreatePartial2FAToken creates a short-lived token for the 2FA verification step.
+// This avoids exposing the raw userId to the client.
+func CreatePartial2FAToken(user *models.SuperUser) (string, error) {
+	token := jwt.New(jwt.SigningMethodHS256)
+	claims := token.Claims.(jwt.MapClaims)
+	claims["user_id"] = user.ID
+	claims["purpose"] = "2fa_partial"
+	claims["exp"] = time.Now().Add(5 * time.Minute).Unix() // 5 min expiry
+	return token.SignedString(getJWTSecret())
+}
+
+// ValidatePartial2FAToken validates the partial 2FA token and returns the user ID
+func ValidatePartial2FAToken(tokenString string) (uint32, error) {
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, errors.New("unexpected signing method")
+		}
+		return getJWTSecret(), nil
+	})
+	if err != nil {
+		return 0, err
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok || !token.Valid {
+		return 0, errors.New("invalid partial token")
+	}
+
+	purpose, ok := claims["purpose"].(string)
+	if !ok || purpose != "2fa_partial" {
+		return 0, errors.New("invalid token purpose")
+	}
+
+	userIDFloat, ok := claims["user_id"].(float64)
+	if !ok {
+		return 0, errors.New("invalid user_id claim")
+	}
+
+	return uint32(userIDFloat), nil
+}
+
 // RefreshToken handles token refresh requests
 func RefreshToken(c fiber.Ctx) error {
 	type RefreshRequest struct {
@@ -463,9 +587,14 @@ func RefreshToken(c fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create token"})
 	}
 
-	// Optionally rotate refresh token here for extra security
-	// newRefreshToken, _ := GenerateRefreshToken()
-	// db.Model(&superUser).Update("refresh_token", newRefreshToken)
+	// Rotate refresh token for extra security
+	newRefreshToken, err := GenerateRefreshToken()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to rotate refresh token"})
+	}
+	if err := db.Model(&superUser).Update("refresh_token", newRefreshToken).Error; err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to save refresh token"})
+	}
 
-	return c.JSON(fiber.Map{"token": token})
+	return c.JSON(fiber.Map{"token": token, "refreshToken": newRefreshToken})
 }

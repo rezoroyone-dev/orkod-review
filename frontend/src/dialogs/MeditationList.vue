@@ -64,7 +64,7 @@ const { msgBox, showMsgBox, closeMsgBox } = useMessageBox();
 
 const meditations = ref<Meditation[]>([]);
 
-const selectedMeditations = computed({
+const selectedMeditations = computed<Meditation[]>({
   get: () => {
     let meds: Meditation[] = eventsPopUpStore.meditations;
     if (meds == undefined || meds.length == 0) {
@@ -74,7 +74,7 @@ const selectedMeditations = computed({
       // If item is just an ID (number)
       if (typeof item === 'number') {
         const fullMed = meditations.value.find(m => m.id === item);
-        return fullMed || { id: item, name: '', path: '', comment: '' };
+        return fullMed || new Meditation({ id: item, name: '', path: '', comment: '' });
       }
       
       const meditationComment = item.comment || "";
@@ -83,14 +83,7 @@ const selectedMeditations = computed({
   },
   set: (newMeditations: Meditation[]) => {
     if (newMeditations != undefined) {
-      // Map any IDs back to objects if needed
-      const objects = newMeditations.map(item => {
-        if (typeof item === 'number') {
-          return meditations.value.find(m => m.id === item) || { id: item, name: '', path: '', comment: '' };
-        }
-        return item;
-      });
-      eventsPopUpStore.setMeditations(objects);
+      eventsPopUpStore.setMeditations(newMeditations);
     } else {
       eventsPopUpStore.clearMeditations();
     }
@@ -100,9 +93,9 @@ const selectedMeditations = computed({
 const remove = (item: Meditation) => {
   const index = getIndexOfArrayObject(selectedMeditations.value, item);
   if (index != -1) {
-    const updatedMeditations = [...selectedMeditations.value];
-    updatedMeditations.splice(index, 1);
-    selectedMeditations.value = updatedMeditations; // Trigger setter
+    const updated = [...selectedMeditations.value];
+    updated.splice(index, 1);
+    selectedMeditations.value = updated;
   }
 };
 
@@ -112,7 +105,7 @@ onMounted(async () => {
         meditations.value = await MeditationService.getAllMeditations();
     }
   } catch (error: unknown) {
-    showMsgBox("Error collecting all meditations information", error);
+    showMsgBox("Error collecting all meditations information", String(error));
   }
 });
 
@@ -121,7 +114,7 @@ watch(() => userStore.superUser, async (newUser) => {
         try {
             meditations.value = await MeditationService.getAllMeditations();
         } catch (error: unknown) {
-            showMsgBox("Error collecting all meditations information", error);
+            showMsgBox("Error collecting all meditations information", String(error));
         }
     }
 }, { deep: true });

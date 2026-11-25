@@ -5,10 +5,10 @@ import UserService from '@/services/UserService';
 import SuperUser from '@/interfaces/SuperUser';
 import { useUserStore } from '@/stores/user';
 import { getAdminUser } from './testAuth';
+import { TEST_ADMIN_USERNAME } from './testCredentials';
 
 describe('Authentication Integration Flow', () => {
-  // Real credentials from your .env
-  const adminCreds: SuperUser = { userName: 'admin', passWord: 'R8g9f6T@21/N' };
+  const adminCreds: SuperUser = { userName: TEST_ADMIN_USERNAME };
 
   beforeEach(() => {
     setActivePinia(createPinia());

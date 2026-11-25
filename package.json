@@ -1,0 +1,27 @@
+{
+  "name": "pranichealing",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "dependencies": {
+    "three": "^0.186.0"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/mtc5561710/pranichealingbackend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://gitlab.com/mtc5561710/pranichealingbackend/issues"
+  },
+  "homepage": "https://gitlab.com/mtc5561710/pranichealingbackend#readme"
+}

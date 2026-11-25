@@ -3,6 +3,7 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"PranicServer/utilities"
 	"time"
 
 	"github.com/gofiber/fiber/v3/log"
@@ -35,7 +36,7 @@ func CreateRecurringSchedule(c fiber.Ctx) error {
 
 	var req models.Schedule
 	if err := c.Bind().Body(&req); err != nil {
-		log.Debugf("CreateRecurringSchedule BodyParser error: %v, Body: %s", err, string(c.Body()))
+		log.Debugf("CreateRecurringSchedule BodyParser error: %v", err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "error parsing recurring schedule: " + err.Error()})
 	}
 
@@ -141,7 +142,7 @@ func CreateRecurringSchedule(c fiber.Ctx) error {
 		// Update group ID on the occurrence
 		if err := tx.Model(&occ).Update("recurrence_group_id", groupID).Error; err != nil {
 			tx.Rollback()
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error setting group id: " + err.Error()})
+			return utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
 		}
 		occ.RecurrenceGroupID = groupID
 
@@ -184,7 +185,7 @@ func CreateRecurringSchedule(c fiber.Ctx) error {
 
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "error committing recurring schedules: " + err.Error()})
+		return utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
 	}
 
 	// Return summary

@@ -182,8 +182,7 @@ import Healer from '@/models/Healer';
 import Meditation from '@/models/Meditation';
 import SchedulerService from '@/services/SchedulerService';
 import { useAppStore } from '@/stores/app';
-import { useEventsPopUpStore } from "@/stores/eventsPopUp";
-import { useUserStore } from '@/stores/user';
+import { useEventsPopUpStore } from '@/stores/eventsPopUp';
 import { dateFormater } from "@/utilities/dateTime";
 import { format, isAfter, isValid, parse } from 'date-fns';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -200,12 +199,11 @@ const emit = defineEmits(['closeEventPopUp', 'update:show']);
 const { t } = useI18n();
 const appStore = useAppStore();
 const eventsPopUpStore = useEventsPopUpStore();
-const userStore = useUserStore();
 const { msgBox, showMsgBox, closeMsgBox } = useMessageBox();
 
 const activeTab = ref(0);
 
-const titleRules = [((value: string) => (!!value && value.length > 0)) || t('Field_Required')];
+const titleRules = [(value: string) => (!!value && value.length > 0) || t('Field_Required')];
 const modalStartDate = ref(false);
 const modalEndDate = ref(false);
 const modalRecurrenceEndDate = ref(false);

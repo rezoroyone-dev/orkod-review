@@ -8,13 +8,14 @@ type SuperUser struct {
 	UserName     string `json:"userName"      gorm:"column:user_name;uniqueIndex"`
 	PassWord     string `json:"passWord,omitempty" gorm:"column:pass_word"`
 	RefreshToken string `json:"refreshToken"  gorm:"column:refresh_token"`
+	IsActive     bool   `json:"isActive"      gorm:"column:is_active;not null;default:true"`
 	Roles        []Role `json:"roles"         gorm:"many2many:user_roles"`
 	PersonID     uint32 `json:"personID"      gorm:"column:person_id;index"`
 	Person       Person `json:"person"`
 
 	// Two-Factor Authentication
-	TOTPSecret     string `json:"totpSecret"     gorm:"column:totp_secret"`          // TOTP secret key
-	TOTPEnabled    bool   `json:"totpEnabled"    gorm:"column:totp_enabled;default:false"` // Whether 2FA is enabled
+	TOTPSecret     string     `json:"totpSecret"     gorm:"column:totp_secret"`                       // TOTP secret key
+	TOTPEnabled    bool       `json:"totpEnabled"    gorm:"column:totp_enabled;default:false"`        // Whether 2FA is enabled
 	TOTPVerifiedAt *time.Time `json:"totpVerifiedAt" gorm:"column:totp_verified_at;type:timestamptz"` // When 2FA was verified
 
 	// Password Reset

@@ -13,9 +13,8 @@
  */
 import SuperUser from '@/interfaces/SuperUser';
 import SuperUserService from '@/services/SuperUserService';
+import { hasTestAdminCredentials, TEST_ADMIN_PASSWORD, TEST_ADMIN_USERNAME } from './testCredentials';
 
-const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = 'R8g9f6T@21/N';
 const MAX_RETRIES = 10;
 const BASE_DELAY_MS = 2000; // 2s base, doubles each retry: 2, 4, 8, 16, 32, 64s
 
@@ -25,6 +24,11 @@ const BASE_DELAY_MS = 2000; // 2s base, doubles each retry: 2, 4, 8, 16, 32, 64s
  * Skips gracefully if backend is not available (network error).
  */
 export async function getAdminUser(): Promise<SuperUser | undefined> {
+  if (!hasTestAdminCredentials()) {
+    console.warn('[testAuth] TEST_ADMIN_PASSWORD is not set; skipping authenticated integration tests.');
+    return undefined;
+  }
+
   // Use environment variable if available, fallback to localhost
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:9091';
   process.env.VITE_API_URL = apiUrl;
@@ -33,7 +37,7 @@ export async function getAdminUser(): Promise<SuperUser | undefined> {
 
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     try {
-      const user = await SuperUserService.authenticate(ADMIN_USERNAME, ADMIN_PASSWORD);
+      const user = await SuperUserService.authenticate(TEST_ADMIN_USERNAME, TEST_ADMIN_PASSWORD);
       return user;
     } catch (err: any) {
       lastError = err;

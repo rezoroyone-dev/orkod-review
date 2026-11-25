@@ -42,6 +42,14 @@ export default {
   },
 
   /**
+   * Check if email exists for patient portal
+   */
+  async checkEmail(email: string): Promise<{ exists: boolean }> {
+    const response = await api.post<{ exists: boolean }>('/patient/check-email', { email });
+    return response.data;
+  },
+
+  /**
    * Login as a patient
    */
   async login(email: string, password: string): Promise<PatientLoginResponse> {

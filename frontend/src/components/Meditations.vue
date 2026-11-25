@@ -78,7 +78,7 @@
         <br><br>
         <v-data-table :headers="headers" :items="meditations" :search="search">
           <template v-slot:[`item.name`]="props">
-            <v-chip v-if="props.item.medType == 0" :href="props.item.path" target="_blank" light> {{props.item.name}}</v-chip>
+            <v-chip v-if="props.item.medType == 0" :href="props.item.path" target="_blank" rel="noopener noreferrer" light> {{props.item.name}}</v-chip>
             <v-chip v-if="props.item.medType != 0" light> {{props.item.name}}</v-chip>
           </template>
 
@@ -180,7 +180,7 @@ const headers = [
 
 // Methods
 const confirmDeletion = (item: Meditation) => {
-  showConfirmDialog("Confirmation", t('ARE_YOU_SURE_DELETE').toString(), deleteMeditation,item);
+  showConfirmDialog("Confirmation", t('ARE_YOU_SURE_DELETE').toString(), () => deleteMeditation(item), null);
 };
 
 const deleteMeditation = async (item: Meditation) => {

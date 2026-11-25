@@ -3,8 +3,8 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"PranicServer/utilities"
 	"errors"
-	"fmt"
 
 	"github.com/gofiber/fiber/v3/log"
 
@@ -34,23 +34,23 @@ func DeleteHealer(c fiber.Ctx) error {
 	err := db.Where("id = ?", id).First(&healer).Error
 
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	// check first for any relatioed table entries before delete
 	ok, err := okToDeleteHealer(db, healer)
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	if ok {
 		err = db.Where("id = ?", id).Delete(&healer).Error
 
 		if err != nil {
-			log.Debug(err)
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+			utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+			return nil
 		}
 	} else {
 		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": "SQL error,Failed to delete healer as it has other related entries in other tables"})
@@ -93,9 +93,8 @@ func CreateHealer(c fiber.Ctx) error {
 	}
 
 	if err := db.Create(&newHealer).Error; err != nil {
-		log.Debug(err)
-		fmt.Println("error storing healer data in Database: ", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "ERROR: storing healer data in Database:" + err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	var createdHealer result
 
@@ -103,8 +102,8 @@ func CreateHealer(c fiber.Ctx) error {
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", newHealer.ID).Scan(&createdHealer).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	return c.JSON(createdHealer)
 }
@@ -129,8 +128,8 @@ func GetHealer(c fiber.Ctx) error {
 	joinStatment := "INNER JOIN healers on healers.person_id = persons.id"
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Where("healers.id = ?", userInfo.ID).Scan(&healer).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	return c.JSON(healer)
 }
@@ -161,8 +160,8 @@ func GetAllHealers(c fiber.Ctx) error {
 	var results []result
 	err := db.Table("persons").Select(selectStatment).Joins(joinStatment).Order("healers.id DESC").Limit(limit).Offset(offset).Scan(&results).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	return c.JSON(fiber.Map{
 		"data":  results,
@@ -198,8 +197,8 @@ func FindHealers(c fiber.Ctx) error {
 	var results []result
 
 	if err := db.Table("persons").Select("healers.id as id, healers.level, persons.id as person_id,persons.first_name,persons.last_name,persons.phone").Joins("inner join healers on healers.person_id = persons.id").Where("first_name ILIKE ?", query).Or("last_name ILIKE ?", query).Scan(&results).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 	return c.JSON(results)
 }

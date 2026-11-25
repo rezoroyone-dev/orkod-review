@@ -1,4 +1,4 @@
-import { ModeEnum } from '@/enumerators/ModeEnum';
+import { TreatmentStatusEnum } from '@/enumerators/TreatmentStatusEnum';
 
 import Healer from '@/models/Healer';
 
@@ -6,7 +6,7 @@ export default interface Treatment {
   id?: number | undefined;
   personID?: number;
   nature?: number;
-  mode?: ModeEnum.Mode;
+  mode?: number;
   healers?: Healer[];
   healingFrequency?: string;
   protocol?: string;
@@ -14,7 +14,7 @@ export default interface Treatment {
   payed?: number;
   startDate?: string;
   startTime?: string;
-  status?: string;
+  status?: TreatmentStatusEnum.Status;
   totalCost?: number;
   comment?: string;
 }
@@ -26,7 +26,9 @@ export interface ICanvasSize {
 }
 
 export interface IPDFFileInfo {
-  url: string;
-  pageNumber: number;
-  numPages: number;
+  url?: string;
+  pageNumber?: number;
+  numPages?: number;
+  lang: string;
+  fileName: string;
 }

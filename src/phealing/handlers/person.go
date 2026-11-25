@@ -3,6 +3,7 @@ package handlers
 import (
 	"PranicServer/database"
 	"PranicServer/models"
+	"PranicServer/utilities"
 	"errors"
 
 	"github.com/gofiber/fiber/v3/log"
@@ -23,14 +24,14 @@ func DeletePerson(c fiber.Ctx) error {
 	var person models.Person
 	err := db.Where("id = ?", id).First(&person).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	ok, err := okToDelete(db, person)
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	if ok {
@@ -88,8 +89,8 @@ func UpdatePerson(c fiber.Ctx) error {
 	id := c.Params("id")
 
 	if err := db.Where("id = ?", id).First(&person).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 
 	if err := c.Bind().Body(&person); err != nil {
@@ -106,8 +107,8 @@ func UpdatePerson(c fiber.Ctx) error {
 
 	err := db.Where("first_name ILIKE ? AND last_name ILIKE ? AND id != ?", firstName, lastName, id).First(&existingPerson).Error
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		log.Debug(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 
 	if existingPerson.ID > 0 {
@@ -118,8 +119,8 @@ func UpdatePerson(c fiber.Ctx) error {
 
 	err = db.Save(&person).Error
 	if err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
+		return nil
 	}
 
 	return c.JSON(person)
@@ -149,8 +150,8 @@ func CreatePerson(c fiber.Ctx) error {
 
 	err := db.Model(&models.Person{}).Where("first_name ILIKE ? AND last_name ILIKE ?", firstName, lastName).First(&existingPerson).Error
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		log.Debug(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 
 	if existingPerson.ID > 0 {
@@ -160,10 +161,8 @@ func CreatePerson(c fiber.Ctx) error {
 	}
 
 	if creationError := db.Create(&person).Error; creationError != nil {
-		log.Debug(creationError)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "ERROR: storing person data in Database:" + creationError.Error(),
-		})
+		utilities.RespondDBError(c, creationError, fiber.StatusBadRequest)
+		return nil
 	}
 	return c.JSON(person)
 }
@@ -180,8 +179,8 @@ func GetPerson(c fiber.Ctx) error {
 	id := c.Params("id")
 	var person models.Person
 	if err := db.Where("id = ?", id).First(&person).Error; err != nil {
-		log.Debug("Error fetching person:", err)
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusNotFound)
+		return nil
 	}
 	return c.JSON(person)
 }
@@ -209,8 +208,8 @@ func GetPersons(c fiber.Ctx) error {
 	var total int64
 	db.Model(&models.Person{}).Count(&total)
 	if err := db.Limit(limit).Offset(offset).Find(&persons).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 	return c.JSON(fiber.Map{
 		"data":  persons,
@@ -248,8 +247,8 @@ func Search(c fiber.Ctx) error {
 	query := queryInfo.Query + "%"
 	var persons []models.Person
 	if err := db.Where("first_name ILIKE ?", query).Or("last_name ILIKE ?", query).Find(&persons).Error; err != nil {
-		log.Debug(err)
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		utilities.RespondDBError(c, err, fiber.StatusBadRequest)
+		return nil
 	}
 	return c.JSON(persons)
 }

@@ -25,6 +25,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
+import apiClient from '@/plugins/axios';
 
 const birthDate = ref('');
 const year = ref(new Date().getFullYear());
@@ -32,42 +33,22 @@ const language = ref('en');
 const loading = ref(false);
 const error = ref('');
 
-// Use relative path (empty string) in production, localhost for dev
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL !== undefined 
-  ? import.meta.env.VITE_API_BASE_URL 
-  : 'http://localhost:9091';
-const apiUsername = import.meta.env.VITE_API_USERNAME || 'asheq';
-const apiPassword = import.meta.env.VITE_API_PASSWORD || '/Jamal@Nabby/';
-
-function getAuthHeader() {
-  const credentials = btoa(`${apiUsername}:${apiPassword}`);
-  return `Basic ${credentials}`;
-}
-
-// Convert date from YYYY-MM-DD (HTML5 input) to dd-MM-YYYY (backend format)
-function convertDateFormat(dateStr: string): string {
-  const [year, month, day] = dateStr.split('-');
-  console.log(`Converted date: ${day}-${month}-${year}`);
-  return `${day}-${month}-${year}`;
-}
+// Use relative path through Caddy proxy for ORKO backend
+const apiBaseUrl = '/api';
 
 async function onSubmit() {
   error.value = '';
   loading.value = true;
   try {
-    // Convert date format before sending
-    //const formattedDate = convertDateFormat(birthDate.value);
-    
-    const response = await fetch(`${apiBaseUrl}/api/generateAgenda`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': getAuthHeader()
-      },
-      body: JSON.stringify({ birthDate: birthDate.value, year: year.value, language: language.value })
+    const response = await apiClient.post(`${apiBaseUrl}/zenAgenda/generateAgenda`, {
+      birthDate: birthDate.value,
+      year: year.value,
+      language: language.value
+    }, {
+      responseType: 'blob'
     });
-    if (!response.ok) throw new Error('Failed to generate agenda');
-    const blob = await response.blob();
+    
+    const blob = response.data;
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -77,7 +58,15 @@ async function onSubmit() {
     a.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
-    error.value = e.message || 'Unknown error';
+    if (e.response?.status === 401) {
+      error.value = 'Authentication required. Please log in.';
+    } else if (e.response?.status === 403) {
+      error.value = 'Access denied.';
+    } else if (e.response?.status === 503) {
+      error.value = 'Agenda service temporarily unavailable.';
+    } else {
+      error.value = e.message || 'Unknown error';
+    }
   } finally {
     loading.value = false;
   }
