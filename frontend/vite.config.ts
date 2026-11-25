@@ -49,6 +49,12 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: [
+          '**/images/nature/_originals/**',
+          '**/images/nature/01-orkod-home-hero-waterfall-lotus-garden.png',
+          '**/images/nature/02-orkod-book-section-pond-golden-hour.png',
+          '**/images/nature/03-orkod-supporting-botanical-waves.png',
+        ],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/api\./i,
