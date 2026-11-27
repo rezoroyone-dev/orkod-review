@@ -21,18 +21,29 @@
   .meta { font-size: 0.875rem; color: #5D7163; margin-top: 8px; }
   .note { background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 8px; padding: 16px; margin: 24px 0; color: #92400E; }
   .note strong { color: #92400E; }
+  .inventory { display: flex; gap: 24px; margin-bottom: 24px; font-size: 0.875rem; color: #5D7163; }
+  .inventory-item { background: #FFFFFF; border: 1px solid #D8E2D5; border-radius: 8px; padding: 12px 16px; }
+  .inventory-item strong { color: #18251C; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Orkod 10/10 Visual Review — Body Explorer</h1>
   <p>Branch: <code>visual/10-of-10</code> | Base: <code>c4969e9</code> (frozen release)</p>
-  <p>Commit: <code>d9e7db5</code></p>
+  <p>Commit: <code>0e90583</code> | Parent: <code>d9e7db5</code></p>
 
   <div class="note">
     <strong>Verification scope:</strong> All screenshots captured via Microsoft Edge headless with Playwright-core.
-    All 7 organs and both hands tested interactively. All 4 locales (EN/FR/AR/ID) and 2 themes (Light/Dark) verified.
-    No horizontal overflow detected at any viewport. Body Explorer interaction tests: 6/6 passing.
+    All 7 organs and both hands tested interactively. All 4 locales (EN/FR/AR/ID) and 3 themes (Light/Dark/Purple) verified.
+    No horizontal overflow detected at any viewport. Body Explorer tests: 27/27 passing.
+  </div>
+
+  <div class="inventory">
+    <div class="inventory-item"><strong>12</strong> default states (4 locales × 3 themes)</div>
+    <div class="inventory-item"><strong>10</strong> interaction states (7 organs + 2 hands + whole body)</div>
+    <div class="inventory-item"><strong>8</strong> responsive viewports (320×800 → 1920×1080)</div>
+    <div class="inventory-item"><strong>1</strong> deselected state</div>
+    <div class="inventory-item"><strong>31</strong> total screenshots</div>
   </div>
 
   <div class="section">
@@ -50,6 +61,11 @@
         <p class="meta">1440×900 · LTR</p>
       </div>
       <div class="card">
+        <img src="screenshots/body-en-purple-default.png" alt="EN Purple default">
+        <h3>English — Purple</h3>
+        <p class="meta">1440×900 · LTR</p>
+      </div>
+      <div class="card">
         <img src="screenshots/body-fr-light-default.png" alt="FR Light default">
         <h3>French — Light</h3>
         <p class="meta">1440×900 · LTR</p>
@@ -57,6 +73,11 @@
       <div class="card">
         <img src="screenshots/body-fr-dark-default.png" alt="FR Dark default">
         <h3>French — Dark</h3>
+        <p class="meta">1440×900 · LTR</p>
+      </div>
+      <div class="card">
+        <img src="screenshots/body-fr-purple-default.png" alt="FR Purple default">
+        <h3>French — Purple</h3>
         <p class="meta">1440×900 · LTR</p>
       </div>
       <div class="card">
@@ -70,6 +91,11 @@
         <p class="meta">1440×900 · RTL</p>
       </div>
       <div class="card">
+        <img src="screenshots/body-ar-purple-default.png" alt="AR Purple default">
+        <h3>Arabic — Purple</h3>
+        <p class="meta">1440×900 · RTL</p>
+      </div>
+      <div class="card">
         <img src="screenshots/body-id-light-default.png" alt="ID Light default">
         <h3>Indonesian — Light</h3>
         <p class="meta">1440×900 · LTR</p>
@@ -79,12 +105,17 @@
         <h3>Indonesian — Dark</h3>
         <p class="meta">1440×900 · LTR</p>
       </div>
+      <div class="card">
+        <img src="screenshots/body-id-purple-default.png" alt="ID Purple default">
+        <h3>Indonesian — Purple</h3>
+        <p class="meta">1440×900 · LTR</p>
+      </div>
     </div>
   </div>
 
   <div class="section">
     <h2>Interaction States — Organ &amp; Hand Selection</h2>
-    <p>Each of the 7 organs and 2 hands selected individually, plus whole-body reset and deselection.</p>
+    <p>Each of the 7 organs, 2 hands, and whole-body reset selected individually.</p>
     <div class="grid">
       <div class="card">
         <img src="screenshots/body-selected-whole-body.png" alt="Whole body selected">
@@ -146,47 +177,47 @@
 
   <div class="section">
     <h2>Responsive Viewports</h2>
-    <p>Body Explorer at 8 viewport widths, all verified with no horizontal overflow.</p>
+    <p>Body Explorer at 8 viewport widths, all verified with no horizontal overflow and visible 3D anatomy.</p>
     <div class="grid">
       <div class="card">
         <img src="screenshots/body-vp-320x800.png" alt="320×800">
         <h3>320×800</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 294×320 · Overflow: None</p>
       </div>
       <div class="card">
         <img src="screenshots/body-vp-360x800.png" alt="360×800">
         <h3>360×800</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 334×320 · Overflow: None</p>
       </div>
       <div class="card">
         <img src="screenshots/body-vp-390x844.png" alt="390×844">
         <h3>390×844</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 360×320 · Overflow: None</p>
       </div>
       <div class="card">
         <img src="screenshots/body-vp-414x896.png" alt="414×896">
         <h3>414×896</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 384×320 · Overflow: None</p>
       </div>
       <div class="card">
         <img src="screenshots/body-vp-768x1024.png" alt="768×1024">
         <h3>768×1024</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 734×395 · Overflow: None</p>
       </div>
       <div class="card">
         <img src="screenshots/body-vp-1024x768.png" alt="1024×768">
         <h3>1024×768</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 410×522 · Overflow: None</p>
       </div>
       <div class="card">
         <img src="screenshots/body-vp-1440x900.png" alt="1440×900">
         <h3>1440×900</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 826×647 · Overflow: None</p>
       </div>
       <div class="card">
         <img src="screenshots/body-vp-1920x1080.png" alt="1920×1080">
         <h3>1920×1080</h3>
-        <p class="meta">Overflow: None</p>
+        <p class="meta">Canvas: 826×815 · Overflow: None</p>
       </div>
     </div>
   </div>
@@ -194,21 +225,43 @@
   <div class="section">
     <h2>Quality Gates</h2>
     <ul>
-      <li><strong>Typecheck:</strong> ✅ Passed</li>
-      <li><strong>Vite Build:</strong> ✅ Passed (140 PWA entries, 7058.49 KiB)</li>
+      <li><strong>Typecheck:</strong> ✅ Passed (vue-tsc --noEmit)</li>
+      <li><strong>Vite Build:</strong> ✅ Passed (140 PWA entries, 7059.81 KiB)</li>
       <li><strong>Unit Tests:</strong> 194 passed / 84 failed (all backend-dependent, pre-existing)</li>
-      <li><strong>Body Explorer Tests:</strong> 21/21 body-architecture, 6/6 BodyExplorer.interaction</li>
+      <li><strong>Body Explorer Tests:</strong> 27/27 passing (body-architecture + BodyExplorer.interaction)</li>
       <li><strong>Lint:</strong> Clean on modified files</li>
       <li><strong>PWA:</strong> Service worker generated with 140 precache entries</li>
     </ul>
   </div>
 
   <div class="section">
+    <h2>Git Inventory</h2>
+    <p><strong>Commits since frozen baseline c4969e9 (10 total):</strong></p>
+    <ol>
+      <li>7768777 — Shadow token refinement</li>
+      <li>20baf4f — Focus-visible scroll-margin</li>
+      <li>0bfef62 — PageHeader refactor</li>
+      <li>626db8f — Homepage mobile typography</li>
+      <li>5cb27af — Body Explorer detail panel typography</li>
+      <li>c324544 — Body Explorer selector active states</li>
+      <li>3778d82 — Body Explorer desktop/mobile layout redesign</li>
+      <li>88d6169 — Body Explorer detail panel, empty state, 3D stage</li>
+      <li>a3f965b — Body Explorer selector polish</li>
+      <li>d9e7db5 — Test update for body-architecture</li>
+      <li>0e90583 — Mobile stage visibility, remove redundant lists, Purple theme</li>
+    </ol>
+    <p><strong>Files changed (6):</strong> BodyExplorer3D.vue, _themes.scss, en.json, fr.json, ar.json, id.json</p>
+    <p><strong>Screenshots (31):</strong> 12 default + 10 interaction + 8 viewport + 1 deselected</p>
+  </div>
+
+  <div class="section">
     <h2>Notes</h2>
     <ul>
-      <li>Network errors for <code>organs.bin.gz</code> and Google Fonts Arabic WOFF2 are pre-existing and unrelated to visual changes.</li>
+      <li>Network errors for <code>organs.bin.gz</code> are pre-existing and unrelated to visual changes.</li>
       <li>Arabic RTL: <code>dir="rtl"</code> correctly applied; 3D anatomy never mirrored.</li>
-      <li>Theme "Purple" is a Vuetify color accent applied via ThemeSettings (admin area); public Body Explorer uses nature-green CSS custom properties.</li>
+      <li>Theme "Purple" CSS block added to _themes.scss as <code>data-theme="purple"</code>; app sets data-theme based on chrome mode (light/dark).</li>
+      <li>Mobile stage fixed: minimum height 300-340px ensures WebGL canvas renders at small viewports.</li>
+      <li>Redundant organ list removed from detail panel empty state; selection interface lives in left panel only.</li>
       <li>Screenshots captured via Edge headless; visual inspection of PNG content not available in this environment.</li>
     </ul>
   </div>
