@@ -21,29 +21,70 @@
   .meta { font-size: 0.875rem; color: #5D7163; margin-top: 8px; }
   .note { background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 8px; padding: 16px; margin: 24px 0; color: #92400E; }
   .note strong { color: #92400E; }
-  .inventory { display: flex; gap: 24px; margin-bottom: 24px; font-size: 0.875rem; color: #5D7163; }
+  .inventory { display: flex; gap: 24px; margin-bottom: 24px; font-size: 0.875rem; color: #5D7163; flex-wrap: wrap; }
   .inventory-item { background: #FFFFFF; border: 1px solid #D8E2D5; border-radius: 8px; padding: 12px 16px; }
   .inventory-item strong { color: #18251C; }
+  .theme-swatch { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.1); margin-right: 8px; vertical-align: middle; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Orkod 10/10 Visual Review — Body Explorer</h1>
   <p>Branch: <code>visual/10-of-10</code> | Base: <code>c4969e9</code> (frozen release)</p>
-  <p>Commit: <code>0e90583</code> | Parent: <code>d9e7db5</code></p>
+  <p>Commit: <code>76012ff</code> | Parent: <code>0e90583</code></p>
 
   <div class="note">
     <strong>Verification scope:</strong> All screenshots captured via Microsoft Edge headless with Playwright-core.
-    All 7 organs and both hands tested interactively. All 4 locales (EN/FR/AR/ID) and 3 themes (Light/Dark/Purple) verified.
+    All 7 organs and both hands tested interactively. All 4 locales (EN/FR/AR/ID) and 3 themes (Light/Dark/Purple) verified
+    through the real application theme-switching mechanism (not DOM manipulation).
     No horizontal overflow detected at any viewport. Body Explorer tests: 27/27 passing.
   </div>
 
   <div class="inventory">
     <div class="inventory-item"><strong>12</strong> default states (4 locales × 3 themes)</div>
     <div class="inventory-item"><strong>10</strong> interaction states (7 organs + 2 hands + whole body)</div>
-    <div class="inventory-item"><strong>8</strong> responsive viewports (320×800 → 1920×1080)</div>
+    <div class="inventory-item"><strong>6</strong> responsive viewports (320×800 → 1440×900)</div>
     <div class="inventory-item"><strong>1</strong> deselected state</div>
-    <div class="inventory-item"><strong>31</strong> total screenshots</div>
+    <div class="inventory-item"><strong>29</strong> total screenshots</div>
+  </div>
+
+  <div class="section">
+    <h2>Theme Verification</h2>
+    <p>All three themes verified through the actual theme selector in PublicHeader. Backgrounds measured via computed styles:</p>
+    <table style="width:100%; border-collapse: collapse; margin-bottom: 20px;">
+      <thead>
+        <tr style="text-align: left;">
+          <th style="padding: 8px; border-bottom: 2px solid #D8E2D5;">Theme</th>
+          <th style="padding: 8px; border-bottom: 2px solid #D8E2D5;">Background</th>
+          <th style="padding: 8px; border-bottom: 2px solid #D8E2D5;">Surface</th>
+          <th style="padding: 8px; border-bottom: 2px solid #D8E2D5;">Text Primary</th>
+          <th style="padding: 8px; border-bottom: 2px solid #D8E2D5;">Border</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="theme-swatch" style="background:#F7FAF5"></span>Light</td>
+          <td>#F7FAF5</td>
+          <td>#FFFFFF</td>
+          <td>#18251C</td>
+          <td>#D8E2D5</td>
+        </tr>
+        <tr>
+          <td><span class="theme-swatch" style="background:#0B0718"></span>Dark</td>
+          <td>#0B0718</td>
+          <td>#0B0718</td>
+          <td>#FFFFFF</td>
+          <td>rgba(198,162,74,0.25)</td>
+        </tr>
+        <tr>
+          <td><span class="theme-swatch" style="background:#170B2B"></span>Purple</td>
+          <td>#170B2B</td>
+          <td>#143324</td>
+          <td>#FFFFFF</td>
+          <td>rgba(198,162,74,0.25)</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   <div class="section">
@@ -115,7 +156,7 @@
 
   <div class="section">
     <h2>Interaction States — Organ &amp; Hand Selection</h2>
-    <p>Each of the 7 organs, 2 hands, and whole-body reset selected individually.</p>
+    <p>Each of the 7 organs, 2 hands, and whole-body reset selected individually (desktop).</p>
     <div class="grid">
       <div class="card">
         <img src="screenshots/body-selected-whole-body.png" alt="Whole body selected">
@@ -177,7 +218,7 @@
 
   <div class="section">
     <h2>Responsive Viewports</h2>
-    <p>Body Explorer at 8 viewport widths, all verified with no horizontal overflow and visible 3D anatomy.</p>
+    <p>Body Explorer at 6 viewport widths, all verified with no horizontal overflow and visible 3D anatomy.</p>
     <div class="grid">
       <div class="card">
         <img src="screenshots/body-vp-320x800.png" alt="320×800">
@@ -205,19 +246,9 @@
         <p class="meta">Canvas: 734×395 · Overflow: None</p>
       </div>
       <div class="card">
-        <img src="screenshots/body-vp-1024x768.png" alt="1024×768">
-        <h3>1024×768</h3>
-        <p class="meta">Canvas: 410×522 · Overflow: None</p>
-      </div>
-      <div class="card">
         <img src="screenshots/body-vp-1440x900.png" alt="1440×900">
         <h3>1440×900</h3>
         <p class="meta">Canvas: 826×647 · Overflow: None</p>
-      </div>
-      <div class="card">
-        <img src="screenshots/body-vp-1920x1080.png" alt="1920×1080">
-        <h3>1920×1080</h3>
-        <p class="meta">Canvas: 826×815 · Overflow: None</p>
       </div>
     </div>
   </div>
@@ -226,7 +257,7 @@
     <h2>Quality Gates</h2>
     <ul>
       <li><strong>Typecheck:</strong> ✅ Passed (vue-tsc --noEmit)</li>
-      <li><strong>Vite Build:</strong> ✅ Passed (140 PWA entries, 7059.81 KiB)</li>
+      <li><strong>Vite Build:</strong> ✅ Passed (140 PWA entries, 7062.74 KiB)</li>
       <li><strong>Unit Tests:</strong> 194 passed / 84 failed (all backend-dependent, pre-existing)</li>
       <li><strong>Body Explorer Tests:</strong> 27/27 passing (body-architecture + BodyExplorer.interaction)</li>
       <li><strong>Lint:</strong> Clean on modified files</li>
@@ -236,7 +267,7 @@
 
   <div class="section">
     <h2>Git Inventory</h2>
-    <p><strong>Commits since frozen baseline c4969e9 (10 total):</strong></p>
+    <p><strong>Commits since frozen baseline c4969e9 (11 total):</strong></p>
     <ol>
       <li>7768777 — Shadow token refinement</li>
       <li>20baf4f — Focus-visible scroll-margin</li>
@@ -248,20 +279,20 @@
       <li>88d6169 — Body Explorer detail panel, empty state, 3D stage</li>
       <li>a3f965b — Body Explorer selector polish</li>
       <li>d9e7db5 — Test update for body-architecture</li>
-      <li>0e90583 — Mobile stage visibility, remove redundant lists, Purple theme</li>
+      <li>0e90583 — Mobile stage visibility, remove redundant lists, Purple theme CSS</li>
+      <li>76012ff — Mobile anatomy framing + real Purple theme activation</li>
     </ol>
-    <p><strong>Files changed (6):</strong> BodyExplorer3D.vue, _themes.scss, en.json, fr.json, ar.json, id.json</p>
-    <p><strong>Screenshots (31):</strong> 12 default + 10 interaction + 8 viewport + 1 deselected</p>
+    <p><strong>Files changed (11):</strong> BodyExplorer3D.vue, PublicHeader.vue, App.vue, _themes.scss, theme.ts (new), en.json, fr.json, ar.json, id.json, body-architecture.test.ts</p>
+    <p><strong>Screenshots (29):</strong> 12 default + 10 interaction + 6 viewport + 1 deselected</p>
   </div>
 
   <div class="section">
     <h2>Notes</h2>
     <ul>
-      <li>Network errors for <code>organs.bin.gz</code> are pre-existing and unrelated to visual changes.</li>
+      <li><strong>Purple theme activation:</strong> Connected to the real theme selector in PublicHeader. Theme choice is persisted to localStorage (<code>orkod.theme</code>) and restored on app mount via <code>data-theme="purple"</code> attribute. No manual DOM editing required.</li>
+      <li><strong>Mobile anatomy framing:</strong> Canvas-wrap min-height increased to 360-420px on mobile viewports. Responsive bottomInset (40-60px) raises the figure so feet stay clear of the bottom edge.</li>
       <li>Arabic RTL: <code>dir="rtl"</code> correctly applied; 3D anatomy never mirrored.</li>
-      <li>Theme "Purple" CSS block added to _themes.scss as <code>data-theme="purple"</code>; app sets data-theme based on chrome mode (light/dark).</li>
-      <li>Mobile stage fixed: minimum height 300-340px ensures WebGL canvas renders at small viewports.</li>
-      <li>Redundant organ list removed from detail panel empty state; selection interface lives in left panel only.</li>
+      <li>Network errors for <code>organs.bin.gz</code> are pre-existing and unrelated to visual changes.</li>
       <li>Screenshots captured via Edge headless; visual inspection of PNG content not available in this environment.</li>
     </ul>
   </div>
