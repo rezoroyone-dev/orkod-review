@@ -18,11 +18,13 @@
       </picture>
       <span class="hp-hero-veil" aria-hidden="true" />
       <span class="hp-ch1-aurora" aria-hidden="true" />
-      <span class="hp-ch1-grain" aria-hidden="true" />
 
       <div class="hp-wrap hp-ch1-grid">
         <div class="hp-ch1-copy">
-          <p class="hp-eyebrow">{{ t('Home_Kicker') }}</p>
+          <div class="hp-ch1-kicker-wrap">
+            <span class="hp-ch1-number">01</span>
+            <p class="hp-eyebrow">{{ t('Home_Kicker') }}</p>
+          </div>
           <h1 class="hp-h1">{{ t('Home_HeroTitle') }}</h1>
           <p class="hp-lead">{{ t('Home_HeroSubtitle') }}</p>
           <div class="hp-actions">
@@ -48,6 +50,9 @@
       </button>
     </section>
 
+    <!-- Chapter divider -->
+    <hr class="hp-divider" aria-hidden="true" />
+
     <!-- Section 02 - the Orkod book (premium nature atmosphere + real cover) -->
     <section
       ref="ch2"
@@ -68,7 +73,10 @@
 
       <div class="hp-wrap hp-ch2-grid">
         <div class="hp-ch2-info">
-          <p class="hp-eyebrow">{{ t('Home_Ch2_Kicker') }}</p>
+          <div class="hp-ch2-kicker-wrap">
+            <span class="hp-ch2-number">02</span>
+            <p class="hp-eyebrow">{{ t('Home_Ch2_Kicker') }}</p>
+          </div>
           <h2 class="hp-h2 hp-h2--lg">{{ t('Book_Title') }}</h2>
           <p class="hp-book-badge">{{ t('Book_Status') }}</p>
           <p class="hp-book-body">{{ t('Book_Info_Text') }}</p>
@@ -578,34 +586,65 @@ html[dir='rtl'] .hp-nav {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.35;
   background:
-    radial-gradient(50% 60% at 18% 28%, rgba(47, 104, 72, 0.20), transparent 64%),
-    radial-gradient(42% 50% at 82% 72%, rgba(198, 162, 74, 0.14), transparent 66%),
-    radial-gradient(34% 44% at 50% 92%, rgba(20, 51, 36, 0.12), transparent 68%);
-  filter: blur(56px);
+    radial-gradient(50% 60% at 18% 28%, rgba(47, 104, 72, 0.14), transparent 64%),
+    radial-gradient(42% 50% at 82% 72%, rgba(198, 162, 74, 0.10), transparent 66%);
+  filter: blur(64px);
   animation: hp-ch1-aurora 26s ease-in-out infinite alternate;
 }
 
 @keyframes hp-ch1-aurora {
-  0%   { transform: translate3d(-4%, -3%, 0) scale(1.04); }
-  50%  { transform: translate3d(4%, 3%, 0) scale(1.10); }
-  100% { transform: translate3d(-3%, 4%, 0) scale(1.06); }
+  0%   { transform: translate3d(-3%, -2%, 0) scale(1.03); }
+  50%  { transform: translate3d(3%, 2%, 0) scale(1.08); }
+  100% { transform: translate3d(-2%, 3%, 0) scale(1.05); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hp-ch1-aurora { animation: none; }
 }
 
+/* Chapter divider — subtle visual transition between chapters. */
+.hp-divider {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(220, 232, 216, 0.35), transparent);
+  margin: 0;
+  width: 100%;
+}
+
+@media (max-width: 899px) {
+  .hp-divider { margin: 0 clamp(16px, 3vw, 32px); }
+}
+
+/* Chapter 1 grid: tighter copy column, more negative space around hero content. */
 .hp-ch1-grid {
   display: flex;
   flex-direction: column;
   padding-block: 0;
 }
 
+.hp-ch1-kicker-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.hp-ch1-number {
+  font-family: var(--font-family-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: rgba(247, 250, 245, 0.35);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .hp-ch1-copy {
-  max-width: min(720px, 100%);
-  margin-top: clamp(56px, 8vh, 104px);
+  max-width: min(680px, 100%);
+  margin-top: clamp(72px, 10vh, 120px);
   overflow-wrap: break-word;
   min-width: 0;
 }
@@ -634,6 +673,11 @@ html[dir='rtl'] .hp-nav {
 
 html[dir='rtl'] .hp-eyebrow::before { display: none; }
 
+.hp-ch1-kicker-wrap .hp-eyebrow::before,
+.hp-ch2-kicker-wrap .hp-eyebrow::before {
+  display: none;
+}
+
 .hp-h1 {
   margin: 0 0 18px;
   font-family: var(--font-family-display);
@@ -648,7 +692,7 @@ html[dir='rtl'] .hp-eyebrow::before { display: none; }
 }
 
 html[dir='ltr'] .hp-h1 {
-  max-width: 75ch;
+  max-width: 82ch;
   text-wrap: balance;
 }
 
@@ -740,6 +784,24 @@ html[dir='rtl'] .hp-h2 {
   min-height: calc(100% - 112px);
 }
 
+.hp-ch2-kicker-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.hp-ch2-number {
+  font-family: var(--font-family-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: rgba(247, 250, 245, 0.35);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .hp-ch2-info {
   max-width: 100%;
   overflow-wrap: break-word;
@@ -761,26 +823,27 @@ html[dir='rtl'] .hp-h2 {
 .hp-h2--lg { font-size: clamp(40px, 4vw, 60px); }
 
 .hp-book-body {
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--color-lavender);
+  max-width: 44ch;
   overflow-wrap: break-word;
   min-width: 0;
 }
 
 .hp-book-badge {
   display: inline-block;
-  margin: 18px 0 0;
-  padding: 7px 16px;
+  margin: 22px 0 0;
+  padding: 8px 18px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-sage-muted);
-  background: rgba(143, 168, 150, 0.16);
-  border: 1px solid rgba(143, 168, 150, 0.42);
+  color: var(--color-gold);
+  background: rgba(198, 162, 74, 0.12);
+  border: 1px solid rgba(198, 162, 74, 0.35);
   backdrop-filter: blur(4px);
   overflow-wrap: break-word;
   min-width: 0;
@@ -837,7 +900,7 @@ html[dir='rtl'] .hp-h2 {
     linear-gradient(155deg, #143324 0%, #214B35 52%, #2F6848 100%);
   box-shadow:
     0 2px 2px rgba(0, 0, 0, 0.25),
-    0 30px 60px -18px rgba(0, 0, 0, 0.7),
+    0 40px 80px -24px rgba(0, 0, 0, 0.8),
     inset 0 0 0 1px rgba(220, 232, 216, 0.12);
   display: flex;
   flex-direction: column;
@@ -1064,19 +1127,31 @@ html[dir='rtl'] .hp-btn:hover .hp-btn-arrow {
 
   .hp-ch1-copy {
     max-width: 100%;
-    margin-top: clamp(32px, 5vh, 60px);
+    margin-top: clamp(24px, 4vh, 48px);
   }
 
   .hp-h1 {
-    font-size: clamp(30px, 8.5vw, 40px);
-    line-height: 1.1;
+    font-size: clamp(28px, 7.5vw, 36px);
+    line-height: 1.12;
     max-width: 100%;
+    letter-spacing: -0.02em;
   }
 
   .hp-lead {
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.6;
     max-width: 100%;
-    margin-bottom: 26px;
+    margin-bottom: 22px;
+  }
+
+  .hp-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    margin-bottom: 12px;
+  }
+
+  .hp-eyebrow::before {
+    width: 24px;
   }
 
   .hp-ch2-info { max-width: 100%; }

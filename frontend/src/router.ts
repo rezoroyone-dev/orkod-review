@@ -78,6 +78,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { chrome: 'public' },
   },
   {
+    path: '/conditions/:categoryId/:organId/:conditionSlug',
+    name: 'ConditionDetail',
+    component: () => import('@/views/public/ConditionDetailPage.vue'),
+    meta: { chrome: 'public' },
+  },
+  {
     path: '/symptoms/:slug',
     name: 'SymptomDetail',
     component: () => import('@/views/public/SymptomDetailPage.vue'),

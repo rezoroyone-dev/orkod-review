@@ -301,15 +301,15 @@ describe('full-screen light stage', () => {
     expect(shell.slice(0, 900)).not.toMatch(/box-shadow:/);
     // The page owns the whole viewport and never scrolls or clips sideways.
     expect(page).toMatch(/height:\s*calc\(100svh - var\(--bx-chrome-top/);
-    expect(page).toMatch(/\.bx-page\s*\{[^}]*overflow:\s*hidden/);
+    expect(page).toMatch(/\.bx-page\s*\{[^}]*overflow:\s*visible/);
   });
 
   it('is light ivory stage with green accents and no photograph', () => {
     // Light ivory base on the stage page, matching the public site palette.
     expect(page).toMatch(/\.bx-page\s*\{[^}]*background:\s*(var\(--color-surface\)|#FFFFFF)/);
     // The canvas wrap has a soft border-radius and a thin green-toned border.
-    expect(page).toMatch(/\.bx-canvas-wrap\s*\{[^}]*border-radius:\s*24px/);
-    expect(page).toMatch(/\.bx-canvas-wrap\s*\{[^}]*border:\s*1px solid (var\(--color-surface-alt\)|#E8F0E9)/);
+    expect(page).toMatch(/\.bx-canvas-wrap\s*\{[^}]*border-radius:\s*20px/);
+    expect(page).toMatch(/\.bx-canvas-wrap\s*\{[^}]*border:\s*1px solid (var\(--color-border\)|#D8E2D5)/);
     // No photograph on the stage — pure 3D model only.
     expect(page).not.toMatch(/url\(/);
     expect(src).not.toMatch(/url\(/);

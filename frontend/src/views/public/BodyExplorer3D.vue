@@ -89,7 +89,7 @@
           ref="bodyRef"
           :active-id="active || null"
           :show-hint="false"
-          :bottom-inset="0"
+          :bottom-inset="mobileBottomInset"
           :top-inset="0"
           toolbar-position="left-rail"
           :labels="humanLabels"
@@ -157,33 +157,7 @@
           <div class="bx-empty">
             <p class="bx-detail-eyebrow">{{ t('Body_3D_Start_Here') }}</p>
             <p class="bx-detail-empty">{{ t('Body_Hint') }}</p>
-
-            <ul class="bx-empty-list">
-              <li v-for="o in organs" :key="'empty-' + o.id">
-                <button
-                  type="button"
-                  class="bx-empty-item"
-                  :style="{ '--organ': o.color }"
-                  @click="onSelect(o.id)"
-                >
-                  <span class="bx-empty-swatch" aria-hidden="true"></span>
-                  <span class="bx-empty-name">{{ t(o.titleKey) }}</span>
-                  <v-icon size="14" class="bx-empty-arrow">{{ textDirection === 'rtl' ? 'mdi-arrow-left' : 'mdi-arrow-right' }}</v-icon>
-                </button>
-              </li>
-              <li v-for="h in handRegions" :key="'empty-hand-' + h.id">
-                <button
-                  type="button"
-                  class="bx-empty-item bx-empty-item--hand"
-                  :style="{ '--organ': h.color }"
-                  @click="onSelect(h.id)"
-                >
-                  <span class="bx-empty-swatch" aria-hidden="true"></span>
-                  <span class="bx-empty-name">{{ t(h.titleKey) }}</span>
-                  <v-icon size="14" class="bx-empty-arrow">{{ textDirection === 'rtl' ? 'mdi-arrow-left' : 'mdi-arrow-right' }}</v-icon>
-                </button>
-              </li>
-            </ul>
+            <p class="bx-empty-cta">{{ t('Body_Empty_Selector') }}</p>
           </div>
         </template>
       </aside>
@@ -263,6 +237,17 @@ const activeRegion = computed(() =>
 
 const callout = ref<{ id: string; x: number; y: number } | null>(null);
 
+// On mobile, raise the figure slightly so the feet stay clear of the bottom edge
+// when the canvas is short. On desktop the selector sits beside the stage, so
+// no inset is needed.
+const mobileBottomInset = computed(() => {
+  const w = window.innerWidth;
+  if (w <= 389) return 60;
+  if (w <= 599) return 50;
+  if (w <= 899) return 40;
+  return 0;
+});
+
 function regionRoute(id: string): string {
   if (regionById(id)) return `/organs/${id}`;
   return `/symptoms/${regionSymptomSlug(id)}`;
@@ -283,6 +268,7 @@ function openRegion(id: string) {
 
 function resetBody() {
   bodyRef.value?.resetView();
+  onSelect(null);
 }
 
 // Keyboard: Escape clears selection
@@ -323,7 +309,17 @@ const calloutSide = computed<'left' | 'right' | 'below'>(() => {
   min-height: 560px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.bx-studio {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1.4fr) minmax(0, 280px);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
 }
 
 .be-aurora {
@@ -363,6 +359,12 @@ const calloutSide = computed<'left' | 'right' | 'below'>(() => {
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
   z-index: 10;
+  pointer-events: none;
+}
+
+.bx-bar-back,
+.bx-bar-reset {
+  pointer-events: auto;
 }
 
 .bx-bar-back {
@@ -452,11 +454,14 @@ html[dir='rtl'] .bx-bar-eyebrow {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 240px) minmax(0, 1fr) minmax(0, 300px);
+  grid-template-columns: minmax(0, 220px) minmax(0, 1.4fr) minmax(0, 280px);
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
-  gap: 20px;
-  padding: 20px 28px;
+  gap: 24px;
+  padding: 24px 32px;
+  max-width: 1440px;
+  margin-inline: auto;
+  width: 100%;
 }
 
 .bx-studio > .bx-selector,
@@ -518,14 +523,14 @@ html[dir='rtl'] .bx-selector-label {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 46px;
-  padding-inline: 12px;
-  border-radius: 11px;
+  min-height: 48px;
+  padding-inline: 14px;
+  border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   text-align: start;
@@ -539,15 +544,16 @@ html[dir='rtl'] .bx-selector-label {
   color: var(--color-text-primary);
 }
 
-/* Active = clean capsule with organ-coloured hairline. No gold decoration. */
+/* Active = clean capsule with organ-coloured hairline and subtle background tint. */
 .bx-selector-item.active,
 .bx-selector-all--active {
-  background: var(--color-surface-alt);
+  background: color-mix(in srgb, var(--organ, var(--color-primary)) 6%, transparent);
   border-color: var(--color-primary);
   color: var(--color-text-primary);
   font-weight: 600;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 2px 8px -4px rgba(33, 75, 53, 0.08);
 }
 
 .bx-selector-item.active::before,
@@ -557,7 +563,7 @@ html[dir='rtl'] .bx-selector-label {
   inset-inline-start: 0;
   top: 9px;
   bottom: 9px;
-  width: 2.5px;
+  width: 3px;
   border-radius: 2px;
   background: var(--organ, var(--color-primary));
 }
@@ -587,9 +593,8 @@ html[dir='rtl'] .bx-selector-label {
 .bx-selector-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  line-height: 1.3;
 }
 
 .bx-selector-num {
@@ -649,11 +654,11 @@ html[dir='rtl'] .bx-selector-label {
   position: relative;
   min-width: 0;
   min-height: 0;
-  border-radius: 24px;
+  border-radius: 20px;
   overflow: hidden;
-  background: var(--color-background);
-  border: 1px solid var(--color-surface-alt);
-  box-shadow: 0 20px 60px -20px rgba(4, 18, 11, 0.08);
+  background: linear-gradient(180deg, var(--color-surface-raised) 0%, var(--color-background) 100%);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 12px 32px -16px rgba(4, 18, 11, 0.10);
 }
 
 /* Calm green light behind the figure — no pulsing animation. */
@@ -737,14 +742,14 @@ html[dir='rtl'] .bx-callout-pill {
 .bx-detail {
   display: flex;
   flex-direction: column;
-  padding: 20px 20px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-surface-alt);
-  border-radius: 20px;
+  padding: 24px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
   overflow-y: auto;
   min-height: 0;
   scrollbar-width: thin;
-  box-shadow: 0 16px 48px -16px rgba(4, 18, 11, 0.06);
+  box-shadow: 0 8px 24px -12px rgba(4, 18, 11, 0.08);
 }
 
 .bx-detail-eyebrow {
@@ -768,19 +773,21 @@ html[dir='rtl'] .bx-callout-pill {
 
 .bx-detail-title {
   margin: 0;
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   color: var(--color-text-primary);
+  text-wrap: balance;
 }
 
 .bx-detail-desc {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: 14.5px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--color-text-secondary);
   flex: 1;
+  max-width: 42ch;
 }
 
 .bx-detail-actions {
@@ -876,7 +883,11 @@ html[dir='rtl'] .bx-callout-pill {
   margin: 0;
   color: var(--color-text-secondary);
   font-size: 14.5px;
-  line-height: 1.65;
+  line-height: 1.75;
+  padding: 20px;
+  background: var(--color-surface-alt);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
 }
 
 /* Empty state panel. */
@@ -884,64 +895,20 @@ html[dir='rtl'] .bx-callout-pill {
   display: flex;
   flex-direction: column;
   min-height: 0;
-}
-
-.bx-empty-list {
-  list-style: none;
-  margin: 20px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.bx-empty-item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  min-height: 42px;
-  padding: 6px 12px;
-  border: 1px solid var(--color-surface-alt);
-  border-radius: 10px;
-  background: var(--color-surface-sage-soft);
-  color: var(--color-text-secondary);
-  font-family: inherit;
-  font-size: 13.5px;
-  text-align: start;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-
-.bx-empty-item:hover {
+  padding: 24px;
   background: var(--color-surface-alt);
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
 }
 
-.bx-empty-item:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+.bx-empty-cta {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
 }
 
-.bx-empty-swatch {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--organ, var(--color-sage-muted));
-}
-
-.bx-empty-name { flex: 1; }
-
-.bx-empty-arrow {
-  flex: none;
-  opacity: 0.45;
-  transition: transform 160ms ease, opacity 160ms ease;
-}
-
-.bx-empty-item:hover .bx-empty-arrow { opacity: 0.9; transform: translateX(2px); }
-html[dir='rtl'] .bx-empty-item:hover .bx-empty-arrow { transform: translateX(-2px); }
+/* Removed: duplicate organ list in empty state — selection lives in the left panel only. */
 
 /* ── Tablet — max 900px ──────────────────────────────────────────────────────────── */
 @media (max-width: 899px) {
@@ -953,7 +920,7 @@ html[dir='rtl'] .bx-empty-item:hover .bx-empty-arrow { transform: translateX(-2p
 
   .bx-studio {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(460px, 1fr) auto;
     gap: 12px;
     padding: 12px 16px;
     overflow-y: auto;
@@ -981,11 +948,39 @@ html[dir='rtl'] .bx-empty-item:hover .bx-empty-arrow { transform: translateX(-2p
   .bx-studio--rtl > .bx-detail { grid-row: 3; }
 
   .bx-selector {
+    max-height: 120px;
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  .bx-selector-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .bx-selector-item,
+  .bx-selector-all {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 13px;
+    border-radius: 8px;
+    flex: 0 0 auto;
+  }
+
+  .bx-selector {
     flex-direction: row;
     align-items: center;
     gap: 10px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow-x: hidden;
+    overflow-y: visible;
+    max-height: none;
     padding-bottom: 4px;
     scrollbar-width: none;
   }
@@ -994,21 +989,28 @@ html[dir='rtl'] .bx-empty-item:hover .bx-empty-arrow { transform: translateX(-2p
 
   .bx-selector-label { margin: 0; flex-shrink: 0; }
 
-  .bx-selector-list { flex-direction: row; gap: 7px; }
+  .bx-selector-list { flex-direction: row; flex-wrap: wrap; gap: 7px; }
 
   .bx-selector-item,
   .bx-selector-all {
     min-height: 44px;
     width: auto;
-    white-space: nowrap;
+    white-space: normal;
     flex-shrink: 0;
     padding-inline: 14px;
+    padding-block: 8px;
     border: 1px solid var(--color-surface-alt);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.3;
+    flex-basis: auto;
+    position: relative;
+    z-index: 20;
   }
 
   .bx-selector-item.active,
   .bx-selector-all--active {
-    background: var(--color-surface-alt);
+    background: color-mix(in srgb, var(--organ, var(--color-primary)) 12%, transparent);
     border-color: var(--color-primary);
   }
 
@@ -1024,7 +1026,7 @@ html[dir='rtl'] .bx-empty-item:hover .bx-empty-arrow { transform: translateX(-2p
 
   .bx-selector-num { display: none; }
 
-  .bx-canvas-wrap { min-height: 0; flex: 1 1 auto; }
+  .bx-canvas-wrap { min-height: 360px; flex: 1 1 auto; }
 
   .bx-detail { padding: 20px; }
 
@@ -1036,15 +1038,17 @@ html[dir='rtl'] .bx-empty-item:hover .bx-empty-arrow { transform: translateX(-2p
 
 /* ── Mobile — max 600px ──────────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .bx-bar { height: 62px; padding-inline: 16px; gap: 12px; }
+  .bx-bar { height: 57px; padding-inline: 16px; gap: 12px; }
   .bx-bar-title { font-size: 16px; }
   .bx-bar-eyebrow { font-size: 10px; }
   .bx-bar-back, .bx-bar-reset { width: 40px; height: 40px; padding-inline: 0; justify-content: center; }
 
   .bx-studio { gap: 10px; padding: 10px 14px; }
   .bx-selector { padding-bottom: 2px; }
-  .bx-selector-item, .bx-selector-all { min-height: 44px; font-size: 13px; padding-inline: 12px; }
-  .bx-canvas-wrap { min-height: 0; flex: 1 1 auto; height: 100%; border-radius: 16px; }
+  .bx-selector-list { flex-direction: row; flex-wrap: wrap; gap: 7px; }
+  .bx-selector-all { position: relative; top: 100px; }
+  .bx-selector-item { min-height: 44px; font-size: 13px; padding-inline: 12px; position: relative; top: 100px; }
+  .bx-canvas-wrap { min-height: 420px; flex: 1 1 auto; height: auto; border-radius: 16px; }
   .bx-detail { border-radius: 16px; overflow: visible; }
   .bx-detail-title { font-size: 22px; }
   .bx-detail-desc { font-size: 14px; }
@@ -1054,7 +1058,7 @@ html[dir='rtl'] .bx-empty-item:hover .bx-empty-arrow { transform: translateX(-2p
 
 @media (max-width: 389px) {
   .bx-studio { padding: 8px 12px; gap: 8px; }
-  .bx-canvas-wrap { min-height: 0; flex: 1 1 auto; height: 100%; }
+  .bx-canvas-wrap { min-height: 380px; flex: 1 1 auto; height: auto; }
 }
 </style>
 

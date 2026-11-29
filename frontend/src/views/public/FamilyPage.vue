@@ -1,25 +1,21 @@
 <template>
   <main class="fm-page">
     <span class="fam-aurora" aria-hidden="true"></span>
-    <section class="fm-hero">
-      <div class="fm-hero-inner">
-        <span class="fm-kicker">{{ t('Family_Kicker') }}</span>
-        <h1 class="fm-title">{{ t('Family_Title') }}</h1>
-        <p class="fm-sub">{{ t('Family_Subtitle') }}</p>
-        <div class="fm-hero-actions">
-          <v-btn to="/booking" color="primary" size="large" elevation="0" class="pressable">
-            {{ t('Family_Cta_Book') }}
-            <v-icon end>mdi-calendar-check</v-icon>
-          </v-btn>
-            <v-btn to="/consultations" variant="flat" color="secondary" size="large" class="pressable">
-            {{ t('Family_Cta_Consult') }}
-          </v-btn>
-        </div>
-      </div>
-      <div class="fm-hero-art" aria-hidden="true">
-        <v-icon size="150" class="fm-hero-ico">mdi-home-heart</v-icon>
-      </div>
-    </section>
+    <PageHero
+      eyebrow="Family_Kicker"
+      title="Family_Title"
+      subtitle="Family_Subtitle"
+    >
+      <template #actions>
+        <v-btn to="/booking" color="primary" size="large" elevation="0" class="pressable">
+          {{ t('Family_Cta_Book') }}
+          <v-icon end>mdi-calendar-check</v-icon>
+        </v-btn>
+        <v-btn to="/consultations" variant="flat" color="secondary" size="large" class="pressable">
+          {{ t('Family_Cta_Consult') }}
+        </v-btn>
+      </template>
+    </PageHero>
 
     <section class="fm-section">
       <div class="fm-inner">
@@ -200,6 +196,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useFamilyStore, type FamilyAgeGroup, type FamilyMember, type FamilyRelation } from '@/stores/family';
+import PageHero from '@/components/layout/PageHero.vue';
 
 const { t } = useI18n();
 
@@ -312,97 +309,12 @@ const steps = computed(() => [
   color: var(--color-text-primary);
 }
 
-.fm-hero {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 30px;
-  align-items: center;
-  padding: 72px 0 84px;
-  background:
-    radial-gradient(120% 150% at 88% -14%, rgba(47, 104, 72, 0.16), transparent 55%),
-    radial-gradient(100% 130% at -6% 118%, rgba(47, 104, 72, 0.12), transparent 62%),
-    linear-gradient(160deg, #EAF1E7 0%, #F7FAF5 52%, #FFFFFF 100%);
-}
-
-.fm-hero::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(47, 104, 72, 0) 0%, rgba(47, 104, 72, 0.55) 50%, rgba(47, 104, 72, 0) 100%);
-}
-
-.fm-hero-inner {
-  width: min(100% - 40px, 1180px);
-  margin-inline: auto;
-  padding-inline-start: max(20px, calc((100vw - 1180px) / 2));
-}
-
 .fm-kicker {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-primary);
-}
-
-.fm-hero .fm-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-primary);
-}
-
-.fm-hero .fm-kicker::before {
-  content: '';
-  width: 40px;
-  height: 1px;
-  border-radius: 1px;
-  background: var(--color-primary);
-}
-
-html[dir="rtl"] .fm-hero .fm-kicker::before { width: 0; }
-
-.fm-title {
-  margin: 10px 0;
-  font-size: clamp(28px, 4vw, 42px);
-  line-height: 1.14;
-  color: var(--color-text-primary);
-}
-
-html[dir="ltr"] .fm-title {
-  font-family: var(--font-family-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.fm-sub {
-  margin: 0;
-  max-width: 540px;
-  color: var(--color-text-secondary);
-  line-height: 1.65;
-}
-
-.fm-hero-actions {
-  display: flex;
-  gap: 14px;
-  margin-top: 26px;
-  flex-wrap: wrap;
-}
-
-.fm-hero-art {
-  display: grid;
-  place-items: center;
-  min-height: 260px;
-}
-
-.fm-hero-ico {
-  color: var(--color-primary);
-  opacity: 0.5;
 }
 
 .fm-section {

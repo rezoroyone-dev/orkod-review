@@ -1,10 +1,17 @@
 <template>
-  <div>
+  <div class="doc-page">
     <PageHero
       eyebrow="Doctors_Eyebrow"
       title="Doctors_Title"
       subtitle="Doctors_Subtitle"
-    />
+    >
+      <template #actions>
+        <v-btn variant="tonal" color="primary" size="small" rounded="pill" elevation="0" to="/consultations">
+          <v-icon start size="18">mdi-calendar-check-outline</v-icon>
+          {{ t('Consultations_Book') }}
+        </v-btn>
+      </template>
+    </PageHero>
 
     <section class="dr-section">
       <span class="doc-aurora" aria-hidden="true"></span>
@@ -17,37 +24,47 @@
         />
 
         <template v-else-if="doctors.length">
-          <!-- Search toolbar -->
+          <!-- Search & filter toolbar -->
           <div class="dr-toolbar">
-            <v-text-field
-              v-model="search"
-              variant="outlined"
-              density="comfortable"
-              hide-details
-              :placeholder="t('Doctors_Search_Placeholder')"
-              prepend-inner-icon="mdi-magnify"
-              class="dr-search"
-              clearable
-            />
-            <v-select
-              v-model="specialty"
-              variant="outlined"
-              density="comfortable"
-              hide-details
-              :label="t('Doctors_Specialty')"
-              :items="specialtyOptions"
-              class="dr-specialty"
-              clearable
-            />
+            <div class="dr-toolbar-group">
+              <v-text-field
+                v-model="search"
+                variant="outlined"
+                density="comfortable"
+                hide-details
+                :placeholder="t('Doctors_Search_Placeholder')"
+                prepend-inner-icon="mdi-magnify"
+                class="dr-search"
+                clearable
+              />
+            </div>
+            <div class="dr-toolbar-group">
+              <v-select
+                v-model="specialty"
+                variant="outlined"
+                density="comfortable"
+                hide-details
+                :label="t('Doctors_Specialty')"
+                :items="specialtyOptions"
+                class="dr-specialty"
+                clearable
+              />
+            </div>
+            <div class="dr-toolbar-actions">
+              <span class="dr-results-count">{{ filteredDoctors.length }} {{ t('Doctors_Found') }}</span>
+            </div>
           </div>
 
           <!-- Editorial intro -->
-          <div class="dr-editorial" v-reveal.up>
-            <p class="dr-editorial-eyebrow">{{ t('Doctors_Editorial_Eyebrow') }}</p>
-            <h2 class="dr-editorial-title">{{ t('Doctors_Editorial_Title') }}</h2>
-            <p class="dr-editorial-text">{{ t('Doctors_Editorial_Text') }}</p>
+          <div class="dr-editorial">
+            <div class="dr-editorial-inner">
+              <p class="dr-editorial-eyebrow">{{ t('Doctors_Editorial_Eyebrow') }}</p>
+              <h2 class="dr-editorial-title">{{ t('Doctors_Editorial_Title') }}</h2>
+              <p class="dr-editorial-text">{{ t('Doctors_Editorial_Text') }}</p>
+            </div>
           </div>
 
+          <!-- Doctor grid -->
           <div v-if="filteredDoctors.length" class="dr-grid">
             <router-link
               v-for="doctor in filteredDoctors"
@@ -58,20 +75,40 @@
               :style="{ '--reveal-delay': `${(indexOf(doctor) % 8) * 60}ms` }"
             >
               <div class="dr-card-body">
-                <div class="dr-avatar" :style="{ '--avatar-color': avatarColor(doctor) }">{{ initials(doctor) }}</div>
-                <h3 class="dr-name">{{ fullName(doctor) }}</h3>
-                <p v-if="doctor.specialty" class="dr-specialty-line">
-                  <v-icon size="16">mdi-briefcase-outline</v-icon>
-                  {{ doctor.specialty }}
-                </p>
-                <p v-if="doctor.city" class="dr-city">
-                  <v-icon size="16">mdi-map-marker-outline</v-icon>
-                  {{ doctor.city }}
-                </p>
-                <span v-if="doctor.verified" class="dr-verified">
-                  <v-icon size="14">mdi-check-circle</v-icon>
-                  {{ t('Doctors_Verified') }}
-                </span>
+                <div class="dr-card-media">
+                  <div class="dr-avatar" :style="{ '--avatar-color': avatarColor(doctor) }">{{ initials(doctor) }}</div>
+                  <span v-if="doctor.verified" class="dr-badge verified">
+                    <v-icon size="14">mdi-check-circle</v-icon>
+                    {{ t('Doctors_Verified') }}
+                  </span>
+                  <span v-if="doctor.isAcceptingNew" class="dr-badge accepting">
+                    <v-icon size="14">mdi-check-decagram</v-icon>
+                    {{ t('Doctor_Detail_AcceptingNew') }}
+                  </span>
+                </div>
+                <div class="dr-card-content">
+                  <h3 class="dr-name">{{ fullName(doctor) }}</h3>
+                  <div class="dr-meta">
+                    <p v-if="doctor.specialty" class="dr-specialty">
+                      <v-icon size="15" aria-hidden="true">mdi-briefcase-outline</v-icon>
+                      {{ doctor.specialty }}
+                    </p>
+                    <p v-if="doctor.city" class="dr-city">
+                      <v-icon size="15" aria-hidden="true">mdi-map-marker-outline</v-icon>
+                      {{ doctor.city }}
+                    </p>
+                  </div>
+                  <div v-if="doctor.yearsExperience || doctor.ratingAvg" class="dr-stats">
+                    <span v-if="doctor.yearsExperience" class="dr-stat">
+                      <v-icon size="14" aria-hidden="true">mdi-calendar-clock-outline</v-icon>
+                      {{ t('Doctor_Detail_Years', { count: doctor.yearsExperience }) }}
+                    </span>
+                    <span v-if="doctor.ratingAvg" class="dr-stat dr-stat--rating">
+                      <v-icon size="14" color="gold" aria-hidden="true">mdi-star</v-icon>
+                      {{ doctor.ratingAvg.toFixed(1) }}
+                    </span>
+                  </div>
+                </div>
               </div>
             </router-link>
           </div>
@@ -184,8 +221,10 @@ function avatarColor(d: Doctor): string {
 </script>
 
 <style scoped lang="scss">
+.doc-page { position: relative; }
+
 .dr-section {
-  padding-block: clamp(64px, 9vw, 112px);
+  padding-block: clamp(56px, 8vw, 96px);
   background: var(--color-background);
   color: var(--color-text-primary);
   position: relative;
@@ -202,22 +241,42 @@ function avatarColor(d: Doctor): string {
   height: 3px;
 }
 
+/* ── Toolbar ── */
 .dr-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 20px;
+  grid-template-columns: 1fr 280px auto;
+  gap: 16px;
   margin-bottom: 40px;
+  align-items: end;
+}
+
+.dr-toolbar-group {
+  display: flex;
+  flex-direction: column;
 }
 
 .dr-search { max-width: 100%; }
 .dr-specialty { width: 100%; }
 
+.dr-results-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
 /* ── Editorial ── */
 .dr-editorial {
   max-width: 760px;
-  margin: 0 auto 48px;
+  margin: 0 auto 56px;
   padding: 0 24px;
   text-align: center;
+}
+
+.dr-editorial-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .dr-editorial-eyebrow {
@@ -244,11 +303,13 @@ function avatarColor(d: Doctor): string {
 html[dir="rtl"] .dr-editorial-eyebrow::before { width: 0; }
 
 .dr-editorial-title {
-  font-size: clamp(1.5rem, 3vw, 2.4rem);
-  font-weight: 500;
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 600;
   line-height: 1.2;
   color: var(--color-text-primary);
   margin: 0 0 16px;
+  max-width: 640px;
+  margin-inline: auto;
 }
 
 html[dir="ltr"] .dr-editorial-title {
@@ -268,15 +329,15 @@ html[dir="ltr"] .dr-editorial-title {
 /* ── Grid ── */
 .dr-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 28px;
 }
 
 .dr-card-link {
   display: block;
   background: var(--color-surface);
-  border: 1px solid rgba(var(--color-primary-darken), 0.1);
-  border-radius: 24px;
+  border: 1px solid rgba(33, 75, 53, 0.1);
+  border-radius: 20px;
   text-decoration: none;
   transition: all 350ms ease;
   overflow: hidden;
@@ -284,42 +345,79 @@ html[dir="ltr"] .dr-editorial-title {
 }
 
 .dr-card-link:hover {
-  border-color: rgba(var(--color-primary), 0.5);
+  border-color: rgba(47, 104, 72, 0.5);
   transform: translateY(-8px);
-  box-shadow: 0 30px 60px -20px rgba(var(--color-text-deep), 0.2);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.15);
 }
 
 .dr-card-body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 36px;
+  padding: 32px;
+}
+
+.dr-card-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .dr-avatar {
   flex-shrink: 0;
-  width: 88px;
-  height: 88px;
+  width: 80px;
+  height: 80px;
   border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
+  font-size: 1.7rem;
   font-weight: 800;
   color: var(--color-surface-alt);
   background: var(--avatar-color, linear-gradient(135deg, var(--color-primary-darken), var(--color-primary)));
   box-shadow:
     inset 0 0 0 1px rgba(var(--color-primary-light), 0.4),
     0 12px 24px -8px rgba(0, 0, 0, 0.25);
-  margin-bottom: 16px;
+}
+
+.dr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 10px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.dr-badge.verified {
+  background: rgba(35, 177, 77, 0.1);
+  color: #1c7a3d;
+  border: 1px solid rgba(35, 177, 77, 0.28);
+}
+
+.dr-badge.accepting {
+  background: rgba(198, 162, 74, 0.1);
+  color: #a87d2e;
+  border: 1px solid rgba(198, 162, 74, 0.28);
+}
+
+.dr-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .dr-name {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 html[dir="ltr"] .dr-name {
@@ -327,33 +425,41 @@ html[dir="ltr"] .dr-name {
   font-optical-sizing: auto;
 }
 
-.dr-specialty-line,
+.dr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dr-specialty,
 .dr-city {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
+  gap: 7px;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--color-primary);
   margin: 0;
   line-height: 1.5;
 }
 
-.dr-verified {
+.dr-stats {
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.dr-stat {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-secondary);
-  background: rgba(var(--color-secondary), 0.12);
-  border: 1px solid rgba(var(--color-secondary), 0.3);
-  border-radius: 10px;
-  padding: 6px 12px;
-  align-self: flex-start;
-  margin-top: 10px;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.dr-stat--rating {
+  color: var(--color-primary-darken);
 }
 
 /* Empty states */
@@ -364,7 +470,7 @@ html[dir="ltr"] .dr-name {
   gap: 14px;
   text-align: center;
   background: var(--color-surface);
-  border: 1px solid rgba(var(--color-primary-darken), 0.12);
+  border: 1px solid rgba(33, 75, 53, 0.12);
   border-radius: 16px;
   padding: clamp(40px, 6vw, 64px) clamp(24px, 4vw, 40px);
   max-width: 760px;
@@ -422,7 +528,7 @@ html[dir="ltr"] .dr-empty-title {
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--color-background);
-  border: 1px solid rgba(var(--color-primary-darken), 0.1);
+  border: 1px solid rgba(33, 75, 53, 0.1);
 }
 
 .dr-empty-sched {
@@ -453,11 +559,39 @@ html[dir="ltr"] .dr-empty-title {
 }
 
 @media (max-width: 899px) {
-  .dr-toolbar { grid-template-columns: 1fr; }
+  .dr-toolbar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dr-toolbar-actions {
+    order: -1;
+    text-align: center;
+  }
 }
 
 @media (max-width: 599px) {
-  .dr-toolbar { grid-template-columns: 1fr; gap: 8px; }
+  .dr-toolbar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dr-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+    gap: 20px;
+  }
+
+  .dr-card-body {
+    padding: 24px;
+  }
+
+  .dr-avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 1.5rem;
+  }
+
+  .dr-name { font-size: 1.2rem; }
 }
 
 /* Aurora overlay */

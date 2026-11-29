@@ -1,10 +1,17 @@
 <template>
-  <div>
+  <div class="prk-page">
     <PageHero
       eyebrow="Practitioners_Eyebrow"
       title="Practitioners_Title"
       subtitle="Practitioners_Subtitle"
-    />
+    >
+      <template #actions>
+        <v-btn variant="tonal" color="primary" size="small" rounded="pill" elevation="0" to="/consultations">
+          <v-icon start size="18">mdi-calendar-check-outline</v-icon>
+          {{ t('Consultations_Book') }}
+        </v-btn>
+      </template>
+    </PageHero>
 
     <section class="prk-section">
       <span class="prac-aurora" aria-hidden="true"></span>
@@ -23,21 +30,22 @@
             class="prk-card hover-lift-premium"
             :to="'/practitioners/' + healer.id"
           >
-              <div class="prk-avatar" aria-hidden="true" :style="{ '--avatar-color': avatarColor(healer) }">{{ initials(healer) }}</div>
-              <div class="prk-body">
-                <h3 class="prk-name">{{ fullName(healer) }}</h3>
-                <div class="prk-meta">
-                  <p class="prk-city">
-                    <v-icon size="14" aria-hidden="true">mdi-map-marker-outline</v-icon>
-                    {{ healer.city || t('Practitioners_City_Unknown') }}
-                  </p>
-                  <span class="prk-level">
-                    <v-icon size="13" aria-hidden="true">mdi-certificate-outline</v-icon>
-                    {{ t('Practitioners_Level', { level: healer.level ?? '—' }) }}
-                  </span>
+            <div class="prk-avatar" :style="{ '--avatar-color': avatarColor(healer) }">{{ initials(healer) }}</div>
+            <div class="prk-body">
+              <h3 class="prk-name">{{ fullName(healer) }}</h3>
+              <div class="prk-meta">
+                <div class="prk-city">
+                  <v-icon size="15" aria-hidden="true">mdi-map-marker-outline</v-icon>
+                  {{ healer.city || t('Practitioners_City_Unknown') }}
                 </div>
+                <span class="prk-level">
+                  <v-icon size="14" aria-hidden="true">mdi-certificate-outline</v-icon>
+                  {{ t('Practitioners_Level', { level: healer.level ?? '—' }) }}
+                </span>
               </div>
-              <v-icon class="prk-arrow" size="20" aria-hidden="true">mdi-chevron-right</v-icon>
+              <p class="prk-desc">{{ t('Practitioners_Detail_Intro') }}</p>
+            </div>
+            <v-icon class="prk-arrow" size="20" aria-hidden="true">mdi-chevron-right</v-icon>
           </router-link>
         </div>
 
@@ -99,9 +107,11 @@ function avatarColor(h: PublicHealer): string {
 </script>
 
 <style scoped lang="scss">
+.prk-page { position: relative; }
+
 .prk-section {
   position: relative;
-  padding-block: clamp(64px, 9vw, 112px);
+  padding-block: clamp(56px, 8vw, 96px);
   background: var(--color-background);
   color: var(--color-text-primary);
 }
@@ -113,44 +123,45 @@ function avatarColor(h: PublicHealer): string {
 
 .prk-loader {
   margin-bottom: 24px;
-  border-radius: 8px;
+  border-radius: 3px;
+  height: 3px;
 }
 
 .prk-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 28px;
 }
 
 .prk-card {
   display: flex;
   align-items: flex-start;
-  gap: 18px;
+  gap: 20px;
   padding: 32px;
   background: var(--color-surface);
-  border: 1px solid rgba(var(--color-primary-darken), 0.1);
-  border-radius: 24px;
+  border: 1px solid rgba(33, 75, 53, 0.1);
+  border-radius: 20px;
   text-decoration: none;
-  transform: all 350ms ease;
+  transition: all 350ms ease;
   position: relative;
   overflow: hidden;
 }
 
 .prk-card:hover {
-  border-color: rgba(var(--color-primary), 0.5);
+  border-color: rgba(47, 104, 72, 0.5);
   transform: translateY(-8px);
-  box-shadow: 0 30px 60px -20px rgba(var(--color-text-deep), 0.2);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.15);
 }
 
 .prk-avatar {
   flex-shrink: 0;
-  width: 88px;
-  height: 88px;
+  width: 80px;
+  height: 80px;
   border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
+  font-size: 1.7rem;
   font-weight: 800;
   letter-spacing: 0;
   color: var(--color-surface-alt);
@@ -163,14 +174,17 @@ function avatarColor(h: PublicHealer): string {
 .prk-body {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .prk-name {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: var(--color-text-primary);
-  margin: 0 0 12px;
-  line-height: 1.2;
+  margin: 0;
+  line-height: 1.25;
 }
 
 html[dir="ltr"] .prk-name {
@@ -189,7 +203,7 @@ html[dir="ltr"] .prk-name {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--color-primary);
   margin: 0;
@@ -199,27 +213,36 @@ html[dir="ltr"] .prk-name {
 .prk-level {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
+  gap: 6px;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-secondary);
-  background: rgba(var(--color-secondary), 0.12);
-  border: 1px solid rgba(var(--color-secondary), 0.3);
+  color: var(--color-primary-darken);
+  background: rgba(47, 104, 72, 0.1);
+  border: 1px solid rgba(47, 104, 72, 0.28);
   border-radius: 10px;
-  padding: 7px 14px;
+  padding: 5px 12px;
+}
+
+.prk-desc {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  margin: 0;
+  max-width: 420px;
 }
 
 .prk-arrow {
-  color: var(--color-secondary);
+  color: var(--color-primary-darken);
   margin-top: 4px;
   flex-shrink: 0;
   font-size: 18px;
+  transition: transform 180ms ease;
 }
 
 .prk-card:hover .prk-arrow {
-  color: var(--color-secondary);
+  transform: translateX(4px);
 }
 
 [dir='rtl'] .prk-arrow {
@@ -227,12 +250,63 @@ html[dir="ltr"] .prk-name {
 }
 
 [dir='rtl'] .prk-card:hover .prk-arrow {
-  transform: scaleX(-1);
+  transform: scaleX(-1) translateX(4px);
 }
 
 .prk-guide {
-  margin-top: 44px;
+  margin-top: 56px;
   max-width: 860px;
+}
+
+@media (max-width: 899px) {
+  .prk-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .prk-card {
+    padding: 24px;
+    gap: 16px;
+  }
+  .prk-avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 1.5rem;
+  }
+  .prk-name { font-size: 1.2rem; }
+  .prk-inner {
+    width: min(100% - 32px, 1180px);
+  }
+}
+
+@media (max-width: 599px) {
+  .prk-section { padding-block: clamp(48px, 6vw, 80px); }
+  .prk-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+    gap: 16px;
+  }
+  .prk-card {
+    padding: 20px;
+    gap: 14px;
+  }
+  .prk-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.3rem;
+  }
+  .prk-name { font-size: 1.15rem; margin-bottom: 8px; }
+  .prk-city, .prk-level { font-size: 0.85rem; }
+  .prk-desc { font-size: 0.82rem; }
+  .prk-inner { width: min(100% - 24px, 1180px); }
+  .prk-guide { margin-top: 40px; max-width: 100%; }
+}
+
+@media (max-width: 389px) {
+  .prk-card { padding: 16px; gap: 12px; }
+  .prk-avatar { width: 48px; height: 48px; font-size: 1.1rem; }
+  .prk-name { font-size: 1.05rem; }
+  .prk-city, .prk-level { font-size: 0.8rem; gap: 4px 8px; }
+  .prk-meta { gap: 8px 12px; }
+  .prk-grid { gap: 12px; }
 }
 
 /* Aurora overlay */
@@ -257,58 +331,5 @@ html[dir="ltr"] .prk-name {
 
 @media (prefers-reduced-motion: reduce) {
   .prac-aurora { animation: none; }
-}
-
-/* Tablet — max 900px */
-@media (max-width: 899px) {
-  .prk-grid {
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-  }
-  .prk-card {
-    padding: 24px;
-    gap: 16px;
-  }
-  .prk-avatar {
-    width: 72px;
-    height: 72px;
-    font-size: 1.5rem;
-  }
-  .prk-name { font-size: 1.25rem; }
-  .prk-inner {
-    width: min(100% - 32px, 1180px);
-  }
-}
-
-/* Mobile — max 599px */
-@media (max-width: 599px) {
-  .prk-section { padding-block: clamp(48px, 6vw, 80px); }
-  .prk-grid {
-    grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
-    gap: 16px;
-  }
-  .prk-card {
-    padding: 20px;
-    gap: 14px;
-  }
-  .prk-avatar {
-    width: 56px;
-    height: 56px;
-    font-size: 1.3rem;
-  }
-  .prk-name { font-size: 1.2rem; margin-bottom: 10px; }
-  .prk-city, .prk-level { font-size: 0.9rem; }
-  .prk-inner { width: min(100% - 24px, 1180px); }
-  .prk-guide { margin-top: 32px; max-width: 100%; }
-}
-
-/* Small mobile — max 389px */
-@media (max-width: 389px) {
-  .prk-card { padding: 16px; gap: 12px; }
-  .prk-avatar { width: 48px; height: 48px; font-size: 1.1rem; }
-  .prk-name { font-size: 1.1rem; }
-  .prk-city, .prk-level { font-size: 0.85rem; gap: 4px 8px; }
-  .prk-meta { gap: 8px 12px; }
-  .prk-grid { gap: 12px; }
 }
 </style>

@@ -564,6 +564,11 @@ html[dir="rtl"] .u-display {
     border-radius: 2px;
   }
 
+  // Ensure focus-visible is never suppressed by overflow/clip
+  *:focus-visible {
+    scroll-margin-top: 80px;
+  }
+
 // ── Utility classes ────────────────────────────────────────────────────────────────
 .visually-hidden,
 .sr-only {

@@ -423,6 +423,66 @@
   --gradient-purple:       #{$gradient-purple-hero};
 }
 
+/* ── Purple theme ───────────────────────────────────────────────────────────── */
+:root[data-theme="purple"] {
+  --color-primary:        #{$color-purple-primary};
+  --color-primary-darken: #{$color-purple-deep};
+  --color-primary-light:  #{$color-purple-bright};
+  --color-primary-soft:   #{$color-purple-deep};
+
+  --color-secondary:      #{$color-gold-deep};
+  --color-secondary-dark: #{$color-gold-primary};
+  --color-secondary-soft: #{$color-gold-soft-dark};
+
+  --color-background:     #{$color-purple-deepest};
+  --color-surface-raised: #{$color-purple-dark};
+  --color-surface-alt:    #{$color-purple-deep};
+  --color-border:         rgba(198, 162, 74, 0.25);
+  --color-text-primary:   #{$color-white};
+  --color-text-secondary: #{$color-purple-lavender};
+  --color-text-muted:     #{$color-purple-lavender};
+  --color-surface:        #{$color-purple-deep};
+
+  // Brand component aliases (purple)
+  --color-brand-purple:       #{$color-purple-bright};
+  --color-brand-purple-dark:  #{$color-purple-primary};
+  --color-brand-purple-light: #{$color-purple-lavender};
+  --color-brand-purple-soft:  #{$color-purple-deep};
+  --color-brand-gold:         #{$color-gold-champagne};
+  --color-brand-gold-deep:    #{$color-gold-primary};
+  --color-brand-gold-champagne: #{$color-gold-light};
+  --color-brand-gold-light:   #{$color-gold-light};
+  --color-brand-muted:        #{$color-purple-lavender};
+  --color-hero-purple:        #{$color-white};
+  --color-hero-deep:          #{$color-purple-deepest};
+  --color-deep-purple:        #{$color-purple-dark};
+  --color-gradient-purple:    #{$gradient-purple-hero};
+  --color-gradient-gold:      #{$gradient-gold-primary};
+
+  // Legacy mappings (purple)
+  --color-turquoise:       #{$color-purple-bright};
+  --color-turquoise-dark:  #{$color-purple-primary};
+  --color-turquoise-light: #{$color-purple-lavender};
+  --color-turquoise-soft:  #{$color-purple-deep};
+  --color-teal:            #{$color-purple-deep};
+  --color-gold:            #{$color-gold-champagne};
+  --color-gold-strong:     #{$color-gold-primary};
+  --color-gold-light:      #{$color-gold-light};
+  --color-gold-soft:       #{$color-gold-soft-dark};
+  --color-gold-ink:        #{$color-white};
+  --color-charcoal:        #{$color-white};
+  --color-charcoal-light:  #{$color-purple-pale};
+  --color-charcoal-muted:  #{$color-purple-lavender};
+  --color-deep-teal:       #{$color-purple-deep};
+  --color-mid-teal:        #{$color-purple-bright};
+  --color-cream:           #{$color-purple-dark};
+  --color-light-gold:      #{$color-gold-champagne};
+  --color-gold-deep:       #{$color-gold-primary};
+  --color-gold-bright:     #{$color-gold-champagne};
+  --color-gold-mid:        #{$color-gold-champagne};
+  --color-gold-bg:         #{$color-gold-soft-dark};
+}
+
 // Font family switching
 :root {
   html { font-family: var(--font-family-latin); }

@@ -1,12 +1,14 @@
 <template>
-  <v-container class="py-16">
-    <v-row justify="center">
-      <v-col cols="12" md="8" lg="6">
-        <v-card elevation="4" class="pa-8">
-          <h1 class="v-card-title text-h4 font-weight-bold text-center mb-6">
-            {{ t('Contact_Us') }}
-          </h1>
-          
+  <main class="cu-page">
+    <PageHero
+      title="Contact_Us"
+      back-to="/home"
+      back-label="Go_Home"
+    />
+
+    <section class="cu-section">
+      <div class="cu-inner">
+        <div class="cu-card">
           <v-form ref="form" v-model="valid" @submit.prevent="submit">
             <v-text-field
               v-model="contactForm.name"
@@ -14,7 +16,7 @@
               :rules="[v => !!v || t('Name_is_required')]"
               required
               variant="outlined"
-              class="mb-4"
+              class="cu-field"
             ></v-text-field>
 
             <v-text-field
@@ -26,7 +28,7 @@
               ]"
               required
               variant="outlined"
-              class="mb-4"
+              class="cu-field"
             ></v-text-field>
 
             <v-text-field
@@ -35,7 +37,7 @@
               :rules="[v => !!v || t('Subject_is_required')]"
               required
               variant="outlined"
-              class="mb-4"
+              class="cu-field"
             ></v-text-field>
 
             <v-textarea
@@ -45,7 +47,7 @@
               required
               variant="outlined"
               rows="5"
-              class="mb-6"
+              class="cu-field"
             ></v-textarea>
 
             <v-btn
@@ -55,6 +57,7 @@
               block
               :loading="loading"
               :disabled="!valid"
+              class="cu-submit"
             >
               {{ t('Send_Message') }}
             </v-btn>
@@ -63,7 +66,7 @@
           <v-alert
             v-if="success"
             type="success"
-            class="mt-6"
+            class="cu-alert cu-alert--success"
             closable
             @click:close="success = false"
           >
@@ -73,22 +76,23 @@
           <v-alert
             v-if="error"
             type="error"
-            class="mt-6"
+            class="cu-alert cu-alert--error"
             closable
             @click:close="error = ''"
           >
             {{ error }}
           </v-alert>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+        </div>
+      </div>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
 import ContactMessageService from '@/services/ContactMessageService';
 import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHero from '@/components/layout/PageHero.vue';
 
 const { t } = useI18n();
 const form = ref<any>(null);
@@ -123,3 +127,62 @@ async function submit() {
   }
 }
 </script>
+
+<style scoped lang="scss">
+.cu-page {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+.cu-section {
+  padding-block: clamp(64px, 9vw, 112px);
+}
+
+.cu-inner {
+  width: min(100% - 48px, 640px);
+  margin-inline: auto;
+}
+
+.cu-card {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-primary-darken) 10%, transparent);
+  border-radius: 20px;
+  padding: 40px;
+}
+
+.cu-field {
+  width: 100%;
+}
+
+.cu-submit {
+  width: 100%;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.cu-alert {
+  margin-top: 24px;
+  border-radius: 12px;
+  border: none;
+}
+
+.cu-alert--success {
+  background: rgba(47, 104, 72, 0.10);
+  border: 1px solid color-mix(in srgb, var(--color-primary-darken) 30%, transparent);
+  color: var(--color-text-primary);
+}
+
+.cu-alert--error {
+  background: rgba(211, 47, 47, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-primary-darken) 30%, transparent);
+  color: #F5B5B0;
+}
+
+@media (max-width: 599px) {
+  .cu-card {
+    padding: 28px 20px;
+  }
+}
+</style>

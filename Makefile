@@ -4,7 +4,7 @@
 	docker-status docker-logs docker-build docker-up docker-down \
 	frontend-install frontend-dev frontend-build frontend-preview \
 	frontend-typecheck frontend-lint frontend-lint-fix frontend-test frontend-test-unit frontend-verify \
-	check production-build clean \
+	check production-build clean frontend-deploy \
 	up down restart up_dev restart_dev build_dev \
 	frontend_up frontend_previews frontend_body_preview frontend_verify frontend_color_scan \
 	backend-test backend-build backend-check
@@ -109,6 +109,15 @@ frontend-verify: frontend-typecheck frontend-test-unit frontend-build
 check: frontend-typecheck frontend-lint frontend-test-unit
 
 production-build: frontend-build
+
+# Deploy the built frontend bundle to the Caddy-served site directory.
+# Run after `make build` (or `make frontend-build`). This is the step that
+# the historical `scripts/postbuild.mjs` performed inline in `npm run build`;
+# it is intentionally separated from `build` so that `make build` remains
+# a pure, non-destructive bundle step with no deployment side effects.
+frontend-deploy:
+	@echo "Deploying frontend bundle to volumes/sites/phealing..."
+	node scripts/deploy-frontend.cjs
 
 clean:
 	@echo "Removing generated build output (not source)..."

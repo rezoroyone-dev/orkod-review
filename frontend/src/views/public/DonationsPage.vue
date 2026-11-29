@@ -1,34 +1,24 @@
 <template>
   <main class="dn-page">
-    <section class="dn-hero">
-      <picture class="dn-hero-media" aria-hidden="true">
-        <source type="image/webp" srcset="/images/nature/ch2-forest.webp" />
-        <img src="/images/nature/ch2-forest.jpg" alt="" class="dn-hero-photo" loading="eager" decoding="async" />
-      </picture>
-      <span class="dn-hero-veil" aria-hidden="true" />
-      <div class="dn-hero-inner">
-        <div class="dn-hero-copy" v-reveal.up>
-          <p class="dn-hero-eyebrow">{{ t('Donations_Kicker') }}</p>
-          <h1 class="dn-hero-title">{{ t('Donations_Title') }}</h1>
-          <p class="dn-hero-subtitle">{{ t('Donations_Subtitle') }}</p>
-        </div>
-      </div>
-    </section>
+    <PageHero
+      eyebrow="Donations_Kicker"
+      title="Donations_Title"
+      subtitle="Donations_Subtitle"
+    />
 
     <div class="dn-inner">
-      <span class="don-aurora" aria-hidden="true" />
       <div v-if="!loading && !feed.enabled" class="dn-offline">
         <v-icon size="36" color="primary">mdi-heart-off-outline</v-icon>
         <h2>{{ t('Donations_Offline_Title') }}</h2>
         <p>{{ t('Donations_Offline_Sub') }}</p>
-        <v-btn to="/home" variant="outlined" color="primary" class="pressable">{{ t('Donations_BackHome') }}</v-btn>
+        <button class="dn-btn dn-btn--ghost" @click="router.back()">{{ t('Donations_BackHome') }}</button>
       </div>
 
       <template v-else>
         <div class="dn-layout">
           <section class="dn-feed">
             <div v-if="loading" class="dn-loading">
-              <v-progress-circular indeterminate color="primary" size="26" width="2" />
+              <div class="dn-loader"></div>
             </div>
 
             <div v-else-if="feed.donations.length === 0" class="dn-empty">
@@ -36,12 +26,11 @@
               <p>{{ t('Donations_Empty') }}</p>
             </div>
 
-            <div v-else class="dn-list" v-reveal>
+            <div v-else class="dn-list">
               <article
-                v-for="(d, i) in feed.donations"
+                v-for="d in feed.donations"
                 :key="d.id"
-                class="dn-item stagger-in"
-                :style="{ '--i': Math.min(i, 10) }"
+                class="dn-item"
               >
                 <div class="dn-item-top">
                   <span class="dn-item-amount">{{ t('Currency') }}{{ d.amount }}</span>
@@ -52,63 +41,81 @@
             </div>
           </section>
 
-          <aside class="dn-form-card" v-reveal.up :style="{ '--reveal-delay': '140ms' }">
+          <aside class="dn-form-card">
             <h2 class="dn-form-title">{{ t('Donations_Form_Title') }}</h2>
             <p class="dn-form-note">{{ t('Donations_Form_Note') }}</p>
 
-            <v-text-field v-model="form.name" :label="t('Donations_Form_Name')" density="comfortable" variant="outlined" />
-            <div class="dn-amount-grid">
-              <button
-                v-for="preset in amountPresets"
-                :key="preset"
-                type="button"
-                class="dn-amount-pill"
-                :class="{ 'dn-amount-pill--active': form.amount === String(preset) }"
-                @click="selectAmount(preset)"
-              >
-                {{ t('Currency') }}{{ preset }}
-              </button>
-            </div>
-            <v-text-field
-              v-model="form.amount"
-              :label="t('Donations_Form_Amount')"
-              density="comfortable"
-              variant="outlined"
-              type="number"
-              min="1"
-              :prefix="t('Currency')"
-            />
-            <v-textarea
-              v-model="form.message"
-              :label="t('Donations_Form_Message')"
-              density="comfortable"
-              variant="outlined"
-              rows="3"
-              :counter="500"
-            />
+            <form class="dn-form" @submit.prevent="submit">
+              <v-text-field
+                v-model="form.name"
+                :label="t('Donations_Form_Name')"
+                density="comfortable"
+                variant="outlined"
+                required
+                :rules="[rules.required]"
+              />
 
-            <v-switch
-              v-model="form.isPublic"
-              color="primary"
-              hide-details
-              inset
-              class="dn-form-switch"
-              :label="t('Donations_Form_Public')"
-            />
-            <p class="dn-form-switch-sub">{{ t('Donations_Form_Public_Sub') }}</p>
+              <div class="dn-amount-section">
+                <span class="dn-amount-label">{{ t('Donations_Form_Amount') }}</span>
+                <div class="dn-amount-grid">
+                  <button
+                    v-for="preset in amountPresets"
+                    :key="preset"
+                    type="button"
+                    class="dn-amount-pill"
+                    :class="{ 'dn-amount-pill--active': form.amount === String(preset) }"
+                    :aria-pressed="form.amount === String(preset)"
+                    @click="selectAmount(preset)"
+                  >
+                    {{ t('Currency') }}{{ preset }}
+                  </button>
+                </div>
+                <v-text-field
+                  v-model="form.amount"
+                  :label="t('Donations_Form_Custom')"
+                  density="comfortable"
+                  variant="outlined"
+                  type="number"
+                  min="1"
+                  :prefix="t('Currency')"
+                />
+              </div>
 
-            <v-btn
-              color="primary"
-              size="large"
-              elevation="0"
-              block
-              :disabled="!canSubmit"
-              :loading="submitting"
-              class="pressable dn-submit"
-              @click="submit"
-            >
-              {{ t('Donations_Form_Cta') }}
-            </v-btn>
+              <v-textarea
+                v-model="form.message"
+                :label="t('Donations_Form_Message')"
+                density="comfortable"
+                variant="outlined"
+                rows="3"
+                :counter="500"
+              />
+
+              <div class="dn-form-switch-wrap">
+                <v-switch
+                  v-model="form.isPublic"
+                  color="primary"
+                  hide-details
+                  inset
+                  class="dn-form-switch"
+                  :label="t('Donations_Form_Public')"
+                />
+                <p class="dn-form-switch-sub">{{ t('Donations_Form_Public_Sub') }}</p>
+              </div>
+
+              <div class="dn-actions">
+                <button
+                  type="submit"
+                  class="dn-btn dn-btn--gold"
+                  :disabled="!canSubmit || submitting"
+                >
+                  <span v-if="submitting">
+                    <div class="dn-loader-small"></div>
+                    {{ t('Donations_Form_Processing') }}
+                  </span>
+                  <span v-else>{{ t('Donations_Form_Cta') }}</span>
+                </button>
+              </div>
+            </form>
 
             <p class="dn-honesty">{{ t('Donations_Payment_Honesty') }}</p>
 
@@ -127,9 +134,12 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import DonationService, { DonationFeed } from '@/services/DonationService';
+import PageHero from '@/components/layout/PageHero.vue';
 
 const { t } = useI18n();
+const router = useRouter();
 
 const loading = ref(true);
 const submitting = ref(false);
@@ -137,6 +147,10 @@ const sent = ref(false);
 const errorMsg = ref('');
 const feed = ref<DonationFeed>({ enabled: false, donations: [] });
 const amountPresets = [10, 25, 50, 100];
+
+const rules = {
+  required: (v: string) => !!String(v || '').trim() || t('Validation_Required'),
+};
 
 const form = reactive({
   name: '',
@@ -194,102 +208,15 @@ onMounted(load);
 
 <style scoped lang="scss">
 .dn-page {
-  background: linear-gradient(180deg, var(--color-background) 0%, var(--color-surface-alt) 100%);
+  background: var(--color-background);
   color: var(--color-text-primary);
-  min-height: 70svh;
-  padding: 0 0 70px;
-}
-
-.dn-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0 0 56px 56px;
-  min-height: clamp(320px, 42svh, 480px);
-  display: flex;
-  align-items: center;
-}
-
-.dn-hero-media {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-
-.dn-hero-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 56% center;
-  filter: brightness(1.08) saturate(1.12);
-}
-
-.dn-hero-veil {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(100deg, color-mix(in srgb, var(--color-forest-deep) 58%, transparent) 0%, color-mix(in srgb, var(--color-forest-deep) 28%, transparent) 38%, color-mix(in srgb, var(--color-forest-deep) 6%, transparent) 70%, transparent 92%),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-forest-deep) 22%, transparent) 0%, transparent 30%, transparent 80%, color-mix(in srgb, var(--color-forest-deep) 18%, transparent) 100%);
-}
-
-html[dir='rtl'] .dn-hero-veil {
-  background:
-    linear-gradient(260deg, color-mix(in srgb, var(--color-forest-deep) 58%, transparent) 0%, color-mix(in srgb, var(--color-forest-deep) 28%, transparent) 38%, color-mix(in srgb, var(--color-forest-deep) 6%, transparent) 70%, transparent 92%),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-forest-deep) 22%, transparent) 0%, transparent 30%, transparent 80%, color-mix(in srgb, var(--color-forest-deep) 18%, transparent) 100%);
-}
-
-.dn-hero-inner {
-  position: relative;
-  z-index: 1;
-  width: min(100% - 48px, 1120px);
-  margin: 0 auto;
-}
-
-.dn-hero-copy {
-  max-width: 620px;
-}
-
-.dn-hero-eyebrow {
-  margin: 0 0 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 12px;
-  color: var(--color-lavender);
-}
-
-.dn-hero-title {
-  margin: 0 0 14px;
-  font-family: var(--font-family-display);
-  font-weight: 800;
-  font-size: clamp(44px, 7vw, 72px);
-  color: var(--color-background);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.dn-hero-subtitle {
-  margin: 0;
-  font-size: clamp(18px, 1.8vw, 20px);
-  color: var(--color-border);
-  line-height: 1.7;
-  max-width: 56ch;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+  min-height: 100vh;
+  padding-bottom: 40px;
 }
 
 .dn-inner {
   width: min(100% - 48px, 1120px);
   margin: clamp(40px, 7vw, 72px) auto 100px;
-}
-
-.dn-title {
-  margin: 8px 0 6px;
-  font-size: clamp(26px, 3.6vw, 38px);
-}
-
-.dn-sub {
-  margin: 0 0 28px;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-  max-width: 620px;
 }
 
 .dn-offline {
@@ -300,14 +227,14 @@ html[dir='rtl'] .dn-hero-veil {
   padding: 72px 32px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 24px;
-  box-shadow: 0 24px 48px -16px color-mix(in srgb, var(--color-forest-deep) 12%, transparent);
+  border-radius: 20px;
+  box-shadow: 0 24px 48px -16px color-mix(in srgb, var(--color-forest-deep) 8%, transparent);
 }
 
 .dn-offline h2 {
   margin: 0;
   font-size: clamp(24px, 3.2vw, 32px);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-text-primary);
 }
 
@@ -332,32 +259,35 @@ html[dir='rtl'] .dn-hero-veil {
   place-items: center;
   gap: 14px;
   padding: 40px 28px;
-  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-sage-soft) 100%);
+  background: var(--color-surface-sage-soft);
   border: 1px solid var(--color-border);
-  border-radius: 24px;
+  border-radius: 20px;
   color: var(--color-text-secondary);
   max-width: 480px;
-  box-shadow: 0 20px 40px -20px color-mix(in srgb, var(--color-forest-deep) 8%, transparent);
+}
+
+.dn-loader {
+  width: 32px;
+  height: 32px;
 }
 
 .dn-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
 }
 
 .dn-item {
   padding: 22px;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  transition: all 300ms ease;
+  transition: all 200ms ease;
 }
 
 .dn-item:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--color-secondary) 40%, transparent);
-  box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--color-forest-deep) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  box-shadow: 0 12px 28px -8px rgba(33, 75, 53, 0.06);
 }
 
 .dn-item-top {
@@ -369,48 +299,58 @@ html[dir='rtl'] .dn-hero-veil {
 }
 
 .dn-item-amount {
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 800;
   color: var(--color-secondary);
 }
 
-html[dir="ltr"] .dn-item-amount {
+html[dir='ltr'] .dn-item-amount {
   font-family: var(--font-family-display);
   font-optical-sizing: auto;
 }
 
+html[dir='rtl'] .dn-item-amount {
+  font-family: var(--font-family-arabic);
+  letter-spacing: 0;
+}
+
 .dn-item-name {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: var(--color-text-primary);
 }
 
 .dn-item-msg {
-  margin: 12px 0 0;
-  font-size: 13px;
+  margin: 10px 0 0;
+  font-size: 0.875rem;
   line-height: 1.6;
-  color: color-mix(in srgb, var(--color-forest-deep) 70%, transparent);
+  color: color-mix(in srgb, var(--color-forest-deep) 60%, transparent);
   font-style: italic;
 }
 
 .dn-form-card {
-  padding: 40px;
-  border-radius: 28px;
+  padding: 32px;
+  border-radius: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  box-shadow: 0 32px 64px -40px color-mix(in srgb, var(--color-forest-deep) 90%, transparent);
+  box-shadow: 0 20px 40px -20px color-mix(in srgb, var(--color-forest-deep) 6%, transparent);
 }
 
 .dn-form-title {
   margin: 0 0 8px;
   font-size: clamp(24px, 3.2vw, 32px);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-forest-deep);
 }
 
-html[dir="ltr"] .dn-form-title {
+html[dir='ltr'] .dn-form-title {
   font-family: var(--font-family-display);
   font-optical-sizing: auto;
+}
+
+html[dir='rtl'] .dn-form-title {
+  font-family: var(--font-family-arabic);
+  letter-spacing: 0;
 }
 
 .dn-form-note {
@@ -421,70 +361,146 @@ html[dir="ltr"] .dn-form-title {
   max-width: 420px;
 }
 
-.dn-form-switch {
-  margin-top: 18px;
+.dn-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.dn-form-switch-sub {
-  margin: -4px 0 20px;
-  font-size: 13px;
-  color: var(--color-text-secondary);
+.dn-amount-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dn-amount-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 
 .dn-amount-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .dn-amount-pill {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-primary-dark);
-  border-radius: 16px;
-  padding: 12px 10px;
-  font-weight: 700;
+  border-radius: 12px;
+  padding: 14px 10px;
+  font-weight: 800;
   cursor: pointer;
-  transition: all 250ms ease;
+  transition: all 200ms ease;
   text-align: center;
+  font-size: 1rem;
 }
 
 .dn-amount-pill:hover {
   border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
-  transform: translateY(-2px);
+}
+
+.dn-amount-pill:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .dn-amount-pill--active {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #3B7A56 100%);
-  color: var(--color-background);
-  border-color: transparent;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 30%, transparent);
-}
-
-.dn-submit {
-  border-radius: 16px;
-  height: 56px;
-  font-size: 16px;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%);
+  background: var(--color-secondary);
   color: var(--color-gold-text);
-  border: none;
-  box-shadow: 0 12px 24px color-mix(in srgb, var(--color-secondary) 35%, transparent);
+  border-color: transparent;
 }
 
-.dn-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--color-secondary-dark) 0%, #8C6A24 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 16px 28px color-mix(in srgb, var(--color-secondary) 45%, transparent);
+.dn-form-switch-wrap {
+  margin-top: 4px;
+}
+
+.dn-form-switch {
+  margin-top: 18px;
+}
+
+.dn-form-switch-sub {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.dn-actions {
+  margin-top: 8px;
+}
+
+.dn-btn {
+  min-height: 52px;
+  padding-inline: 32px;
+  border-radius: 12px;
+  border: none;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 200ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  width: 100%;
+}
+
+.dn-btn--gold {
+  background: var(--color-secondary);
+  color: var(--color-gold-text);
+}
+
+.dn-btn--gold:hover:not(:disabled) {
+  background: var(--color-secondary-dark);
+}
+
+.dn-btn--ghost {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-primary);
+}
+
+.dn-btn--ghost:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dn-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dn-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.dn-loader-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--color-gold-text) 30%, transparent);
+  border-top-color: var(--color-gold-text);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .dn-honesty {
-  margin: 16px 0 0;
-  font-size: 13px;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8125rem;
   color: var(--color-text-secondary);
   text-align: center;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .dn-sent {
@@ -494,13 +510,12 @@ html[dir="ltr"] .dn-form-title {
   margin: 16px 0 0;
   font-size: 15px;
   color: var(--color-success);
-  font-weight: 600;
-  animation: fade-in-up 420ms var(--ease-out) both;
+  font-weight: 700;
 }
 
 .dn-error {
   margin: 12px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--color-error);
 }
 
@@ -509,19 +524,23 @@ html[dir="ltr"] .dn-form-title {
     grid-template-columns: 1fr;
     gap: 28px;
   }
+
   .dn-form-card {
-    order: -1;
+    padding: 24px;
+  }
+
+  .dn-amount-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 599px) {
   .dn-hero {
-    border-radius: 0 0 40px 40px;
-    min-height: clamp(260px, 40svh, 360px);
+    padding: clamp(32px, 6vw, 48px) 16px;
   }
 
   .dn-hero-title {
-    font-size: clamp(34px, 8vw, 52px);
+    font-size: clamp(32px, 8vw, 48px);
   }
 
   .dn-inner {
@@ -529,8 +548,7 @@ html[dir="ltr"] .dn-form-title {
   }
 
   .dn-form-card {
-    padding: 32px 28px;
-    border-radius: 24px;
+    padding: 20px;
   }
 
   .dn-amount-grid {
@@ -538,37 +556,8 @@ html[dir="ltr"] .dn-form-title {
   }
 
   .dn-amount-pill {
-    padding: 10px 8px;
-    font-size: 14px;
-  }
-}
-
-.don-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.45;
-  background:
-    radial-gradient(60% 50% at 20% 30%, var(--color-gold), transparent 70%),
-    radial-gradient(55% 45% at 80% 70%, var(--color-purple-bright), transparent 70%),
-    radial-gradient(50% 40% at 50% 50%, var(--color-lavender), transparent 70%);
-  filter: blur(54px);
-  animation: drifting 27s ease-in-out infinite alternate;
-}
-
-@keyframes drifting {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    transform: translate(2%, 3%) scale(1.05);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .don-aurora {
-    animation: none;
+    padding: 12px 8px;
+    font-size: 0.9375rem;
   }
 }
 </style>

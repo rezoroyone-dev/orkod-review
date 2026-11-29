@@ -20,9 +20,8 @@
       <PublicFooter v-if="showPublicFooter" />
     </template>
 
-    <!-- Full-bleed stage (/body): header recolours itself, no footer -->
+    <!-- Full-bleed stage (/body): page owns its header (.bx-bar), no PublicHeader -->
     <template v-else-if="showPublicChrome">
-      <PublicHeader />
       <div class="orkod-public orkod-stage">
         <router-view />
       </div>
@@ -42,7 +41,7 @@ import PublicFooter from '@/components/layout/PublicFooter.vue';
 import PublicHeader from '@/components/layout/PublicHeader.vue';
 import { useAppStore } from '@/stores/app';
 import { useUserStore } from '@/stores/user';
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTheme } from 'vuetify';
 import { useRoute, useRouter } from 'vue-router';
@@ -50,6 +49,7 @@ import { langsEnum } from './enumerators/enums';
 import SicknessNatureService from './services/SicknessNatureService';
 import Language from './utilities/Language';
 import { persistLocale } from './utilities/locale';
+import { readStoredTheme, persistTheme, type ThemeName } from './utilities/theme';
 
 const router = useRouter();
 const route = useRoute();
@@ -78,20 +78,36 @@ const showPublicFooter = computed(() =>
  * in styles/_themes.scss.
  */
 const theme = useTheme();
-function applyTheme(name: 'light' | 'dark') {
-  // Vuetify 3.4+ deprecates mutating theme.global.name in favour of change().
+const appTheme = ref<ThemeName>('light');
+
+function applyTheme(name: ThemeName) {
+  appTheme.value = name;
   const t = theme as unknown as { change?: (n: string) => void };
   if (typeof t.change === 'function') t.change(name);
   else theme.global.name.value = name;
   document.documentElement.setAttribute('data-theme', name);
+  persistTheme(name);
 }
+
+// Restore the visitor's theme choice on first render, falling back to light
+// for the public shell and dark for the admin shell.
+const storedTheme = readStoredTheme();
+const initialTheme: ThemeName = storedTheme ?? (chrome.value === 'admin' ? 'dark' : 'light');
+applyTheme(initialTheme);
+
 watch(
   chrome,
   (mode) => {
+    // Only auto-switch when no explicit theme has been chosen by the visitor.
+    if (storedTheme) return;
     applyTheme(mode === 'admin' ? 'dark' : 'light');
   },
-  { immediate: true }
+  { immediate: false }
 );
+
+// Expose theme control to child components (e.g. PublicHeader theme switcher).
+provide('themeState', appTheme);
+provide('changeTheme', applyTheme);
 
 /**
  * /body sets `meta.stage`, which turns the page into a true full-bleed black
@@ -159,6 +175,18 @@ function goToLoginPage() {
 </script>
 
 <style lang="scss">
+  :root {
+    --bx-chrome-top: 72px;
+  }
+
+  @media (max-width: 899px) {
+    :root { --bx-chrome-top: 61px; }
+  }
+
+  @media (max-width: 599px) {
+    :root { --bx-chrome-top: 57px; }
+  }
+
   html {
     overflow: auto;
   }

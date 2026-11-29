@@ -53,6 +53,36 @@
           </v-menu>
         </div>
 
+        <div class="d-none d-md-flex align-center">
+          <v-menu offset-y>
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                variant="text"
+                color="charcoal-muted"
+                size="small"
+                class="ph-theme-btn pressable"
+                :aria-label="t('Theme') + ': ' + currentTheme"
+              >
+                <span class="ph-theme-icon" aria-hidden="true">
+                  <v-icon size="16">
+                    {{ currentTheme === 'dark' ? 'mdi-weather-night' : currentTheme === 'purple' ? 'mdi-weather-sunset' : 'mdi-weather-sunny' }}
+                  </v-icon>
+                </span>
+                <v-icon end size="16">mdi-chevron-down</v-icon>
+              </v-btn>
+            </template>
+            <v-list density="compact" min-width="176">
+              <v-list-item v-for="th in themes" :key="th.value" @click="changeThemeHandler(th.value)">
+                <div class="ph-theme-option">
+                  <span>{{ th.label }}</span>
+                  <v-icon v-if="th.value === currentTheme" end size="14" class="ph-theme-check">mdi-check</v-icon>
+                </div>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </div>
+
         <div class="ph-actions d-none d-md-flex align-center ga-2 ms-2">
           <v-btn variant="outlined" size="small" to="/donations" class="ph-btn-donate pressable">
             {{ t('Donate') }}
@@ -183,12 +213,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { useUserStore } from '@/stores/user';
 import Language from '@/utilities/Language';
+import { readStoredTheme, persistTheme, type ThemeName } from '@/utilities/theme';
 
 const flagByLang: Record<string, string> = { en: 'gb', fr: 'fr', id: 'id', ar: 'sa' };
 
@@ -200,6 +231,33 @@ const router = useRouter();
 
 const mobileOpen = ref(false);
 const scrolled = ref(false);
+
+// Theme control — injected from App.vue.
+const themeState = inject<ReturnType<typeof import('vue').ref> | null>('themeState', null);
+const changeTheme = inject<(name: ThemeName) => void>('changeTheme', null);
+
+const currentTheme = computed<ThemeName>(() => {
+  if (themeState?.value) return themeState.value as ThemeName;
+  const stored = readStoredTheme();
+  return stored ?? 'light';
+});
+
+const themes: { value: ThemeName; label: string }[] = [
+  { value: 'light', label: t('Theme_Light') },
+  { value: 'dark', label: t('Theme_Dark') },
+  { value: 'purple', label: t('Theme_Purple') },
+];
+
+function changeThemeHandler(theme: ThemeName) {
+  if (changeTheme) {
+    changeTheme(theme);
+  } else {
+    // Fallback: write directly to localStorage and DOM.
+    localStorage.setItem('orkod.theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+    window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme } }));
+  }
+}
 
 // Signed-in state drives the header's account cluster (Dashboard + Logout
 // instead of Login). The store reads the persisted session, so this survives
@@ -750,6 +808,31 @@ html[dir="rtl"] .public-header {
 html[dir="rtl"] .ph-lang-check {
   margin-inline-start: 0;
   margin-inline-end: auto;
+}
+
+.ph-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ph-theme-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ph-theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.ph-theme-check {
+  margin-inline-start: auto;
 }
 </style>
 

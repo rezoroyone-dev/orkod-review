@@ -194,8 +194,9 @@ make verify      # typecheck + safe tests + frontend build (fails non-zero)
 ## Production build and preview
 
 ```sh
-make build    # frontend production bundle only (Vite). Non-destructive: does NOT build Docker images or start containers.
-make preview  # build + local preview of the production bundle
+make build          # frontend production bundle only (Vite). Non-destructive: does NOT build Docker images or start containers.
+make frontend-deploy # copy built bundle to volumes/sites/phealing (Caddy serve path). Run after `make build`.
+make preview        # build + local preview of the production bundle
 ```
 
 Docker image build and service startup are explicit and separate: `make docker-build` (images only), `make docker-up` / `make docker-down`.

@@ -18,7 +18,7 @@
             <div class="pd-avatar">{{ initials }}</div>
             <div class="pd-body">
               <h2 class="pd-name">{{ fullName }}</h2>
-              <p class="pd-meta">
+              <div class="pd-meta">
                 <span class="pd-pill">
                   <v-icon size="14">mdi-map-marker-outline</v-icon>
                   {{ healer.city ?? t('Practitioners_City_Unknown') }}
@@ -27,7 +27,13 @@
                   <v-icon size="14">mdi-certificate-outline</v-icon>
                   {{ t('Practitioners_Level', { level: healer.level ?? '—' }) }}
                 </span>
-              </p>
+              </div>
+              <div v-if="healer.level" class="pd-stats">
+                <span class="pd-stat">
+                  <v-icon size="14">mdi-certificate-outline</v-icon>
+                  {{ t('Practitioners_Level', { level: healer.level }) }}
+                </span>
+              </div>
               <p class="pd-desc">{{ t('Practitioners_Detail_Intro') }}</p>
               <div class="pd-actions">
                 <v-btn color="primary" size="large" rounded="pill" elevation="0" :to="bookingTarget">
@@ -135,20 +141,20 @@ const initials = computed(() => {
   align-items: flex-start;
   background: var(--color-surface);
   border: 1px solid rgba(33, 75, 53, 0.1);
-  border-radius: 3px;
+  border-radius: 20px;
   padding: 32px;
 }
 
 .pd-avatar {
   flex-shrink: 0;
-  width: 92px;
-  height: 92px;
-  border-radius: 3px;
+  width: 104px;
+  height: 104px;
+  border-radius: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.9rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 800;
   color: var(--color-surface-alt);
   background: linear-gradient(135deg, #214B35, #2F6848);
   box-shadow: inset 0 0 0 1px rgba(220, 232, 216, 0.4);
@@ -161,9 +167,10 @@ const initials = computed(() => {
 
 .pd-name {
   font-size: 1.7rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-text-primary);
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+  line-height: 1.2;
 }
 
 html[dir="ltr"] .pd-name {
@@ -185,7 +192,7 @@ html[dir="ltr"] .pd-name {
   background: rgba(47, 104, 72, 0.1);
   color: var(--color-primary-darken);
   border: 1px solid rgba(47, 104, 72, 0.28);
-  border-radius: 2px;
+  border-radius: 10px;
   padding: 6px 12px;
   font-size: 0.78rem;
   font-weight: 600;
@@ -196,6 +203,22 @@ html[dir="ltr"] .pd-name {
   background: var(--color-background);
   color: var(--color-primary-darken);
   border-color: rgba(47, 104, 72, 0.34);
+}
+
+.pd-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pd-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 .pd-desc {
@@ -237,12 +260,25 @@ html[dir="ltr"] .pd-name {
   .pd-card {
     flex-direction: column;
   }
+  .pd-avatar {
+    width: 88px;
+    height: 88px;
+    font-size: 1.7rem;
+  }
 }
 
 @media (max-width: 599px) {
   .pd-card {
     flex-direction: column;
+    padding: 24px;
   }
+  .pd-avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 1.5rem;
+  }
+  .pd-name { font-size: 1.5rem; margin-bottom: 10px; }
+  .pd-desc { font-size: 0.9rem; max-width: 100%; }
 }
 .pracd-page { position: relative; }
 .pracd-aurora {

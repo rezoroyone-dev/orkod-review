@@ -118,11 +118,13 @@ make docker-up
 make docker-down
 ```
 
-Or from `frontend/`: `npm run dev`, `npm run typecheck`, `npm run test` (full Vitest suite — may include integration prerequisites), `npm run build` (includes postbuild; for a plain bundle check prefer `make build` / `npx vite build`). `npm run lint` applies `--fix` per `package.json` (legacy behavior); root `make lint` is read-only.
+Or from `frontend/`: `npm run dev`, `npm run typecheck`, `npm run test` (full Vitest suite — may include integration prerequisites), `npm run build` (plain Vite bundle; deployment copy is separate via `make frontend-deploy`). `npm run lint` applies `--fix` per `package.json` (legacy behavior); root `make lint` is read-only.
 
 ## 15. Production build
 
 `make build` (or `make frontend-build`) runs `npx vite build` in `frontend/` and produces `frontend/dist`. It is **non-destructive** and does **not** build Docker images or start containers.
+
+To deploy the built bundle to the Caddy-served site directory, run `make frontend-deploy` (copies `frontend/dist/` to `volumes/sites/phealing/`). This is the step the historical `scripts/postbuild.mjs` performed; it is intentionally separated from `make build`.
 
 ## 16. Preview
 
