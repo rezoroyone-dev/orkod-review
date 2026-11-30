@@ -1,0 +1,82 @@
+# Staging Docker Compose for ORKOD / Pranic Healing
+# Usage: docker compose -f docker-compose.staging.yml --project-name orkod-staging up -d
+#
+# Environment:
+#   Copy .env.staging.example to .env.staging and adjust values.
+#   .env.staging is gitignored and must NOT be committed.
+
+name: orkod-staging
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: orkod-staging-db
+    restart: unless-stopped
+    volumes:
+      - orkod_staging_db_data:/var/lib/postgresql/data:rw
+    ports:
+      - "127.0.0.1:15432:5432"
+    expose:
+      - 5432
+    env_file:
+      - .env.staging
+    environment:
+      - POSTGRES_DB=${STAGING_DB_NAME:-phealing_staging}
+      - POSTGRES_PORT=${STAGING_DB_PORT:-5432}
+      - POSTGRES_USER=${STAGING_DB_USER:?STAGING_DB_USER must be set in .env.staging}
+      - POSTGRES_PASSWORD=${STAGING_DB_PASSWORD:?STAGING_DB_PASSWORD must be set in .env.staging}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${STAGING_DB_USER}", "-d", "${STAGING_DB_NAME:-phealing_staging}"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks:
+      - orkod-staging-network
+
+  app:
+    build:
+      context: ./
+      dockerfile: Dockerfile.app-prod
+    container_name: orkod-staging-app
+    restart: unless-stopped
+    env_file:
+      - .env.staging
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+    volumes:
+      - ./volumes/pranicHealing/dataRoot:/opt/PhealingServer/dataRoot
+    expose:
+      - 9091
+    ports:
+      - "127.0.0.1:19091:9091"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - orkod-staging-network
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: orkod-staging-caddy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./frontend/dist:/srv/phealing:ro
+      - ./volumes/caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - ./volumes/caddy/data:/data
+      - ./volumes/caddy/config:/config
+    depends_on:
+      - app
+    networks:
+      - orkod-staging-network
+
+networks:
+  orkod-staging-network:
+    driver: bridge
+
+volumes:
+  orkod_staging_db_data:
+    name: orkod_staging_db_data
