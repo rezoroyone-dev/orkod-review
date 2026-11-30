@@ -159,12 +159,25 @@ func Setup(app *fiber.App) {
 			},
 		}), auth.Authenticate)
 
-		// Token refresh endpoint
-		api.Post("/auth/refresh", auth.RefreshToken)
+		// Token refresh endpoint — rate limited to prevent abuse
+		api.Post("/auth/refresh", limiter.New(limiter.Config{
+			Max:          30,
+			Expiration:   1 * time.Minute,
+			KeyGenerator: clientIPKey,
+			LimitReached: func(c fiber.Ctx) error {
+				return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
+					"error": "Too many refresh attempts. Please try again in 1 minute.",
+				})
+			},
+		}), auth.RefreshToken)
 
 		// 2FA verification for login - this must be public (no auth required)
 		// since it's part of the authentication flow
 		api.Post("/auth/2fa/verify-login", handlers.VerifyTOTPForLogin)
+
+		// 2FA setup — rate limited to prevent abuse
+		api.Post("/auth/2fa/setup", totpLimiter(5), handlers.Setup2FA)
+		api.Post("/auth/2fa/disable", totpLimiter(5), handlers.Disable2FA)
 
 		api.Get("/me", auth.PermissionMiddleware(""), handlers.GetMe)
 
@@ -275,8 +288,8 @@ func Setup(app *fiber.App) {
 		api.Post("/sicknessNatures", handlers.GetSicknessNatures)
 		api.Post("/protocolPDF", handlers.GetProtocolPDF)
 
-		// Documents
-		api.Post("/uploadDocuments", handlers.UploadDocuments)
+		// Documents — rate limited uploads to prevent abuse
+		api.Post("/uploadDocuments", publicLimiter(10), handlers.UploadDocuments)
 		api.Delete("/deleteDocument/:id", handlers.DeleteDocument)
 		api.Get("/document/:id", handlers.GetDocument)
 		api.Get("/documentList/:personID", handlers.GetDocumentsByPersonID)

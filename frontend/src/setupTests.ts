@@ -112,7 +112,7 @@ axios.defaults.adapter = async function(config: any) {
       fullUrl = `${cleanBaseUrl}/${cleanPath}`;
     }
     
-    const url = new URL(fullUrl);
+    const url = new URL(fullUrl, 'http://localhost');
     
     // Filter out undefined headers
     const filteredHeaders: Record<string, string> = {};

@@ -50,5 +50,10 @@ export default defineConfig({
     // Increase timeout for integration tests that make API calls
     testTimeout: 120000,
     hookTimeout: 120000,
+    // Set VITE_API_URL so AppConfigs.getServerURL() returns an absolute base URL
+    // in the test environment, preventing ERR_INVALID_URL for relative paths.
+    env: {
+      VITE_API_URL: 'http://localhost:9091',
+    },
   },
 });
