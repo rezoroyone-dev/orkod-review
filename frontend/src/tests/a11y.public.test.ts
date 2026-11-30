@@ -2,13 +2,28 @@ import { mount } from '@vue/test-utils';
 import { createVuetify } from 'vuetify';
 import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
+import { createPinia, setActivePinia } from 'pinia';
+import { createRouter, createMemoryHistory } from 'vue-router';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 import TrustStrip from '@/components/home/TrustStrip.vue';
 import PageHero from '@/components/layout/PageHero.vue';
 import ContactUs from '@/views/ContactUs.vue';
+import HomePage from '@/views/HomePage.vue';
+import LogIn from '@/components/LogIn.vue';
 
 const vuetify = createVuetify({ components, directives });
+setActivePinia(createPinia());
+
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [
+    { path: '/', component: { template: '<div />' } },
+    { path: '/login', component: { template: '<div />' } },
+    { path: '/start', component: { template: '<div />' } },
+    { path: '/body', component: { template: '<div />' } },
+  ],
+});
 
 // Mock ContactMessageService to avoid API calls
 vi.mock('@/services/ContactMessageService', () => ({
@@ -116,6 +131,42 @@ describe('a11y: public surfaces (axe-core, WCAG 2 A/AA)', () => {
     expect(
       violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
       'PageHero with actions serious/critical axe violations'
+    ).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it('HomePage has no serious or critical violations', async () => {
+    const wrapper = mount(HomePage, {
+      attachTo: document.body,
+      attrs: { id: 'a11y-home-page' },
+      global: {
+        directives: { reveal: {} },
+        stubs,
+        plugins: [vuetify, router],
+      },
+    });
+    const violations = await seriousViolations('#a11y-home-page');
+    expect(
+      violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+      'HomePage serious/critical axe violations'
+    ).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it('LogIn form has no serious or critical violations', async () => {
+    const wrapper = mount(LogIn, {
+      attachTo: document.body,
+      attrs: { id: 'a11y-login' },
+      global: {
+        directives: { reveal: {} },
+        stubs,
+        plugins: [vuetify, router],
+      },
+    });
+    const violations = await seriousViolations('#a11y-login');
+    expect(
+      violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+      'LogIn serious/critical axe violations'
     ).toEqual([]);
     wrapper.unmount();
   });

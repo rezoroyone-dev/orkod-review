@@ -26,6 +26,11 @@ func init() {
 
 	configParams = config.GetConfigParams()
 
+	if err := license.ValidateStartupLicenseConfig(); err != nil {
+		log.Error(err.Error())
+		os.Exit(1)
+	}
+
 	license.PerformLicenseChecks()
 	db = database.GetConnection()
 

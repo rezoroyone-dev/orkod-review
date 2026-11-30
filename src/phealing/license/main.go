@@ -47,6 +47,58 @@ var (
 	cacheTTL = time.Hour // Cache TTL: 1 hour
 )
 
+// ValidateStartupLicenseConfig validates license configuration at startup.
+// Production mode (HTTPS_ENABLED=true) requires LICENSE_MODE=prod.
+// If LICENSE_MODE is not explicitly set, defaults to "legacy" with a warning.
+func ValidateStartupLicenseConfig() error {
+	httpsEnabled := configParamsHTTPSEnabled()
+
+	// Determine effective license mode
+	effectiveMode := licenseMode
+	if effectiveMode == "" {
+		effectiveMode = "legacy"
+	}
+
+	// Production mode requires explicit LICENSE_MODE=prod
+	if httpsEnabled && effectiveMode != "prod" {
+		return fmt.Errorf(
+			"FATAL: HTTPS_ENABLED=true (production mode) requires LICENSE_MODE=prod. " +
+				"Current LICENSE_MODE=%q. Set LICENSE_MODE=prod or disable HTTPS.", effectiveMode)
+	}
+
+	// In prod mode, require a license file to exist at startup.
+	// Full validity (including hardware UID match) is enforced per-request
+	// by CheckLicense middleware; the startup guard only ensures a file is
+	// present so production doesn't start silently unlicensed.
+	if effectiveMode == "prod" {
+		if _, err := os.Stat(licenseFile); os.IsNotExist(err) {
+			return fmt.Errorf(
+				"FATAL: LICENSE_MODE=prod but no license file found at %s. " +
+					"Provide a valid license file or set LICENSE_MODE=dev/legacy.", licenseFile)
+		}
+	}
+
+	// Log the effective mode
+	switch effectiveMode {
+	case "prod":
+		log.Info("License mode: prod (enforcement enabled)")
+	case "dev":
+		log.Warn("License mode: dev (advisory only, missing license permitted)")
+	default:
+		log.Warn("License mode: legacy (fail-open, missing license permitted). " +
+			"New deployments should set LICENSE_MODE=prod.")
+	}
+
+	return nil
+}
+
+// configParamsHTTPSEnabled reads HTTPS_ENABLED from config without importing
+// config package directly (avoids import cycles). Returns true if set to "true".
+func configParamsHTTPSEnabled() bool {
+	val := os.Getenv("HTTPS_ENABLED")
+	return strings.EqualFold(val, "true")
+}
+
 // License mode, set from LICENSE_MODE env var.
 //   "dev"      — licensing is advisory; a missing/invalid license logs a
 //                 warning and allows the server to start for local

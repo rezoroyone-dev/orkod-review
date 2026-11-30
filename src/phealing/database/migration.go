@@ -254,5 +254,20 @@ func CreateDefaultHealers(db *gorm.DB) error {
 		return err
 	}
 
+	// Create default availability windows (Mon-Fri 9:00-17:00, Sat 10:00-14:00)
+	availabilityWindows := []models.HealerAvailability{
+		{HealerID: healer.ID, DayOfWeek: 1, StartTime: "09:00", EndTime: "17:00", IsActive: true},
+		{HealerID: healer.ID, DayOfWeek: 2, StartTime: "09:00", EndTime: "17:00", IsActive: true},
+		{HealerID: healer.ID, DayOfWeek: 3, StartTime: "09:00", EndTime: "17:00", IsActive: true},
+		{HealerID: healer.ID, DayOfWeek: 4, StartTime: "09:00", EndTime: "17:00", IsActive: true},
+		{HealerID: healer.ID, DayOfWeek: 5, StartTime: "09:00", EndTime: "17:00", IsActive: true},
+		{HealerID: healer.ID, DayOfWeek: 6, StartTime: "10:00", EndTime: "14:00", IsActive: true},
+	}
+	for i := range availabilityWindows {
+		if err := db.Create(&availabilityWindows[i]).Error; err != nil {
+			return err
+		}
+	}
+
 	return nil
 }

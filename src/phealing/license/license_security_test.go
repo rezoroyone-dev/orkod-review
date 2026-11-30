@@ -202,3 +202,90 @@ func TestLicenseSecurity_CacheTTL(t *testing.T) {
 		t.Fatal("after cache expiry and file removal, IsLicenseOK should be false")
 	}
 }
+
+// TestStartupLicenseConfig_ProdHttps_RequiresProdMode verifies that
+// HTTPS_ENABLED=true requires LICENSE_MODE=prod.
+func TestStartupLicenseConfig_ProdHttps_RequiresProdMode(t *testing.T) {
+	t.Setenv("HTTPS_ENABLED", "true")
+
+	origLicenseFile := licenseFile
+	defer func() { licenseFile = origLicenseFile }()
+
+	setLicenseMode(t, "legacy")
+	resetLicenseState(t)
+	licenseFile = filepath.Join(t.TempDir(), "does-not-exist.dat")
+	if err := ValidateStartupLicenseConfig(); err == nil {
+		t.Fatal("HTTPS_ENABLED=true with LICENSE_MODE=legacy should return error")
+	}
+
+	setLicenseMode(t, "dev")
+	resetLicenseState(t)
+	licenseFile = filepath.Join(t.TempDir(), "does-not-exist.dat")
+	if err := ValidateStartupLicenseConfig(); err == nil {
+		t.Fatal("HTTPS_ENABLED=true with LICENSE_MODE=dev should return error")
+	}
+
+	setLicenseMode(t, "prod")
+	resetLicenseState(t)
+	// Create a valid license file for prod mode test
+	dir := t.TempDir()
+	licenseFile = writeEncryptedLicense(t, dir, "valid.dat",
+		"uID=disk-uid-placeholder\nstart=01-01-2099\nend=01-02-2099\n")
+	licenseRequestFile = filepath.Join(dir, "valid-request.dat")
+	if err := ValidateStartupLicenseConfig(); err != nil {
+		t.Fatalf("HTTPS_ENABLED=true with LICENSE_MODE=prod should not return error: %v", err)
+	}
+}
+
+// TestStartupLicenseConfig_NoHttps_AllowsNonProdModes verifies that without
+// HTTPS, legacy and dev modes are allowed at startup.
+func TestStartupLicenseConfig_NoHttps_AllowsNonProdModes(t *testing.T) {
+	t.Setenv("HTTPS_ENABLED", "false")
+
+	origLicenseFile := licenseFile
+	defer func() { licenseFile = origLicenseFile }()
+
+	for _, mode := range []string{"legacy", "dev"} {
+		setLicenseMode(t, mode)
+		resetLicenseState(t)
+		licenseFile = filepath.Join(t.TempDir(), "does-not-exist.dat")
+		if err := ValidateStartupLicenseConfig(); err != nil {
+			t.Fatalf("HTTPS_ENABLED=false with LICENSE_MODE=%s should not return error: %v", mode, err)
+		}
+	}
+}
+
+// TestStartupLicenseConfig_ProdMode_RequiresLicenseFile verifies that
+// LICENSE_MODE=prod requires a valid license file at startup.
+func TestStartupLicenseConfig_ProdMode_RequiresLicenseFile(t *testing.T) {
+	t.Setenv("HTTPS_ENABLED", "false")
+
+	setLicenseMode(t, "prod")
+	resetLicenseState(t)
+
+	dir := t.TempDir()
+	licenseFile = filepath.Join(dir, "does-not-exist.dat")
+	licenseRequestFile = filepath.Join(dir, "does-not-exist-request.dat")
+
+	if err := ValidateStartupLicenseConfig(); err == nil {
+		t.Fatal("LICENSE_MODE=prod with no license file should return error")
+	}
+}
+
+// TestStartupLicenseConfig_ProdMode_ValidLicenseAllowsStartup verifies that
+// LICENSE_MODE=prod with a valid license allows startup.
+func TestStartupLicenseConfig_ProdMode_ValidLicenseAllowsStartup(t *testing.T) {
+	t.Setenv("HTTPS_ENABLED", "false")
+
+	setLicenseMode(t, "prod")
+	resetLicenseState(t)
+
+	dir := t.TempDir()
+	licenseFile = writeEncryptedLicense(t, dir, "valid.dat",
+		"uID=disk-uid-placeholder\nstart=01-01-2099\nend=01-02-2099\n")
+	licenseRequestFile = filepath.Join(dir, "valid-request.dat")
+
+	if err := ValidateStartupLicenseConfig(); err != nil {
+		t.Fatalf("LICENSE_MODE=prod with valid license should not return error: %v", err)
+	}
+}

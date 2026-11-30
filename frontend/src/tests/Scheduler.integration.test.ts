@@ -5,7 +5,7 @@ import HealerService from '@/services/HealerService';
 import SchedulerService from '@/services/SchedulerService';
 import UserService from '@/services/UserService';
 import axios from 'axios';
-import { addDays, addHours, addMinutes, addMonths, endOfDay, endOfISOWeek, format, startOfDay, startOfHour, startOfISOWeek, setHours } from 'date-fns';
+import { addDays, addHours, addMinutes, addMonths, endOfDay, endOfISOWeek, format, startOfDay, startOfHour, startOfISOWeek, setHours, setMinutes } from 'date-fns';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
@@ -124,15 +124,35 @@ describe('Scheduler Integration Flow', () => {
     const uniqueId = Date.now();
     const availableHealers = (await axios.get('http://127.0.0.1:9091/api/public/availableHealers')).data;
     expect(availableHealers.length).toBeGreaterThan(0);
-    // Book at 10:00 AM two days from now (typical business hours)
-    const bookingDay = addDays(new Date(), 2);
-    const bookingStart = startOfHour(setHours(bookingDay, 10));
+    const healerId = availableHealers[0].id;
+    // Query availability for the selected healer to book within working hours
+    const availability = (await axios.get(`http://127.0.0.1:9091/api/public/healerAvailability/${healerId}`)).data;
+    expect(availability.length).toBeGreaterThan(0);
+    const activeWindows = availability.filter((w: any) => w.isActive);
+    expect(activeWindows.length).toBeGreaterThan(0);
+    // Use the first active availability window, booking one hour after it opens
+    const window = activeWindows[0];
+    const [wsH, wsM] = window.startTime.split(':').map(Number);
+    const [weH, weM] = window.endTime.split(':').map(Number);
+    // Pick a day with this weekday: find next occurrence of window.DayOfWeek
+    const today = new Date();
+    const targetWeekday = window.dayOfWeek; // 0=Sun ... 6=Sat (Go/JS convention)
+    const daysAhead = (targetWeekday - today.getDay() + 7) % 7 || 7; // at least 1 day ahead
+    const bookingDay = addDays(today, daysAhead);
+    const bookingStart = setHours(setMinutes(bookingDay, wsM), wsH);
+    // Ensure booking is at least 30 min before window end
     const bookingEnd = addMinutes(bookingStart, 30);
+    const bookingEndStr = `${bookingEnd.getHours().toString().padStart(2,'0')}:${bookingEnd.getMinutes().toString().padStart(2,'0')}`;
+    const windowEndStr = `${weH.toString().padStart(2,'0')}:${weM.toString().padStart(2,'0')}`;
+    if (bookingEndStr > windowEndStr) {
+      // Window too short for 30-min slot; book 30 min before end instead
+      bookingStart.setHours(weH - 1, weM - 30);
+    }
     const publicBookingData = {
       title: 'External Public Booking',
       start: fmtISO(bookingStart),
       end: fmtISO(bookingEnd),
-      healers: [{ id: availableHealers[0].id }],
+      healers: [{ id: healerId }],
       attendees: [
         {
           firstName: `PublicUser_${uniqueId}`,
