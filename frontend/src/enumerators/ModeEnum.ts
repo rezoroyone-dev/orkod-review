@@ -10,8 +10,9 @@ export class ModeEnum {
       return this.Mode.toString();
     }
     
-    public static getModeByID(id: number): string {
-      switch (id) {
+    public static getModeByID(id: string | number): string {
+      const numericId = typeof id === 'string' ? parseInt(id, 10) : id;
+      switch (numericId) {
         case 1:
           return ModeEnum.Mode.LOCAL.toString();
         case 2:
@@ -21,8 +22,9 @@ export class ModeEnum {
       }
     }
     
-    public static getMode(id: number): ModeEnum.Mode {
-      switch (id) {
+    public static getMode(id: string | number): ModeEnum.Mode {
+      const numericId = typeof id === 'string' ? parseInt(id, 10) : id;
+      switch (numericId) {
         case 1:
           return ModeEnum.Mode.LOCAL;
         case 2:

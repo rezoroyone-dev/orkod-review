@@ -6,7 +6,7 @@ export default interface Treatment {
   id?: number | undefined;
   personID?: number;
   nature?: number;
-  mode?: number;
+  mode?: string;
   healers?: Healer[];
   healingFrequency?: string;
   protocol?: string;

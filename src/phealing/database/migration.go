@@ -181,3 +181,78 @@ func CreateDefaultMeditations(db *gorm.DB) error {
 
 	return nil
 }
+
+// CreateDefaultCenters generates and inserts a default center record so that
+// schedules (which have a foreign key to centers) can be created in tests and
+// fresh deployments without manual setup.
+func CreateDefaultCenters(db *gorm.DB) error {
+	if db == nil {
+		return errors.New("can not connect to database")
+	}
+
+	var count int64
+	err := db.Model(&models.Center{}).Count(&count).Error
+	if err != nil {
+		return err
+	}
+
+	if count > 0 {
+		return nil
+	}
+
+	centers := []models.Center{
+		{Name: "Main Center", City: "", ManagerName: "Admin", Phone: "", Email: "", Address: "", Photo: ""},
+	}
+
+	for index := range centers {
+		err := db.Save(&centers[index]).Error
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// CreateDefaultHealers creates a default healer record linked to a Person so
+// that treatment and schedule integration tests have healers to work with.
+func CreateDefaultHealers(db *gorm.DB) error {
+	if db == nil {
+		return errors.New("can not connect to database")
+	}
+
+	var count int64
+	err := db.Model(&models.Healer{}).Count(&count).Error
+	if err != nil {
+		return err
+	}
+
+	if count > 0 {
+		return nil
+	}
+
+	// Create a person for the default healer
+	person := models.Person{
+		FirstName: "Default",
+		LastName:  "Healer",
+		IsStaff:   true,
+		IsActive:  true,
+		Phone:     "0000000000",
+		Email:     "default.healer@example.org",
+		City:      "",
+		Address:   "",
+	}
+	if err := db.Create(&person).Error; err != nil {
+		return err
+	}
+
+	healer := models.Healer{
+		PersonID: person.ID,
+		Level:    models.First,
+	}
+	if err := db.Create(&healer).Error; err != nil {
+		return err
+	}
+
+	return nil
+}

@@ -5,7 +5,7 @@ import HealerService from '@/services/HealerService';
 import SchedulerService from '@/services/SchedulerService';
 import UserService from '@/services/UserService';
 import axios from 'axios';
-import { addDays, addHours, addMinutes, addMonths, endOfDay, endOfISOWeek, format, startOfDay, startOfHour, startOfISOWeek } from 'date-fns';
+import { addDays, addHours, addMinutes, addMonths, endOfDay, endOfISOWeek, format, startOfDay, startOfHour, startOfISOWeek, setHours } from 'date-fns';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
@@ -124,10 +124,14 @@ describe('Scheduler Integration Flow', () => {
     const uniqueId = Date.now();
     const availableHealers = (await axios.get('http://127.0.0.1:9091/api/public/availableHealers')).data;
     expect(availableHealers.length).toBeGreaterThan(0);
+    // Book at 10:00 AM two days from now (typical business hours)
+    const bookingDay = addDays(new Date(), 2);
+    const bookingStart = startOfHour(setHours(bookingDay, 10));
+    const bookingEnd = addMinutes(bookingStart, 30);
     const publicBookingData = {
       title: 'External Public Booking',
-      start: fmtISO(startOfHour(addDays(new Date(), 2))),
-      end: fmtISO(addMinutes(startOfHour(addDays(new Date(), 2)), 30)),
+      start: fmtISO(bookingStart),
+      end: fmtISO(bookingEnd),
       healers: [{ id: availableHealers[0].id }],
       attendees: [
         {

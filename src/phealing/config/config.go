@@ -73,9 +73,16 @@ func init() {
 	file, err := os.ReadFile(configFileName)
 
 	if err != nil {
-		fmt.Println("Error reading configuration file: ", err)
-		log.Debug(err.Error())
-		return
+		// When `go test` changes into a package subdirectory, ./config.json
+		// won't be found. Fall back to the parent directory (module root).
+		parentConfig := "../config.json"
+		file, err = os.ReadFile(parentConfig)
+		if err != nil {
+			fmt.Println("Error reading configuration file: ", err)
+			log.Debug(err.Error())
+			return
+		}
+		configFileName = parentConfig
 	}
 
 	err = json.Unmarshal(file, &configParams)

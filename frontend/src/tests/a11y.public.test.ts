@@ -1,8 +1,21 @@
 import { mount } from '@vue/test-utils';
+import { createVuetify } from 'vuetify';
+import * as components from 'vuetify/components';
+import * as directives from 'vuetify/directives';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 import TrustStrip from '@/components/home/TrustStrip.vue';
 import PageHero from '@/components/layout/PageHero.vue';
+import ContactUs from '@/views/ContactUs.vue';
+
+const vuetify = createVuetify({ components, directives });
+
+// Mock ContactMessageService to avoid API calls
+vi.mock('@/services/ContactMessageService', () => ({
+  default: {
+    send: vi.fn().mockResolvedValue({ success: true }),
+  },
+}));
 
 // The global setup stubs vue-i18n with a raw-key `t`, which would leak keys
 // into the rendered text axe inspects. Provide readable labels instead.
@@ -67,6 +80,42 @@ describe('a11y: public surfaces (axe-core, WCAG 2 A/AA)', () => {
     expect(
       violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
       'PageHero serious/critical axe violations'
+    ).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it('ContactUs form has no serious or critical violations', async () => {
+    const wrapper = mount(ContactUs, {
+      attachTo: document.body,
+      attrs: { id: 'a11y-contact-us' },
+      global: {
+        directives: { reveal: {} },
+        stubs,
+        plugins: [vuetify],
+      },
+    });
+    const violations = await seriousViolations('#a11y-contact-us');
+    expect(
+      violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+      'ContactUs serious/critical axe violations'
+    ).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it('PageHero with actions slot has no serious or critical violations', async () => {
+    const wrapper = mount(PageHero, {
+      attachTo: document.body,
+      attrs: { id: 'a11x-page-hero-actions' },
+      props: { eyebrow: 'Doctors_Eyebrow', title: 'Doctors_Title', subtitle: 'Doctors_Sub' },
+      slots: {
+        actions: '<button class="test-action">Book Now</button>',
+      },
+      global: { directives: { reveal: {} }, stubs },
+    });
+    const violations = await seriousViolations('#a11x-page-hero-actions');
+    expect(
+      violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+      'PageHero with actions serious/critical axe violations'
     ).toEqual([]);
     wrapper.unmount();
   });

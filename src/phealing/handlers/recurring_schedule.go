@@ -126,7 +126,9 @@ func CreateRecurringSchedule(c fiber.Ctx) error {
 		// Create the base occurrence
 		var createErr error
 		if occ.CenterID <= 0 {
-			createErr = tx.Model(&occ).Omit("center_id", "center").Create(&occ).Error
+			// Default to center 1 (seeded default center) when no center specified
+			occ.CenterID = 1
+			createErr = tx.Create(&occ).Error
 		} else {
 			createErr = tx.Create(&occ).Error
 		}

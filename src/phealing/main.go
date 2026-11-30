@@ -42,6 +42,8 @@ func init() {
 	}
 
 	database.CreateDefaultMeditations(db)
+	database.CreateDefaultCenters(db)
+	database.CreateDefaultHealers(db)
 	auth.SeedRolesAndPermissions(db)
 	auth.SeedAdminUser(db, configParams.AdminPassword)
 

@@ -65,7 +65,7 @@ export function useTreatment() {
         healers: [] as Healer[],
         healingFrequency: "",
         protocol: "",
-        mode: 1,
+        mode: "1",
         totalCost: 0,
         payed: 0,
         status: TreatmentStatusEnum.Status.OPEN,

@@ -99,7 +99,14 @@ func DeleteRole(c fiber.Ctx) error {
 		return c.Status(403).JSON(fiber.Map{"error": "Admin role cannot be deleted"})
 	}
 
-	db.Delete(&role)
+	// Clear many2many permission associations first to avoid FK constraint violations
+	if err := db.Model(&role).Association("Permissions").Clear(); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to clear role permissions: " + err.Error()})
+	}
+
+	if err := db.Delete(&role).Error; err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to delete role: " + err.Error()})
+	}
 
 	// Invalidate all permission cache since a role was deleted
 	auth.InvalidateAllPermissionCache()

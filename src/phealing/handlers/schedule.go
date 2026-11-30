@@ -73,7 +73,9 @@ func CreateSchedule(c fiber.Ctx) error {
 
 	// 2. Create the base schedule
 	if schedule.CenterID <= 0 {
-		if err := tx.Model(&schedule).Omit("center_id", "center").Create(&schedule).Error; err != nil {
+		// Default to center 1 (seeded default center) when no center specified
+		schedule.CenterID = 1
+		if err := tx.Create(&schedule).Error; err != nil {
 			tx.Rollback()
 			utilities.RespondDBError(c, err, fiber.StatusInternalServerError)
 			return nil

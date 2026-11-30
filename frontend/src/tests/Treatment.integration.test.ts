@@ -34,7 +34,7 @@ describe('Treatment Integration Flow', () => {
       personID: person.id!,
       nature: 1,
       diagnostic: 1,
-      mode: 1,
+      mode: "1",
       status: TreatmentStatusEnum.Status.OPEN,
       startDate: format(new Date(), "yyyy-MM-dd'T'HH:mm:ssxxx"),
       startTime: '10:00',

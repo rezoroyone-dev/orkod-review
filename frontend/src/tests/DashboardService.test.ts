@@ -6,11 +6,17 @@ import DashboardService from '@/services/DashboardService';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
+import SuperUser from '@/interfaces/SuperUser';
 
 describe('DashboardService', () => {
 
+  let adminUser: SuperUser | null = null;
+
   beforeAll(async () => {
-    await getAdminUser();
+    adminUser = await getAdminUser();
+    if (adminUser?.token) {
+      localStorage.setItem('superUser', JSON.stringify(adminUser));
+    }
   }, 120000);
 
   beforeEach(() => {

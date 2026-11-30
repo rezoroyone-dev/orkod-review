@@ -22,6 +22,11 @@ import (
 
 var db *gorm.DB
 
+var (
+	devJWTSecretOnce sync.Once
+	devJWTSecret     []byte
+)
+
 // Permission cache to avoid DB lookups on every request
 var (
 	permissionCache = struct {
@@ -341,15 +346,16 @@ func getJWTSecret() []byte {
 
 	if mode == "dev" {
 		if secret == "" {
-			// Generate a 32-byte random secret for local development only.
-			// This is logged once at startup and never persisted.
-			b := make([]byte, 32)
-			if _, err := rand.Read(b); err != nil {
-				log.Fatal("FATAL: failed to generate development JWT secret:", err)
-			}
-			secret = base64.StdEncoding.EncodeToString(b)
-			log.Warn("JWT_SECRET not set — generated a temporary development secret. " +
-				"Set JWT_SECRET in production.")
+			devJWTSecretOnce.Do(func() {
+				b := make([]byte, 32)
+				if _, err := rand.Read(b); err != nil {
+					log.Fatal("FATAL: failed to generate development JWT secret:", err)
+				}
+				devJWTSecret = []byte(base64.StdEncoding.EncodeToString(b))
+				log.Warn("JWT_SECRET not set — generated a temporary development secret. " +
+					"Set JWT_SECRET in production.")
+			})
+			secret = string(devJWTSecret)
 		}
 		return []byte(secret)
 	}

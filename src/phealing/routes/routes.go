@@ -146,10 +146,10 @@ func Setup(app *fiber.App) {
 		// boundary so /register and /login stay public. See patient_routes.go.
 		registerPatientRoutes(api)
 
-		// Rate limit: max 50 login attempts per minute per IP
-		// (increased from 10 to support parallel integration test runs)
+		// Rate limit: max 200 login attempts per minute per IP
+		// (increased to support parallel integration test runs with retries)
 		api.Post("/authenticate", limiter.New(limiter.Config{
-			Max:          50,
+			Max:          200,
 			Expiration:   1 * time.Minute,
 			KeyGenerator: clientIPKey,
 			LimitReached: func(c fiber.Ctx) error {

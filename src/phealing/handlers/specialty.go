@@ -614,7 +614,9 @@ func persistSchedule(tx *gorm.DB, schedule *models.Schedule) error {
 	schedule.EndDate = schedule.EndDate.UTC()
 
 	if schedule.CenterID <= 0 {
-		if err := tx.Model(schedule).Omit("center_id", "center").Create(schedule).Error; err != nil {
+		// Default to center 1 (seeded default center) when no center specified
+		schedule.CenterID = 1
+		if err := tx.Create(schedule).Error; err != nil {
 			return err
 		}
 	} else {

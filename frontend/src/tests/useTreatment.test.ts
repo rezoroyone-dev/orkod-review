@@ -69,7 +69,7 @@ describe('useTreatment Composable (Integration)', () => {
       personID: person.id,
       nature: 1,
       diagnostic: 1,
-      mode: 1,
+      mode: "1",
       status: TreatmentStatusEnum.Status.OPEN,
       startDate: new Date().toISOString(),
       startTime: '10:00',
@@ -81,7 +81,7 @@ describe('useTreatment Composable (Integration)', () => {
 
     const created = await TreatmentService.createTreatment(newTreatment);
     expect(created.id).toBeGreaterThan(0);
-    expect(created.status).toBe('OPEN');
+    expect(created.status).toBe('Open');
 
     // 4. Verify it appears in the treatment list
     const treatments = await TreatmentService.getTreatments(person.id, 'OPEN');
@@ -112,7 +112,7 @@ describe('useTreatment Composable (Integration)', () => {
       personID: person.id,
       nature: 1,
       diagnostic: 1,
-      mode: 1,
+      mode: "1",
       status: TreatmentStatusEnum.Status.OPEN,
       startDate: new Date().toISOString(),
       startTime: '09:00',

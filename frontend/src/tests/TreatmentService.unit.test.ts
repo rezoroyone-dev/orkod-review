@@ -65,7 +65,7 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: 1,
+        mode: "1",
         status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
@@ -79,7 +79,7 @@ describe('TreatmentService Unit Tests', () => {
 
       const result = await TreatmentService.createTreatment(newTreatment);
       expect(result.id).toBeGreaterThan(0);
-      expect(result.status).toBe('OPEN');
+      expect(result.status).toBe('Open');
       expect(result.comment).toBe('TreatmentService integration test - createTreatment');
 
       // Cleanup
@@ -95,7 +95,7 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: 1,
+        mode: "1",
         status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
@@ -131,7 +131,7 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: 1,
+        mode: "1",
         status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
@@ -159,7 +159,7 @@ describe('TreatmentService Unit Tests', () => {
         personID: 1,
         nature: 1,
         diagnostic: 1,
-        mode: 1,
+        mode: "1",
         status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '10:00',
@@ -183,7 +183,7 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: 1,
+        mode: "1",
         status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '11:00',
@@ -240,7 +240,7 @@ describe('TreatmentService Unit Tests', () => {
         personID,
         nature: 1,
         diagnostic: 1,
-        mode: 1,
+        mode: "1",
         status: TreatmentStatusEnum.Status.OPEN,
         startDate: new Date().toISOString(),
         startTime: '12:00',

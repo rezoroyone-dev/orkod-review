@@ -7,11 +7,17 @@ import { useAppStore } from '@/stores/app';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
+import SuperUser from '@/interfaces/SuperUser';
 
 describe('NotificationService', () => {
 
+  let adminUser: SuperUser | null = null;
+
   beforeAll(async () => {
-    await getAdminUser();
+    adminUser = await getAdminUser();
+    if (adminUser?.token) {
+      localStorage.setItem('superUser', JSON.stringify(adminUser));
+    }
   }, 30_000);
 
   beforeEach(() => {
