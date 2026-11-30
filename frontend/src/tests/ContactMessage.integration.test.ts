@@ -1,4 +1,3 @@
-import SuperUser from '@/interfaces/SuperUser';
 import ContactMessageService, { ContactMessage } from '@/services/ContactMessageService';
 import SuperUserService from '@/services/SuperUserService';
 import { createPinia, setActivePinia } from 'pinia';
@@ -6,11 +5,10 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 describe('Contact Message Integration', () => {
-  let adminUser: SuperUser;
 
   beforeAll(async () => {
     process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
-    adminUser = await getAdminUser();
+    await getAdminUser();
   });
 
   beforeEach(() => {

@@ -2,17 +2,15 @@
  * Tests for DashboardService
  * Covers dashboard statistics endpoint
  */
-import SuperUser from '@/interfaces/SuperUser';
 import DashboardService from '@/services/DashboardService';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 describe('DashboardService', () => {
-  let adminUser: SuperUser;
 
   beforeAll(async () => {
-    adminUser = await getAdminUser();
+    await getAdminUser();
   }, 120000);
 
   beforeEach(() => {

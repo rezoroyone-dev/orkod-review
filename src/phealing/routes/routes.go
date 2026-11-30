@@ -328,13 +328,12 @@ func Setup(app *fiber.App) {
 		api.Post("/auth/resetPassword", publicLimiter(5), handlers.ResetPassword)
 
 		// Two-Factor Authentication
-		// verify-login is rate-limited to prevent TOTP brute force. The limiter
-		// keys on the authenticated user ID (falling back to client IP) so a
-		// single user cannot burn through their 2FA attempts, but legitimate
-		// users are only locked out for the limiter window (1 minute).
-		api.Post("/auth/2fa/setup", handlers.Setup2FA)
+		// verify-login, setup and disable are rate-limited to prevent TOTP
+		// brute force. The limiter keys on the authenticated user ID (falling
+		// back to the client IP) so a single user cannot burn through their
+		// 2FA attempts, but legitimate users are only locked out for the
+		// limiter window (1 minute).
 		api.Post("/auth/2fa/verify", totpLimiter(5), handlers.Verify2FA)
-		api.Post("/auth/2fa/disable", handlers.Disable2FA)
 
 		// Session Notes
 		api.Post("/schedule/notes", handlers.UpdateSessionNotes)

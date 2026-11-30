@@ -219,7 +219,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/app';
 import { useUserStore } from '@/stores/user';
 import Language from '@/utilities/Language';
-import { readStoredTheme, persistTheme, type ThemeName } from '@/utilities/theme';
+import { readStoredTheme, type ThemeName } from '@/utilities/theme';
 
 const flagByLang: Record<string, string> = { en: 'gb', fr: 'fr', id: 'id', ar: 'sa' };
 

@@ -206,7 +206,6 @@ describe('Treatment Healers Duplication Issue', () => {
 
   describe('UpdateTreatment - Healer Duplication', () => {
     it('should return exactly the same number of healers after updating a treatment with 1 healer', async () => {
-      const personID = await getRealPersonId();
       const healers = await getRealHealers(2);
 
       // First create a treatment with 2 healers
@@ -231,7 +230,6 @@ describe('Treatment Healers Duplication Issue', () => {
     });
 
     it('should return exactly the same number of healers after updating a treatment with 3 healers', async () => {
-      const personID = await getRealPersonId();
       const healers = await getRealHealers(3);
 
       // First create a treatment with 1 healer
@@ -253,7 +251,6 @@ describe('Treatment Healers Duplication Issue', () => {
 
   describe('Multiple Create/Update Cycles - Healer Accumulation', () => {
     it('should not accumulate healers after multiple update cycles', async () => {
-      const personID = await getRealPersonId();
       const healers = await getRealHealers(3);
 
       // Create treatment with 1 healer

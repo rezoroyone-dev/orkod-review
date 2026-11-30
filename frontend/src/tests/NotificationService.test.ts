@@ -2,7 +2,6 @@
  * Tests for NotificationService
  * Covers notification functionality
  */
-import SuperUser from '@/interfaces/SuperUser';
 import NotificationService from '@/services/NotificationService';
 import { useAppStore } from '@/stores/app';
 import { createPinia, setActivePinia } from 'pinia';
@@ -10,10 +9,9 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 describe('NotificationService', () => {
-  let adminUser: SuperUser;
 
   beforeAll(async () => {
-    adminUser = await getAdminUser();
+    await getAdminUser();
   }, 30_000);
 
   beforeEach(() => {

@@ -258,8 +258,6 @@ const notFound = ref(false);
 const reviews = ref<Review[]>([]);
 const loadingReviews = ref(false);
 
-const found = computed(() => !!doctor.value && !notFound.value);
-
 const fullName = computed(() => {
   if (!doctor.value) return '—';
   const parts = [doctor.value.firstName, doctor.value.lastName].filter(Boolean);

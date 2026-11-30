@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import HomePage from '@/views/HomePage.vue';
 
 // The global test setup stubs vue-i18n so t() returns the raw key, which would

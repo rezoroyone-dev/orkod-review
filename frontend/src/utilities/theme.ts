@@ -1,5 +1,3 @@
-import { langsEnum } from '@/enumerators/enums';
-
 export type ThemeName = 'light' | 'dark' | 'purple';
 
 /**

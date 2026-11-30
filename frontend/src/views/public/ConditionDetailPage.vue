@@ -102,12 +102,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import PageHero from '@/components/layout/PageHero.vue';
 import Disclaimer from '@/components/layout/Disclaimer.vue';
 import {
   CONDITION_CATEGORIES,
-  normalizeConditionSearch,
   textFor,
   type ReferenceCategory,
   type ReferenceCondition,
@@ -116,7 +115,6 @@ import {
 
 const { t, locale } = useI18n();
 const route = useRoute();
-const router = useRouter();
 
 const ABOUT_KEYS = [
   'Conditions_About_NotDiagnosis',

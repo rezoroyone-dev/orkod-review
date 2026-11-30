@@ -5,17 +5,15 @@
  * This test verifies that when creating/updating a role with N permissions,
  * the backend returns exactly N permissions (not more)
  */
-import SuperUser from '@/interfaces/SuperUser';
 import RoleService, { Permission, Role } from '@/services/RoleService';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 describe('Role Permissions Duplication Issue', () => {
-  let _adminUser: SuperUser;
 
   beforeAll(async () => {
-    _adminUser = await getAdminUser();
+    await getAdminUser();
   }, 30_000);
 
   beforeEach(() => {

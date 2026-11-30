@@ -1,6 +1,5 @@
 import SuperUser from '@/interfaces/SuperUser';
 import AuthenticationService from '@/services/AuthenticationService';
-import SuperUserService from '@/services/SuperUserService';
 import axios from 'axios';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';

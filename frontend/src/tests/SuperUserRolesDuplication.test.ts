@@ -13,10 +13,9 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 describe('SuperUser Roles Duplication Issue', () => {
-  let _adminUser: SuperUser;
 
   beforeAll(async () => {
-    _adminUser = await getAdminUser();
+    await getAdminUser();
   }, 30_000);
 
   beforeEach(() => {

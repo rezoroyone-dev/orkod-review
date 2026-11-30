@@ -222,8 +222,6 @@ import {
   CONDITION_CATEGORIES,
   searchConditionCategories,
   textFor,
-  totalConditionCount,
-  type ReferenceCategory,
 } from '@/data/conditions';
 
 const { t, locale } = useI18n();
@@ -280,10 +278,6 @@ function conditionPath(categoryId: string, organId: string, conditionFr: string)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
   return `/conditions/${categoryId}/${organId}/${slug}`;
-}
-
-function categoryCount(category: ReferenceCategory): number {
-  return category.organs.reduce((sum, organ) => sum + organ.conditions.length, 0);
 }
 
 const filteredCategories = computed(() => {

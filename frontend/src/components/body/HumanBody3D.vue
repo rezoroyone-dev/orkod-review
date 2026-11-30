@@ -526,26 +526,11 @@ const FRAME_MARGIN = 1.24;
  * Warm champagne fallback for the selected-organ emphasis, used when the
  * organ's own colour cannot be derived (never for a named organ).
  */
-const SELECT_GOLD = 0xf1d27a;
-
 /**
  * Emissive lift on the selected organ, on top of the per-organ term below.
  * Kept moderate so the lift reads as a warm highlight, not a glow halo.
  */
 const SELECT_EMISSIVE = 0.26;
-
-/**
- * Blend of the selected organ's own colour into its emissive term.
- *
- * The old selection used a fixed champagne (`SELECT_GOLD`) for every organ.
- * On the terracotta kidneys that champagne (a greenish cream) mixed with the
- * scene's cool/violet ambient and read as a muddy purple haze, which is why
- * the user still saw a "purple" kidney indicator. Tinting the emissive toward
- * the organ's own warm colour keeps the highlight coordinated — the selected
- * kidney lifts terracotta, the selected liver lifts crimson — so the active
- * organ is unmistakable and never drifts off its own hue.
- */
-const SELECT_EMISSIVE_ORGAN_BLEND = 0.7;
 
 /** Absolute floor for the emissive lift so every organ reads as selected. */
 const SELECT_EMISSIVE_FLOOR = 0.32;
