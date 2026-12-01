@@ -11,6 +11,8 @@ import PageHero from '@/components/layout/PageHero.vue';
 import ContactUs from '@/views/ContactUs.vue';
 import HomePage from '@/views/HomePage.vue';
 import LogIn from '@/components/LogIn.vue';
+import LanguageGate from '@/views/LanguageGate.vue';
+import StartJourney from '@/views/StartJourney.vue';
 
 const vuetify = createVuetify({ components, directives });
 setActivePinia(createPinia());
@@ -167,6 +169,34 @@ describe('a11y: public surfaces (axe-core, WCAG 2 A/AA)', () => {
     expect(
       violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
       'LogIn serious/critical axe violations'
+    ).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it('LanguageGate has no serious or critical violations', async () => {
+    const wrapper = mount(LanguageGate, {
+      attachTo: document.body,
+      attrs: { id: 'a11y-language-gate' },
+      global: { directives: { reveal: {} }, stubs },
+    });
+    const violations = await seriousViolations('#a11y-language-gate');
+    expect(
+      violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+      'LanguageGate serious/critical axe violations'
+    ).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it('StartJourney has no serious or critical violations', async () => {
+    const wrapper = mount(StartJourney, {
+      attachTo: document.body,
+      attrs: { id: 'a11y-start-journey' },
+      global: { directives: { reveal: {} }, stubs },
+    });
+    const violations = await seriousViolations('#a11y-start-journey');
+    expect(
+      violations.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+      'StartJourney serious/critical axe violations'
     ).toEqual([]);
     wrapper.unmount();
   });

@@ -172,8 +172,9 @@ func Setup(app *fiber.App) {
 		}), auth.RefreshToken)
 
 		// 2FA verification for login - this must be public (no auth required)
-		// since it's part of the authentication flow
-		api.Post("/auth/2fa/verify-login", handlers.VerifyTOTPForLogin)
+		// since it's part of the authentication flow. Rate limited to prevent
+		// TOTP brute force during login.
+		api.Post("/auth/2fa/verify-login", publicLimiter(5), handlers.VerifyTOTPForLogin)
 
 		// 2FA setup — rate limited to prevent abuse
 		api.Post("/auth/2fa/setup", totpLimiter(5), handlers.Setup2FA)

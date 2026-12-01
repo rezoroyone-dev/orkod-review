@@ -1,7 +1,6 @@
 <template>
   <div class="login-page">
-    <!-- Background image fills the whole viewport -->
-    <v-img :src="LoginBackgroundSrc" cover class="login-bg-image" />
+    <v-img :src="LoginBackgroundSrc" cover class="login-bg-image" alt="" />
 
     <!-- Centered overlay card -->
     <div class="login-overlay d-flex align-center justify-center">
@@ -9,7 +8,7 @@
         <!-- Logo / brand header -->
         <div class="login-card-header d-flex flex-column align-center pt-8 pb-4 px-6">
           <v-avatar color="white" size="64" class="mb-3 elevation-2 login-logo">
-            <v-img :src="markLogo" contain />
+            <v-img :src="markLogo" contain alt="Orkod logo" />
           </v-avatar>
           <h1 class="text-h5 font-weight-bold text-white">{{ t('Authenticate') }}</h1>
           <p class="text-caption text-white opacity-80 mt-1">{{ t('Login_Brand_Sub') }}</p>

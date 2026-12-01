@@ -154,6 +154,12 @@ async function submit() {
   width: 100%;
 }
 
+.cu-field :deep(.v-label),
+.cu-field :deep(.v-field-label) {
+  color: var(--color-text-primary);
+  opacity: 1;
+}
+
 .cu-submit {
   width: 100%;
   text-transform: none;

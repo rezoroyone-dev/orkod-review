@@ -1,8 +1,13 @@
+# Stage 1: build the Go binary
+FROM golang:1.26 AS builder
+WORKDIR /src
+COPY src/phealing/go.mod src/phealing/go.sum ./
+RUN go mod download
+COPY src/phealing/ .
+RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/PranicServer .
+
+# Stage 2: run on alpine
 FROM alpine:latest
-# FROM debian:10-slim
-LABEL name="PhealingServer"
-
-# COPY ./src/phealing/bin/PranicServer /opt/PhealingServer/bin/PranicServer
 WORKDIR /opt/PhealingServer
-
+COPY --from=builder /bin/PranicServer /opt/PhealingServer/bin/PranicServer
 CMD [ "/opt/PhealingServer/bin/PranicServer", "-config=/opt/PhealingServer/dataRoot/config.json" ]

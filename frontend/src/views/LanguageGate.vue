@@ -54,24 +54,21 @@
               v-for="(opt, idx) in filtered"
               :key="opt.value"
               role="option"
+              tabindex="0"
+              :class="{ 'gate-row': true, 'gate-row--active': locale === opt.value, 'gate-row--focus': idx === focusIdx }"
+              :lang="opt.value"
+              :aria-label="opt.text"
               :aria-selected="locale === opt.value"
+              @click="choose(opt.value)"
+              @keydown.enter.prevent="choose(opt.value)"
+              @keydown.space.prevent="choose(opt.value)"
             >
-              <button
-                type="button"
-                class="gate-row"
-                :class="{ 'gate-row--active': locale === opt.value, 'gate-row--focus': idx === focusIdx }"
-                :lang="opt.value"
-                :aria-label="opt.text"
-                @click="choose(opt.value)"
-                @mouseenter="focusIdx = idx"
-              >
-                <span :class="['fi', 'fi-' + opt.flag]" class="gate-flag" aria-hidden="true" />
-                <span class="gate-row-name">{{ opt.text }}</span>
-                <span class="gate-row-code" aria-hidden="true">{{ opt.value.toUpperCase() }}</span>
-                <span class="gate-row-check" aria-hidden="true">
-                  <v-icon size="18" v-if="locale === opt.value">mdi-check</v-icon>
-                </span>
-              </button>
+              <span :class="['fi', 'fi-' + opt.flag]" class="gate-flag" aria-hidden="true" />
+              <span class="gate-row-name">{{ opt.text }}</span>
+              <span class="gate-row-code" aria-hidden="true">{{ opt.value.toUpperCase() }}</span>
+              <span class="gate-row-check" aria-hidden="true">
+                <v-icon size="18" v-if="locale === opt.value">mdi-check</v-icon>
+              </span>
             </li>
 
             <!-- Empty state -->
@@ -449,6 +446,10 @@ html[dir='rtl'] .gate-search-clear {
 .gate-row--active {
   background: #DCE8D8;
   font-weight: 600;
+}
+
+.gate-row--active .gate-row-code {
+  color: var(--color-text-primary);
 }
 
 .gate-row--focus {

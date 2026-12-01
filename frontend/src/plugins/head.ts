@@ -1,4 +1,4 @@
-import { createHead } from '@unhead/vue';
+import { createHead } from '@unhead/vue/client';
 
 // Single shared document-head manager. Views (and the app shell) contribute
 // <head> tags reactively — title, description, Open Graph, canonical and
