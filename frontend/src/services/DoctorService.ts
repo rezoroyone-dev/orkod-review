@@ -43,55 +43,88 @@ export interface ReviewInput {
 
 const SENSITIVE_KEYS = ['phone', 'email', 'address', 'birthDate', 'folderNumber', 'personID', 'licenseNumber'];
 
-function sanitizeDoctor(raw: any): Doctor {
-  if (!raw || typeof raw !== "object") {
-    return { id: Number(raw?.id) };
+interface RawDoctor {
+  id?: unknown;
+  title?: unknown;
+  firstName?: unknown;
+  lastName?: unknown;
+  specialty?: unknown;
+  city?: unknown;
+  about?: unknown;
+  certifications?: unknown;
+  yearsExperience?: unknown;
+  workingHours?: unknown;
+  photoUrl?: unknown;
+  verified?: unknown;
+  isAcceptingNew?: unknown;
+  ratingAvg?: unknown;
+  ratingCount?: unknown;
+}
+
+interface RawReview {
+  id?: unknown;
+  targetType?: unknown;
+  targetId?: unknown;
+  targetName?: unknown;
+  rating?: unknown;
+  title?: unknown;
+  comment?: unknown;
+  authorName?: unknown;
+  authorEmail?: unknown;
+  createdAt?: unknown;
+}
+
+function sanitizeDoctor(raw: unknown): Doctor {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { id: 0 };
   }
+  const r = raw as RawDoctor;
   const doctor: Doctor = {
-    id: Number(raw.id),
-    title: raw.title,
-    firstName: raw.firstName,
-    lastName: raw.lastName,
-    specialty: raw.specialty,
-    city: raw.city,
-    about: raw.about,
-    certifications: raw.certifications,
-    yearsExperience: Number(raw.yearsExperience) || undefined,
-    workingHours: raw.workingHours,
-    photoUrl: raw.photoUrl,
-    verified: raw.verified,
-    isAcceptingNew: raw.isAcceptingNew,
+    id: Number(r.id as number),
+    title: r.title as string | undefined,
+    firstName: r.firstName as string | undefined,
+    lastName: r.lastName as string | undefined,
+    specialty: r.specialty as string | undefined,
+    city: r.city as string | undefined,
+    about: r.about as string | undefined,
+    certifications: r.certifications as string | undefined,
+    yearsExperience: Number(r.yearsExperience as number) || undefined,
+    workingHours: r.workingHours as string | undefined,
+    photoUrl: r.photoUrl as string | undefined,
+    verified: r.verified as boolean | undefined,
+    isAcceptingNew: r.isAcceptingNew as boolean | undefined,
   };
-  if (typeof raw.ratingAvg === "number" && Number.isFinite(raw.ratingAvg)) {
-    doctor.ratingAvg = raw.ratingAvg;
+  if (typeof r.ratingAvg === "number" && Number.isFinite(r.ratingAvg)) {
+    doctor.ratingAvg = r.ratingAvg as number;
   }
-  if (typeof raw.ratingCount === "number" && Number.isFinite(raw.ratingCount)) {
-    doctor.ratingCount = raw.ratingCount;
+  if (typeof r.ratingCount === "number" && Number.isFinite(r.ratingCount)) {
+    doctor.ratingCount = r.ratingCount as number;
   }
   // Defense in depth: never let private fields through even if a future
   // backend version accidentally includes them.
   for (const key of SENSITIVE_KEYS) {
-    delete (doctor as any)[key];
+    delete (doctor as unknown as Record<string, unknown>)[key];
   }
   return doctor;
 }
 
-function sanitizeReview(raw: any): Review | null {
-  if (!raw || typeof raw !== "object") return null;
-  const rating = Number(raw.rating);
+function sanitizeReview(raw: unknown): Review | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const r = raw as RawReview;
+  const rating = Number(r.rating as number);
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return null;
   const review: Review = {
-    id: Number(raw.id),
-    targetType: raw.targetType === "healer" ? "healer" : "doctor",
-    targetId: Number(raw.targetId),
-    targetName: raw.targetName,
+    id: Number(r.id as number),
+    targetType: r.targetType === "healer" ? "healer" : "doctor",
+    targetId: Number(r.targetId as number),
+    targetName: r.targetName as string | undefined,
     rating,
-    title: raw.title,
-    comment: raw.comment,
-    authorName: raw.authorName,
-    createdAt: raw.createdAt,
+    title: r.title as string | undefined,
+    comment: r.comment as string | undefined,
+    authorName: r.authorName as string | undefined,
+    createdAt: r.createdAt as string | undefined,
   };
-  delete (review as any).authorEmail;
+  delete (review as unknown as Record<string, unknown>).authorEmail;
   return review;
 }
 
@@ -106,10 +139,10 @@ export default class DoctorService {
   public static async getDoctors(): Promise<Doctor[]> {
     try {
       const response = await axios.get(AppConfigs.getServerURL() + "/public/doctors");
-      const data: any[] = Array.isArray(response.data) ? response.data : [];
+      const data: unknown[] = Array.isArray(response.data) ? response.data : [];
       return data.map(sanitizeDoctor).filter((d) => Number.isFinite(d.id));
-    } catch (e: any) {
-      if (e?.response?.status === 404) return [];
+    } catch (e: unknown) {
+      if (isAxiosError404(e)) return [];
       throw e;
     }
   }
@@ -118,8 +151,8 @@ export default class DoctorService {
     try {
       const response = await axios.get(AppConfigs.getServerURL() + `/public/doctors/${id}`);
       return sanitizeDoctor(response.data);
-    } catch (e: any) {
-      if (e?.response?.status === 404) return null;
+    } catch (e: unknown) {
+      if (isAxiosError404(e)) return null;
       throw e;
     }
   }
@@ -129,12 +162,12 @@ export default class DoctorService {
       const response = await axios.get(AppConfigs.getServerURL() + "/public/reviews", {
         params: { targetType, targetId },
       });
-      const data: any[] = Array.isArray(response.data) ? response.data : [];
+      const data: unknown[] = Array.isArray(response.data) ? response.data : [];
       return data
         .map(sanitizeReview)
         .filter((r): r is Review => r !== null);
-    } catch (e: any) {
-      if (e?.response?.status === 404) return [];
+    } catch (e: unknown) {
+      if (isAxiosError404(e)) return [];
       throw e;
     }
   }
@@ -149,3 +182,10 @@ export default class DoctorService {
 
 // Kept for reference/documentation of what is stripped by the sanitizer.
 void SENSITIVE_KEYS;
+
+function isAxiosError404(e: unknown): boolean {
+  if (typeof e !== "object" || e === null) return false;
+  const response = (e as Record<string, unknown>).response;
+  if (typeof response !== "object" || response === null) return false;
+  return (response as Record<string, unknown>).status === 404;
+}

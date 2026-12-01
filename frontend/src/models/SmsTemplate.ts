@@ -38,12 +38,14 @@ export default class SMSTemplate {
       const serverResponse: SmsServerResponse = response.data;
       SMSTemplate.usedLang = serverResponse.usedLanguage;
       return serverResponse.templates;
-    } catch (error: any) {
-      if (error.response?.status) {
-        throw new Error(`${error.response.status} ${error}`);
-      } else {
-        throw error;
+    } catch (error: unknown) {
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const resp = (error as Record<string, unknown>).response;
+        if (typeof resp === "object" && resp !== null && "status" in resp) {
+          throw new Error(`${String((resp as Record<string, unknown>).status)} ${String(error)}`);
+        }
       }
+      throw error;
     }
   }
 
@@ -52,12 +54,14 @@ export default class SMSTemplate {
     const url = AppConfigs.getServerURL() + "/saveSmsTemplates";
     try {
       await axios.post(url, serverResponse, config);
-    } catch (error: any) {
-      if (error.response?.status) {
-        throw new Error(`${error.response.status} ${error}`);
-      } else {
-        throw error;
+    } catch (error: unknown) {
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const resp = (error as Record<string, unknown>).response;
+        if (typeof resp === "object" && resp !== null && "status" in resp) {
+          throw new Error(`${String((resp as Record<string, unknown>).status)} ${String(error)}`);
+        }
       }
+      throw error;
     }
   }
 

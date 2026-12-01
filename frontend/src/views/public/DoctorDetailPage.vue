@@ -359,9 +359,14 @@ async function submitReview() {
     formRef.value?.reset();
     submitSuccess.value = true;
     await loadReviews();
-  } catch (e: any) {
-    if (e?.response?.status === 409) {
-      submitConflict.value = true;
+  } catch (e: unknown) {
+    if (typeof e === "object" && e !== null && "response" in e) {
+      const resp = (e as Record<string, unknown>).response;
+      if (typeof resp === "object" && resp !== null && "status" in resp && (resp as Record<string, unknown>).status === 409) {
+        submitConflict.value = true;
+      } else {
+        submitError.value = true;
+      }
     } else {
       submitError.value = true;
     }

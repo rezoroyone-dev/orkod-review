@@ -3,6 +3,13 @@ import SuperUser from '@/interfaces/SuperUser';
 import apiClient from '@/plugins/axios';
 import axios from "axios";
 
+export interface AuthRawResponse {
+  requires2FA?: boolean;
+  userId?: number;
+  user?: SuperUser;
+  token?: string;
+}
+
 export default class SuperUserService {
 
   public static async findSuperUsers(query: string): Promise<SuperUser[]> {
@@ -37,12 +44,14 @@ export default class SuperUserService {
       const refreshToken: string = response.data.user.refreshToken;
       // Return user with JWT token and refresh token — password is intentionally NOT included
       return { ...userData, token, refreshToken, passWord: undefined };
-    } catch (error: any) {
-      if (error.response?.status) {
-        throw new Error(error.response.status + ' ' + error);
-      } else {
-        throw error;
+    } catch (error: unknown) {
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const resp = (error as Record<string, unknown>).response;
+        if (typeof resp === "object" && resp !== null && "status" in resp) {
+          throw new Error(String((resp as Record<string, unknown>).status) + ' ' + String(error));
+        }
       }
+      throw error;
     }
   }
 
@@ -50,7 +59,7 @@ export default class SuperUserService {
    * Authenticate with username/password (JSON body) - returns raw response for handling different structures.
    * Used for login flow that needs to handle both 2FA required and full authentication responses.
    */
-  public static async authenticateRaw(username: string, password: string): Promise<any> {
+  public static async authenticateRaw(username: string, password: string): Promise<AuthRawResponse> {
     const url = AppConfigs.getServerURL() + "/authenticate";
     try {
       const response = await axios.post(url, {
@@ -60,12 +69,14 @@ export default class SuperUserService {
         headers: { "Content-Type": "application/json" }
       });
       return response.data;
-    } catch (error: any) {
-      if (error.response?.status) {
-        throw new Error(error.response.status + ' ' + error);
-      } else {
-        throw error;
+    } catch (error: unknown) {
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const resp = (error as Record<string, unknown>).response;
+        if (typeof resp === "object" && resp !== null && "status" in resp) {
+          throw new Error(String((resp as Record<string, unknown>).status) + ' ' + String(error));
+        }
       }
+      throw error;
     }
   }
 
@@ -114,27 +125,35 @@ export default class SuperUserService {
         token,
         user: { ...userData, token, refreshToken, passWord: undefined }
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Extract user-friendly error message from backend response
       let errorMessage = 'An error occurred during 2FA verification';
       
-      if (error.response?.data) {
-        // Try to extract error message from response data
-        if (error.response.data.error) {
-          errorMessage = error.response.data.error;
-        } else if (error.response.data.message) {
-          errorMessage = error.response.data.message;
-        } else if (typeof error.response.data === 'string') {
-          errorMessage = error.response.data;
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const resp = (error as Record<string, unknown>).response;
+        if (typeof resp === "object" && resp !== null && "data" in resp) {
+          const data = (resp as Record<string, unknown>).data;
+          if (typeof data === "object" && data !== null) {
+            if ((data as Record<string, unknown>).error) {
+              errorMessage = String((data as Record<string, unknown>).error);
+            } else if ((data as Record<string, unknown>).message) {
+              errorMessage = String((data as Record<string, unknown>).message);
+            } else if (typeof data === 'string') {
+              errorMessage = data;
+            }
+          }
+        } else if (typeof resp === "object" && resp !== null && "status" in resp) {
+          const status = (resp as Record<string, unknown>).status;
+          if (status === 401) {
+            errorMessage = 'Invalid verification code. Please try again.';
+          } else if (status === 400) {
+            errorMessage = 'Invalid request. Please check your input.';
+          } else if (status === 404) {
+            errorMessage = 'User not found. Please try logging in again.';
+          } else if (status === 500) {
+            errorMessage = 'Server error. Please try again later.';
+          }
         }
-      } else if (error.response?.status === 401) {
-        errorMessage = 'Invalid verification code. Please try again.';
-      } else if (error.response?.status === 400) {
-        errorMessage = 'Invalid request. Please check your input.';
-      } else if (error.response?.status === 404) {
-        errorMessage = 'User not found. Please try logging in again.';
-      } else if (error.response?.status === 500) {
-        errorMessage = 'Server error. Please try again later.';
       }
       
       throw new Error(errorMessage);

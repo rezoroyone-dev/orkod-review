@@ -103,10 +103,10 @@ describe('Comprehensive Backend Coverage Integration', () => {
   });
 
   it.skip('should manage SMS Templates', async () => {
-    // SKIP: This test requires proper SMS server configuration and fails due to auth issues
-    // The test correctly checks for adminUser but the SMSTemplate service methods require
-    // passing user to AuthenticationService.getAxiosConfig which may fail depending on 
-    // how the user object is serialized/deserialized
+    // SKIP: Infrastructure limitation — /smsTemplates endpoint returns HTTP 500
+    // because the SMS server is not configured in the isolated staging environment.
+    // This is a backend configuration issue, not a frontend test defect.
+    // Owner action: configure SMS server in staging, then un-skip.
     if (!adminUser || !adminUser.userName) {
       console.log('Skipping test - backend not available or adminUser not properly authenticated');
       return;

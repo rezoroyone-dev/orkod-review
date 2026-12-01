@@ -98,8 +98,8 @@ watch(query, async (val: string) => {
   requestStatus.value = '';
   try {
     results.value = await HealerService.findHealers(val);
-  } catch (error: any) {
-    requestStatus.value = error.message;
+  } catch (error: unknown) {
+    requestStatus.value = error instanceof Error ? error.message : String(error);
   } finally {
     loading.value = false;
   }

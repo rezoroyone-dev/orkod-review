@@ -33,12 +33,14 @@ export default class HealerService {
   public static async deleteHealer(healerID: number) {
     try {
       await apiClient.delete("/deleteHealer/" + healerID);
-    } catch (error: any) {
-      if (error.response?.status === 409) {
-        throw new Error("409 SQL error,Failed to delete healer as it has other related entries in other tables");
-      } else {
-        throw error;
+    } catch (error: unknown) {
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const resp = (error as Record<string, unknown>).response;
+        if (typeof resp === "object" && resp !== null && "status" in resp && (resp as Record<string, unknown>).status === 409) {
+          throw new Error("409 SQL error,Failed to delete healer as it has other related entries in other tables");
+        }
       }
+      throw error;
     }
   }
 

@@ -95,7 +95,7 @@ import { useI18n } from 'vue-i18n';
 import PageHero from '@/components/layout/PageHero.vue';
 
 const { t } = useI18n();
-const form = ref<any>(null);
+const form = ref<{ validate: () => Promise<{ valid: boolean }>; reset: () => void } | null>(null);
 const valid = ref(false);
 const loading = ref(false);
 const success = ref(false);
@@ -120,8 +120,8 @@ async function submit() {
     await ContactMessageService.saveContactMessage(contactForm);
     success.value = true;
     form.value.reset();
-  } catch (err: any) {
-    error.value = err.message || 'An error occurred while sending your message.';
+  } catch (err: unknown) {
+    error.value = err instanceof Error ? err.message : 'An error occurred while sending your message.';
   } finally {
     loading.value = false;
   }

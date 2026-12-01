@@ -346,19 +346,27 @@ async function submit() {
           let savedPerson = response.data;
           appStore.setActivePerson(savedPerson);
         })
-        .catch((error: any) => {
+        .catch((error: unknown) => {
           console.error('Server error:', error);
 
           // Extract the actual error message from the server response
           let errorMessage = "An error occurred while saving the person";
           if (error && typeof error === 'object' && 'response' in error) {
-            const axiosError = error as any;
-            if (axiosError.response?.data?.error) {
-              errorMessage = axiosError.response.data.error;
-            } else if (axiosError.response?.data?.message) {
-              errorMessage = axiosError.response.data.message;
-            } else if (axiosError.response?.status === 409) {
-              errorMessage = "A person with this name already exists";
+            const response = (error as Record<string, unknown>).response;
+            if (typeof response === 'object' && response !== null) {
+              const responseObj = response as Record<string, unknown>;
+              const data = responseObj.data;
+              if (typeof data === 'object' && data !== null) {
+                const dataObj = data as Record<string, unknown>;
+                if (typeof dataObj.error === 'string') {
+                  errorMessage = dataObj.error;
+                } else if (typeof dataObj.message === 'string') {
+                  errorMessage = dataObj.message;
+                }
+              }
+              if (typeof responseObj.status === 'number' && responseObj.status === 409) {
+                errorMessage = "A person with this name already exists";
+              }
             }
           }
 

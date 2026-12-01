@@ -14,13 +14,25 @@ export interface PublicHealer {
  * not be exposed on a public page. We strip every sensitive field before the
  * data leaves this composable.
  */
-function sanitizeHealer(raw: any): PublicHealer {
+interface RawPublicHealer {
+  id?: unknown;
+  firstName?: unknown;
+  lastName?: unknown;
+  city?: unknown;
+  level?: unknown;
+}
+
+function sanitizeHealer(raw: unknown): PublicHealer {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { id: 0, firstName: undefined, lastName: undefined, city: undefined, level: undefined };
+  }
+  const r = raw as RawPublicHealer;
   return {
-    id: Number(raw?.id),
-    firstName: raw?.firstName,
-    lastName: raw?.lastName,
-    city: raw?.city,
-    level: raw?.level,
+    id: Number(r.id as number) || 0,
+    firstName: r.firstName as string | undefined,
+    lastName: r.lastName as string | undefined,
+    city: r.city as string | undefined,
+    level: r.level as number | undefined,
   };
 }
 

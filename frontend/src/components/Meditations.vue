@@ -143,7 +143,14 @@ const showNewMeditationDialog = ref(false);
 const search = ref('');
 const activeMeditation = ref(new Meditation({ id: undefined, name: "", path: "", comment: "" }));
 const editedItem = ref(Meditation.getInitialMeditation());
-const player = ref<Record<string, unknown>>({});
+interface YouTubePlayer {
+  stopVideo?: () => void;
+  playVideo?: () => void;
+  pauseVideo?: () => void;
+  [key: string]: unknown;
+}
+
+const player = ref<YouTubePlayer>({});
 const videoId = ref('0');
 
 // Composables
@@ -262,8 +269,8 @@ const play = (item: Meditation) => {
 // };
 
 const stop = (item: Meditation) => {
-  if (item.isLink && (player.value as any).stopVideo != undefined) {
-    (player.value as any).stopVideo();
+  if (item.isLink && player.value.stopVideo != undefined) {
+    player.value.stopVideo();
   }
   showVideoIframe.value = false;
   if (item != undefined) {

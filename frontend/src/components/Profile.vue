@@ -235,20 +235,24 @@ async function setup2FA() {
     // Handle error response format - extract message from HTTP response
     let errorMessage = String(error);
     if (typeof error === 'object' && error !== null) {
-      const errorObj = error as any;
-      
-      // Check for axios response format (error.response.data)
-      if (errorObj.response && errorObj.response.data) {
-        if (errorObj.response.data.error) {
-          errorMessage = errorObj.response.data.error;
-        } else if (errorObj.response.data.message) {
-          errorMessage = errorObj.response.data.message;
+      const errorObj = error as Record<string, unknown>;
+      const response = errorObj.response;
+      if (typeof response === 'object' && response !== null) {
+        const responseObj = response as Record<string, unknown>;
+        const data = responseObj.data;
+        if (typeof data === 'object' && data !== null) {
+          const dataObj = data as Record<string, unknown>;
+          if (typeof dataObj.error === 'string') {
+            errorMessage = dataObj.error;
+          } else if (typeof dataObj.message === 'string') {
+            errorMessage = dataObj.message;
+          }
         }
       }
       // Check for direct object properties
-      else if (errorObj.error) {
+      if (typeof errorObj.error === 'string') {
         errorMessage = errorObj.error;
-      } else if (errorObj.message) {
+      } else if (typeof errorObj.message === 'string') {
         errorMessage = errorObj.message;
       }
     }
@@ -270,20 +274,24 @@ async function verify2FA() {
     // Handle error response format - extract message from HTTP response
     let errorMessage = String(error);
     if (typeof error === 'object' && error !== null) {
-      const errorObj = error as any;
-      
-      // Check for axios response format (error.response.data)
-      if (errorObj.response && errorObj.response.data) {
-        if (errorObj.response.data.error) {
-          errorMessage = errorObj.response.data.error;
-        } else if (errorObj.response.data.message) {
-          errorMessage = errorObj.response.data.message;
+      const errorObj = error as Record<string, unknown>;
+      const response = errorObj.response;
+      if (typeof response === 'object' && response !== null) {
+        const responseObj = response as Record<string, unknown>;
+        const data = responseObj.data;
+        if (typeof data === 'object' && data !== null) {
+          const dataObj = data as Record<string, unknown>;
+          if (typeof dataObj.error === 'string') {
+            errorMessage = dataObj.error;
+          } else if (typeof dataObj.message === 'string') {
+            errorMessage = dataObj.message;
+          }
         }
       }
       // Check for direct object properties
-      else if (errorObj.error) {
+      if (typeof errorObj.error === 'string') {
         errorMessage = errorObj.error;
-      } else if (errorObj.message) {
+      } else if (typeof errorObj.message === 'string') {
         errorMessage = errorObj.message;
       }
     }
@@ -306,20 +314,24 @@ async function disable2FA() {
     // Handle error response format - extract message from HTTP response
     let errorMessage = String(error);
     if (typeof error === 'object' && error !== null) {
-      const errorObj = error as any;
-      
-      // Check for axios response format (error.response.data)
-      if (errorObj.response && errorObj.response.data) {
-        if (errorObj.response.data.error) {
-          errorMessage = errorObj.response.data.error;
-        } else if (errorObj.response.data.message) {
-          errorMessage = errorObj.response.data.message;
+      const errorObj = error as Record<string, unknown>;
+      const response = errorObj.response;
+      if (typeof response === 'object' && response !== null) {
+        const responseObj = response as Record<string, unknown>;
+        const data = responseObj.data;
+        if (typeof data === 'object' && data !== null) {
+          const dataObj = data as Record<string, unknown>;
+          if (typeof dataObj.error === 'string') {
+            errorMessage = dataObj.error;
+          } else if (typeof dataObj.message === 'string') {
+            errorMessage = dataObj.message;
+          }
         }
       }
       // Check for direct object properties
-      else if (errorObj.error) {
+      if (typeof errorObj.error === 'string') {
         errorMessage = errorObj.error;
-      } else if (errorObj.message) {
+      } else if (typeof errorObj.message === 'string') {
         errorMessage = errorObj.message;
       }
     }

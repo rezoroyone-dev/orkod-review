@@ -602,9 +602,14 @@ const onEventClick = async (eventHolder: { e: Event, event: Schedule }) => {
   showMyDetailsPopup.value = true;  
 };
 
-const onEventDragDrop = async (data: any) => {
-  const { event, e } = data;
-  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+const onEventDragDrop = async (data: Record<string, unknown>) => {
+  const { event, e } = data as { event: { id: string | number; start: unknown; end: unknown }; e: unknown };
+  if (e && typeof e === "object" && e !== null && "stopPropagation" in e) {
+    const stopProp = e as { stopPropagation: () => void };
+    if (typeof stopProp.stopPropagation === 'function') {
+      stopProp.stopPropagation();
+    }
+  }
   
   isActionOngoing.value = true;
   try {
@@ -617,8 +622,8 @@ const onEventDragDrop = async (data: any) => {
     const updatedEvent = { ...originalEvent };
     
     // In VueCal v5, event.start and event.end are already updated Date objects
-    updatedEvent.start = new Date(event.start).toISOString();
-    updatedEvent.end = new Date(event.end).toISOString();
+    updatedEvent.start = new Date(event.start as string | number | Date).toISOString();
+    updatedEvent.end = new Date(event.end as string | number | Date).toISOString();
     
     await SchedulerService.updateSchedule(updatedEvent);
     scheduleListNeedsUpdate.value = true;
@@ -633,9 +638,14 @@ const onEventDragDrop = async (data: any) => {
   }
 };
 
-const onEventDurationChange = async (data: any) => {
-  const { event, e } = data;
-  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+const onEventDurationChange = async (data: Record<string, unknown>) => {
+  const { event, e } = data as { event: { id: string | number; start: unknown; end: unknown }; e: unknown };
+  if (e && typeof e === "object" && e !== null && "stopPropagation" in e) {
+    const stopProp = e as { stopPropagation: () => void };
+    if (typeof stopProp.stopPropagation === 'function') {
+      stopProp.stopPropagation();
+    }
+  }
   
   isActionOngoing.value = true;
   try {
@@ -648,8 +658,8 @@ const onEventDurationChange = async (data: any) => {
     const updatedEvent = { ...originalEvent };
     
     // Update with new times from VueCal
-    updatedEvent.start = new Date(event.start).toISOString();
-    updatedEvent.end = new Date(event.end).toISOString();
+    updatedEvent.start = new Date(event.start as string | number | Date).toISOString();
+    updatedEvent.end = new Date(event.end as string | number | Date).toISOString();
     
     await SchedulerService.updateSchedule(updatedEvent);
     scheduleListNeedsUpdate.value = true;

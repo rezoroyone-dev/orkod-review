@@ -183,7 +183,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import AvailabilityService from '@/services/AvailabilityService';
+import AvailabilityService, { PublicHealerListing } from '@/services/AvailabilityService';
 import { useMessageBox } from '@/composables/useMessageBox';
 import ProgressBar from '@/dialogs/ProgressBar.vue';
 import MessageBoxDialog from '@/dialogs/MessageBoxDialog.vue';
@@ -196,14 +196,20 @@ const step = ref(1);
 const loading = ref(false);
 const loadingSlots = ref(false);
 const bookingLoading = ref(false);
-const healers = ref<any[]>([]);
+const healers = ref<PublicHealerListing[]>([]);
 const selectedDate = ref(new Date());
 const minDate = new Date().toISOString().split('T')[0];
-const availableSlots = ref<any[]>([]);
-const selectedSlot = ref<any>(null);
+interface BookingSlot {
+  startTime: string;
+  endTime: string;
+  healerId: number | null;
+  healerName: string;
+}
+const availableSlots = ref<BookingSlot[]>([]);
+const selectedSlot = ref<BookingSlot | null>(null);
 const isFormValid = ref(false);
 const consent = ref(false);
-const bookingForm = ref<any>(null);
+const bookingForm = ref<{ validate: () => Promise<{ valid: boolean }>; reset: () => void } | null>(null);
 
 const bookingInfo = ref({
   firstName: '',
@@ -269,7 +275,7 @@ async function loadAvailableSlots() {
   }
 }
 
-function filterSlotsByTime(slots: any[]) {
+function filterSlotsByTime(slots: { start: string; end: string }[]) {
   const today = new Date();
   const selectedDateObj = new Date(selectedDate.value);
   
@@ -348,8 +354,8 @@ async function confirmBooking() {
     };
 
     step.value = 3;
-  } catch (e: any) {
-    const errorMsg = e.response?.data?.error || String(e);
+  } catch (e: unknown) {
+    const errorMsg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error || String(e);
     if (errorMsg === "Already_has_upcoming_booking") {
       showMsgBox(t("Warning"), t('Already_has_upcoming_booking'));
     } else if (errorMsg === "Consent_required") {

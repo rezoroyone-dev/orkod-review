@@ -167,7 +167,7 @@ watch(
   { immediate: true }
 );
 
-const resolvedTitle = computed(() => (condition.value ? textFor(condition.value, locale.value as any) : t('Conditions_Not_Found')));
+const resolvedTitle = computed(() => (condition.value ? textFor(condition.value, locale.value) : t('Conditions_Not_Found')));
 
 const resolvedSubtitle = computed(() => {
   if (!condition.value || !system.value || !organ.value) return '';

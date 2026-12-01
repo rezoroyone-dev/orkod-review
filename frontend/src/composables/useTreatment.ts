@@ -201,11 +201,16 @@ export function useTreatment() {
         }, 300);
     };
 
-    const showMsgBox = (title: string, body: any): void => {
-        if (body && typeof (body) !== "string" && body.response && body.response.data) {
-            body += "\n\r" + body.response.data;
-        }
-        showMsgBoxComposable(title, body);
+    const showMsgBox = (title: string, body: string | { response?: { data?: unknown } }): void => {
+      let message: string;
+      if (typeof body === "string") {
+        message = body;
+      } else if (body && typeof body === "object" && body.response && typeof body.response === "object" && body.response.data !== undefined) {
+        message = body + "\n\r" + String(body.response.data);
+      } else {
+        message = String(body);
+      }
+      showMsgBoxComposable(title, message);
     };
 
     const showConfirmDialog = (title: string, body: string, callBackFunction: () => void, cancelCallBackFunction: () => void): void => {
@@ -381,7 +386,7 @@ export function useTreatment() {
             }
             if (isValidDate(startDate, 'DD-MM-YYYY')) {
                 const parsed = parse(startDate, 'dd-MM-yyyy', new Date());
-                editedItem.startDate = format(parsed, 'yyyy-MM-dd') as any;
+                editedItem.startDate = format(parsed, 'yyyy-MM-dd');
             }
         }
     });
@@ -424,7 +429,7 @@ export function useTreatment() {
 
     const translateContents = () => {
         natureList.value = NatureService.getSickNatures(activeLang.value);
-        headers.value.forEach((item: any) => { 
+        headers.value.forEach((item) => { 
             item.title = t(item.key);
         });
     };

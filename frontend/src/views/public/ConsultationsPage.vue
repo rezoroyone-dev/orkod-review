@@ -144,7 +144,7 @@ const subjectOptions = computed(() => [
   t('Consultations_Subject_Symptom'),
 ]);
 
-const askForm = ref<any>(null);
+const askForm = ref<{ validate: () => Promise<{ valid: boolean }>; reset: () => void } | null>(null);
 const isFormValid = ref(false);
 const sending = ref(false);
 const submitted = ref(false);

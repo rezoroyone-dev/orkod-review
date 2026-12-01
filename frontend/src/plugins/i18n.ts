@@ -4,7 +4,7 @@ import { readStoredLocale } from '../utilities/locale'
 // Dynamically load locales
 const messages = Object.fromEntries(
   Object.entries(
-    import.meta.glob<{ default: any }>('../locales/*.json', { eager: true })
+    import.meta.glob<{ default: Record<string, unknown> }>('../locales/*.json', { eager: true })
   ).map(([key, value]) => {
     const locale = key.match(/([A-Za-z0-9-_]+)\.json$/i)?.[1] ?? 'en'
     return [locale, value.default]

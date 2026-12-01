@@ -1,6 +1,6 @@
 interface FsDocument extends HTMLDocument {
     webkitFullscreenElement: Element | undefined;
-    webkitExitFullscreen: any;
+    webkitExitFullscreen: () => void;
     mozFullScreenElement?: Element;
     msFullscreenElement?: Element;
     msExitFullscreen?: () => void;
@@ -8,7 +8,7 @@ interface FsDocument extends HTMLDocument {
   }
 
   interface FsDocumentElement extends HTMLElement {
-    webkitRequestFullscreen: any;
+    webkitRequestFullscreen: () => void;
     msRequestFullscreen?: () => void;
     mozRequestFullScreen?: () => void;
   }

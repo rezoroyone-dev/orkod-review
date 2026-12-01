@@ -24,7 +24,7 @@ export default class NotificationService {
     return Array.isArray(response.data) ? response.data : [];
   }
 
-  public static async updateNotificationsList(appStore: any) {
+  public static async updateNotificationsList(appStore: { setNotificationList: (list: Schedule[]) => void }) {
     let notifList: Schedule[] = [];
     try {
       notifList = await NotificationService.getNotificationsList();
@@ -33,8 +33,8 @@ export default class NotificationService {
       } else {
         appStore.setNotificationList([]);
       }
-    } catch (error: any) {
-      throw Error(error.message);
+    } catch (error: unknown) {
+      throw Error(error instanceof Error ? error.message : String(error));
     }
   }
 }

@@ -113,7 +113,7 @@
                       :key="opt.key"
                       class="as-opt stagger-in-scale"
                       :style="{ '--i': i }"
-                      :class="{ selected: selection[QUESTIONS[step].key]?.includes(opt.key) }"
+                      :class="{ selected: (selection[QUESTIONS[step].key] as string[] | undefined)?.includes(opt.key) }"
                     >
                       <input
                         v-model="selection[QUESTIONS[step].key]"
@@ -263,7 +263,7 @@ const step = ref(0);
 const done = ref(false);
 const direction = ref<'forward' | 'backward'>('forward');
 
-const selection = reactive<Record<string, any>>({
+const selection = reactive<Record<string, unknown>>({
   region: '',
   duration: '',
   intensity: '',

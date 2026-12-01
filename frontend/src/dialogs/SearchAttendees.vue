@@ -86,8 +86,8 @@ watch(query, async (val) => {
   requestStatus.value = '';
   try {
     results.value = await UserService.findUsers(val);
-  } catch (error: any) {
-    requestStatus.value = error.message;
+  } catch (error: unknown) {
+    requestStatus.value = error instanceof Error ? error.message : String(error);
   } finally {
     loading.value = false;
   }
