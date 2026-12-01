@@ -3,6 +3,7 @@ package invoice
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/log"
@@ -43,6 +44,15 @@ func SaveTemplate(c fiber.Ctx) error {
 	if err != nil {
 		log.Debug("Error decoding Invoice Templates " + err.Error())
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+
+	// Ensure the target directory exists before writing (config AppRoot may
+	// be a relative path whose dataRoot subdirectory is not yet created).
+	if dir := filepath.Dir(jsonFileName); dir != "" {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			log.Debug("Error creating invoice template directory " + err.Error())
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		}
 	}
 
 	err = os.WriteFile(jsonFileName, jsonString, os.ModePerm)
