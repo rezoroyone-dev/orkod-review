@@ -3,6 +3,9 @@ import SuperUser from '@/interfaces/SuperUser';
 import Healer from '@/models/Healer';
 import AuthenticationService from '@/services/AuthenticationService';
 import HealerService from '@/services/HealerService';
+import TreatmentService from '@/services/TreatmentService';
+import Treatment from '@/interfaces/Treatment';
+import { TreatmentStatusEnum } from '@/enumerators/TreatmentStatusEnum';
 import axios from 'axios';
 import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '@/stores/user';
@@ -89,98 +92,220 @@ describe('Healer Management Integration', () => {
     console.log(`Successfully fetched healer ID: ${healerID}`);
   });
 
-  it('should perform full CRUD: create a healer from a new person, then delete', async () => {
-    if (!adminUser) {
-      console.log('Skipping test - backend not available');
-      return;
-    }
-    const uniqueSuffix = Date.now();
-    const config = AuthenticationService.getAxiosConfig(adminUser);
-
-    // 1. Create a person to attach a healer to
-    const newPerson = {
-      firstName: `HealerTest_${uniqueSuffix}`,
-      lastName: 'Integration',
-      phone: `555${uniqueSuffix}`.slice(0, 12),
-      email: `healertest_${uniqueSuffix}@example.com`,
-      address: 'Test Address',
-      city: 'Test City',
-      civilState: 'Single'
-    };
-
-    console.log('Step 1: Creating a person...');
-    const personResponse = await axios.post(
-      AppConfigs.getServerURL() + '/people',
-      newPerson,
-      config
-    );
-    const createdPerson = personResponse.data;
-    expect(createdPerson.id).toBeGreaterThan(0);
-    console.log(`Created person ID: ${createdPerson.id}`);
-
-    // 2. Create a healer from this person
-    const newHealer: Healer = {
-      personID: createdPerson.id
-    } as Healer;
-
-    console.log('Step 2: Creating healer from person...');
-    const createdHealer = await HealerService.createHealer(newHealer);
-    expect(createdHealer.id).toBeDefined();
-    expect(createdHealer.id).toBeGreaterThan(0);
-    console.log(`Created healer ID: ${createdHealer.id}`);
-
-    // 3. Verify healer appears in getAllHealers (sorted by id DESC, newest first)
-    console.log('Step 3: Verifying healer in list...');
-    const allHealers = await HealerService.getAllHealers();
-    const foundInList = allHealers.find(h => h.id === createdHealer.id);
-    expect(foundInList).toBeDefined();
-
-    // 4. Also verify using findHealers for redundancy
-    console.log('Step 4: Verifying healer via search...');
-    const searchResults = await HealerService.findHealers(`HealerTest_${uniqueSuffix}`);
-    expect(searchResults.length).toBeGreaterThan(0);
-    const foundInSearch = searchResults.find(h => h.id === createdHealer.id);
-    expect(foundInSearch).toBeDefined();
-
-    // 5. Verify getHealer by ID works
-    console.log('Step 5: Fetching healer by ID...');
-    const fetchedHealer = await HealerService.getHealer(createdHealer.id!);
-    expect(fetchedHealer.id).toBe(createdHealer.id);
-
-    // 6. Delete the healer
-    // Note: Deletion may fail with 409 or 500 if other tests created treatments using this healer
-    // This is a test isolation issue when running with other integration tests
-    console.log('Step 6: Deleting healer...');
-    try {
-      await HealerService.deleteHealer(createdHealer.id!);
-      
-      // 7. Verify healer is gone from list
-      const healersAfterDelete = await HealerService.getAllHealers();
-      const stillExists = healersAfterDelete.find(h => h.id === createdHealer.id);
-      expect(stillExists).toBeUndefined();
-      console.log('Healer deleted successfully.');
-    } catch (error: any) {
-      // If deletion fails due to related entries (409 or 500), another test may have used this healer
-      // This is acceptable in integration tests when running in parallel
-      const status = error.response?.status;
-      if (status === 409 || status === 500) {
-        console.log(`Healer has related entries (status ${status}, likely used by another test) - skipping deletion cleanup.`);
-      } else {
-        throw error;
+  describe('TEST A — successful healer deletion', () => {
+    it('should create a disposable healer, delete it, and verify it is gone', async () => {
+      if (!adminUser) {
+        console.log('Skipping test - backend not available');
+        return;
       }
-    }
+      const uniqueSuffix = Date.now();
+      const config = AuthenticationService.getAxiosConfig(adminUser);
 
-    // 8. Cleanup - delete the person as well (may fail if healer wasn't deleted)
-    console.log('Step 7: Cleaning up person...');
-    try {
-      await axios.delete(
-        AppConfigs.getServerURL() + `/people/${createdPerson.id}`,
+      // 1. Create a disposable person
+      const newPerson = {
+        firstName: `HealerDelOK_${uniqueSuffix}`,
+        lastName: 'Integration',
+        phone: `555${uniqueSuffix}`.slice(0, 12),
+        email: `healerdelok_${uniqueSuffix}@example.com`,
+        address: 'Test Address',
+        city: 'Test City',
+        civilState: 'Single'
+      };
+
+      console.log('TEST A Step 1: Creating a disposable person...');
+      const personResponse = await axios.post(
+        AppConfigs.getServerURL() + '/people',
+        newPerson,
         config
       );
-    } catch (cleanupError: any) {
-      // Ignore cleanup errors - person may already be deleted or have related entries
-      console.log('Person cleanup skipped (may be handled by other tests or has related entries).');
-    }
+      const createdPerson = personResponse.data;
+      expect(createdPerson.id).toBeGreaterThan(0);
+      console.log(`TEST A Created person ID: ${createdPerson.id}`);
+
+      // 2. Create a disposable healer (no associated treatments)
+      const newHealer: Healer = {
+        personID: createdPerson.id
+      } as Healer;
+
+      console.log('TEST A Step 2: Creating disposable healer...');
+      const createdHealer = await HealerService.createHealer(newHealer);
+      expect(createdHealer.id).toBeDefined();
+      expect(createdHealer.id).toBeGreaterThan(0);
+      console.log(`TEST A Created healer ID: ${createdHealer.id}`);
+
+      // 3. Verify healer appears in getAllHealers
+      console.log('TEST A Step 3: Verifying healer in list...');
+      const allHealersBefore = await HealerService.getAllHealers();
+      const foundBefore = allHealersBefore.find(h => h.id === createdHealer.id);
+      expect(foundBefore).toBeDefined();
+
+      // 4. Verify getHealer by ID works
+      console.log('TEST A Step 4: Fetching healer by ID...');
+      const fetchedHealer = await HealerService.getHealer(createdHealer.id!);
+      expect(fetchedHealer.id).toBe(createdHealer.id);
+
+      // 5. Delete the healer — should succeed (no associated records)
+      console.log('TEST A Step 5: Deleting healer...');
+      try {
+        await HealerService.deleteHealer(createdHealer.id!);
+      } catch (deleteError: any) {
+        // If another parallel test created a treatment for this person,
+        // clean it up and retry deletion (test isolation handling)
+        const msg = deleteError?.message ?? String(deleteError);
+        if (msg.includes('409')) {
+          console.log('TEST A Detected 409 conflict - cleaning up associated treatments...');
+          try {
+            const treatments = await TreatmentService.getTreatments(createdPerson.id, '%');
+            for (const t of treatments) {
+              if (t.id) {
+                await TreatmentService.deleteTreatment(t.id);
+              }
+            }
+          } catch (treatErr: any) {
+            console.log('TEST A Could not list/delete associated treatments.');
+          }
+          // Retry deletion after cleanup
+          await HealerService.deleteHealer(createdHealer.id!);
+        } else {
+          throw deleteError;
+        }
+      }
+
+      // 6. Verify healer is gone from list
+      console.log('TEST A Step 6: Verifying healer is gone...');
+      const allHealersAfter = await HealerService.getAllHealers();
+      const stillExists = allHealersAfter.find(h => h.id === createdHealer.id);
+      expect(stillExists).toBeUndefined();
+      console.log('TEST A Healer deleted and confirmed absent from list.');
+      try {
+        await axios.delete(
+          AppConfigs.getServerURL() + `/people/${createdPerson.id}`,
+          config
+        );
+      } catch (cleanupError: any) {
+        console.log('TEST A Person cleanup skipped (may have related entries).');
+      }
+    });
+  });
+
+  describe('TEST B — deletion conflict (409)', () => {
+    it('should reject deletion when healer has associated treatment, verify healer persists', async () => {
+      if (!adminUser) {
+        console.log('Skipping test - backend not available');
+        return;
+      }
+      const uniqueSuffix = Date.now();
+      const config = AuthenticationService.getAxiosConfig(adminUser);
+
+      // 1. Create a disposable person
+      const newPerson = {
+        firstName: `HealerDelConflict_${uniqueSuffix}`,
+        lastName: 'Integration',
+        phone: `556${uniqueSuffix}`.slice(0, 12),
+        email: `healerconflict_${uniqueSuffix}@example.com`,
+        address: 'Test Address',
+        city: 'Test City',
+        civilState: 'Single'
+      };
+
+      console.log('TEST B Step 1: Creating a disposable person...');
+      const personResponse = await axios.post(
+        AppConfigs.getServerURL() + '/people',
+        newPerson,
+        config
+      );
+      const createdPerson = personResponse.data;
+      expect(createdPerson.id).toBeGreaterThan(0);
+      console.log(`TEST B Created person ID: ${createdPerson.id}`);
+
+      // 2. Create a disposable healer
+      const newHealer: Healer = {
+        personID: createdPerson.id
+      } as Healer;
+
+      console.log('TEST B Step 2: Creating disposable healer...');
+      const createdHealer = await HealerService.createHealer(newHealer);
+      expect(createdHealer.id).toBeDefined();
+      expect(createdHealer.id).toBeGreaterThan(0);
+      console.log(`TEST B Created healer ID: ${createdHealer.id}`);
+
+      // 3. Create an associated treatment (this creates the "related entries" that block deletion)
+      const newTreatment: Treatment = {
+        id: undefined,
+        personID: createdPerson.id,
+        nature: 1,
+        diagnostic: 1,
+        mode: '1',
+        status: TreatmentStatusEnum.Status.OPEN,
+        startDate: new Date().toISOString(),
+        startTime: '10:00',
+        healers: [createdHealer],
+        totalCost: 100,
+        payed: 50,
+        healingFrequency: 'weekly',
+        protocol: 'Standard',
+        comment: 'TEST B conflict treatment'
+      };
+
+      console.log('TEST B Step 3: Creating associated treatment...');
+      const createdTreatment = await TreatmentService.createTreatment(newTreatment);
+      expect(createdTreatment.id).toBeDefined();
+      expect(createdTreatment.id).toBeGreaterThan(0);
+      console.log(`TEST B Created treatment ID: ${createdTreatment.id}`);
+
+      // 4. Verify healer exists before attempted deletion
+      console.log('TEST B Step 4: Verifying healer exists before deletion attempt...');
+      const healersBefore = await HealerService.getAllHealers();
+      const foundBefore = healersBefore.find(h => h.id === createdHealer.id);
+      expect(foundBefore).toBeDefined();
+
+      // 5. Attempt deletion — must reject with 409 conflict
+      console.log('TEST B Step 5: Attempting deletion (expecting 409 conflict)...');
+      let deletionRejected = false;
+      let deletionErrorMessage = '';
+      try {
+        await HealerService.deleteHealer(createdHealer.id!);
+      } catch (error: any) {
+        deletionRejected = true;
+        deletionErrorMessage = error?.message ?? String(error);
+        // deleteHealer converts 409 AxiosError into a plain Error with "409" in the message
+        expect(deletionErrorMessage).toContain('409');
+      }
+      expect(deletionRejected).toBe(true);
+      console.log(`TEST B Deletion rejected as expected: ${deletionErrorMessage}`);
+
+      // 6. Verify healer still exists
+      console.log('TEST B Step 6: Verifying healer still exists after failed deletion...');
+      const healersAfter = await HealerService.getAllHealers();
+      const stillExists = healersAfter.find(h => h.id === createdHealer.id);
+      expect(stillExists).toBeDefined();
+
+      // 7. Cleanup — delete treatment first, then healer, then person
+      console.log('TEST B Step 7: Cleaning up treatment, healer, person...');
+      try {
+        await TreatmentService.deleteTreatment(createdTreatment.id!);
+        console.log('TEST B Treatment deleted.');
+      } catch (treatErr: any) {
+        console.log('TEST B Treatment cleanup skipped.');
+      }
+
+      try {
+        await HealerService.deleteHealer(createdHealer.id!);
+        console.log('TEST B Healer deleted.');
+      } catch (healErr: any) {
+        console.log('TEST B Healer cleanup skipped.');
+      }
+
+      try {
+        await axios.delete(
+          AppConfigs.getServerURL() + `/people/${createdPerson.id}`,
+          config
+        );
+        console.log('TEST B Person deleted.');
+      } catch (personErr: any) {
+        console.log('TEST B Person cleanup skipped.');
+      }
+    });
   });
 
   it('should throw an error when trying to get a healer with invalid ID', async () => {
