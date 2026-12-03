@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORKOD Visual Review Gallery</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #f5f7f9; color: #1a1a1a; }
+  .container { max-width: 1400px; margin: 0 auto; }
+  header { background: #2d6a4f; color: white; padding: 24px; border-radius: 8px; margin-bottom: 24px; }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 8px 0 0; opacity: 0.9; font-size: 14px; }
+  .stats { display: flex; gap: 24px; margin-bottom: 24px; }
+  .stat-card { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  .stat-card h3 { margin: 0; font-size: 32px; color: #2d6a4f; }
+  .stat-card p { margin: 4px 0 0; font-size: 14px; color: #666; }
+  .route-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .route-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; }
+  .route-header { padding: 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+  .route-name { font-weight: 600; font-size: 16px; margin: 0 0 4px; }
+  .route-path { font-size: 12px; color: #666; font-family: monospace; }
+  .screenshot-pair { display: flex; padding: 16px; gap: 12px; }
+  .screenshot { flex: 1; aspect-ratio: 16/9; overflow: hidden; background: #f1f5f9; display: flex; align-items: center; justify-content: center; }
+  .screenshot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .screenshot-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-links { margin-top: 16px; }
+  .nav-links a { color: #2d6a4f; text-decoration: none; margin-right: 16px; font-size: 14px; }
+  .nav-links a:hover { text-decoration: underline; }
+  footer { margin-top: 48px; padding: 24px; border-top: 1px solid #e2e8f0; color: #666; font-size: 12px; }
+  .warning { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 12px; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>ORKOD Visual Review Gallery</h1>
+  <p>Pranic Healing / ORKOD — Final Release Review</p>
+</header>
+
+<div class="warning">
+  <strong>Coverage notes:</strong> Screenshots captured in English locale only (default). Four-locale coverage (English, French, Arabic, Indonesian) was NOT captured. Default nature-green theme only; dark and purple themes were NOT captured.
+</div>
+
+<div class="stats">
+  <div class="stat-card"><h3>17</h3><p>Routes captured</p></div>
+  <div class="stat-card"><h3>34</h3><p>Screenshots (17 desktop + 17 mobile)</p></div>
+  <div class="stat-card"><h3>74/74</h3><p>Playwright tests passing</p></div>
+  <div class="stat-card"><h3>284</h3><p>Vitest tests passing</p></div>
+</div>
+
+<h2>Route Screenshots</h2>
+<div class="route-grid">
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">HomePage</div>
+      <div class="route-path">/home</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/HomePage-desktop.png" alt="HomePage desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/HomePage-mobile.png" alt="HomePage mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">StartJourney</div>
+      <div class="route-path">/start</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/StartJourney-desktop.png" alt="StartJourney desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/StartJourney-mobile.png" alt="StartJourney mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">BodyExplorer</div>
+      <div class="route-path">/body</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/BodyExplorer-desktop.png" alt="BodyExplorer desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/BodyExplorer-mobile.png" alt="BodyExplorer mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Symptoms</div>
+      <div class="route-path">/symptoms</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Symptoms-desktop.png" alt="Symptoms desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Symptoms-mobile.png" alt="Symptoms mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Conditions</div>
+      <div class="route-path">/conditions</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Conditions-desktop.png" alt="Conditions desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Conditions-mobile.png" alt="Conditions mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Practitioners</div>
+      <div class="route-path">/practitioners</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Practitioners-desktop.png" alt="Practitioners desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Practitioners-mobile.png" alt="Practitioners mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Doctors</div>
+      <div class="route-path">/doctors</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Doctors-desktop.png" alt="Doctors desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Doctors-mobile.png" alt="Doctors mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Academy</div>
+      <div class="route-path">/academy</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Academy-desktop.png" alt="Academy desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Academy-mobile.png" alt="Academy mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Community</div>
+      <div class="route-path">/community</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Community-desktop.png" alt="Community desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Community-mobile.png" alt="Community mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Consultations</div>
+      <div class="route-path">/consultations</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Consultations-desktop.png" alt="Consultations desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Consultations-mobile.png" alt="Consultations mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Assistant</div>
+      <div class="route-path">/assistant</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Assistant-desktop.png" alt="Assistant desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Assistant-mobile.png" alt="Assistant mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Donations</div>
+      <div class="route-path">/donations</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Donations-desktop.png" alt="Donations desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Donations-mobile.png" alt="Donations mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">Family</div>
+      <div class="route-path">/family</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/Family-desktop.png" alt="Family desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/Family-mobile.png" alt="Family mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">BookShop</div>
+      <div class="route-path">/book</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/BookShop-desktop.png" alt="BookShop desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/BookShop-mobile.png" alt="BookShop mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">ContactUs</div>
+      <div class="route-path">/contact</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/ContactUs-desktop.png" alt="ContactUs desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/ContactUs-mobile.png" alt="ContactUs mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">LanguageGate</div>
+      <div class="route-path">/</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/LanguageGate-desktop.png" alt="LanguageGate desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/LanguageGate-mobile.png" alt="LanguageGate mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+  <div class="route-card">
+    <div class="route-header">
+      <div class="route-name">LogIn</div>
+      <div class="route-path">/login</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/desktop/LogIn-desktop.png" alt="LogIn desktop"></div>
+      <div class="screenshot-label">Desktop</div>
+    </div>
+    <div class="screenshot-pair">
+      <div class="screenshot"><img src="screenshots/mobile/LogIn-mobile.png" alt="LogIn mobile"></div>
+      <div class="screenshot-label">Mobile</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p><strong>ORKOD Visual Review Gallery</strong> — Generated 2026-12-03</p>
+  <p>All images are raw screenshots from Chromium. No credentials, private data, or secrets are present in any image.</p>
+</footer>
+</div>
+</body>
+</html>
