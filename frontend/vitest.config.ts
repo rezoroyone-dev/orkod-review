@@ -53,7 +53,8 @@ export default defineConfig({
     // Set VITE_API_URL so AppConfigs.getServerURL() returns an absolute base URL
     // in the test environment, preventing ERR_INVALID_URL for relative paths.
     env: {
-      VITE_API_URL: 'http://localhost:9091',
+      VITE_API_URL: 'http://localhost:9092',
+      APP_ENV: 'test',
     },
   },
 });

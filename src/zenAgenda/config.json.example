@@ -1,0 +1,15 @@
+{
+  "AppRoot": "/src/zenAgenda",
+  "HttpPort": "9092",
+  "HttpsPort": "9093",
+  "TLSKeyLocation": "",
+  "TLSCertLocation": "",
+  "DatabaseUser": "CHANGE_ME",
+  "DatabasePassword": "CHANGE_ME",
+  "DatabaseName": "CHANGE_ME",
+  "DatabaseHost": "localhost",
+  "DatabasePort": "5432",
+  "Debug": "false",
+  "AdminUser": "admin",
+  "AdminPassword": "CHANGE_ME"
+}

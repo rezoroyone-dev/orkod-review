@@ -43,6 +43,7 @@ window.addEventListener("unhandledrejection", (event) => {
 
 // Handle uncaught errors
 window.addEventListener("error", (event) => {
+  if (!event.error) return;
   console.error("[GLOBAL ERROR] Uncaught Error:", event.error);
   // Log to external service in production
   if (import.meta.env.PROD) {

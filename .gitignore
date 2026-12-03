@@ -14,6 +14,8 @@ frontend/.env.local
 kanboard.env
 # Local environment files anywhere under frontend/
 frontend/.env*
+# But track .env.test (test configuration, no secrets)
+!frontend/.env.test
 # Application config (non-secret but local)
 src/phealing/config.json
 src/zenAgenda/config.json
@@ -42,6 +44,39 @@ after-screenshots/
 before-screenshots/
 contact-sheet/
 screenshots-review-fresh/
+
+# Playwright test artifacts
+frontend/test-results/
+playwright-report/
+blob-report/
+trace/
+
+# ZenAgenda frontend environment (never commit production credentials)
+src/zenAgenda/frontend/.env.production
+src/zenAgenda/frontend/.env.local
+src/zenAgenda/frontend/.env.development
+
+# ZenAgenda test fixtures and generated output (runtime data, not source)
+src/zenAgenda/dataRoot/reports/
+src/zenAgenda/dataRoot/assets/cycleDays.json
+src/zenAgenda/zenagenda_test/config.json
+
+# Generated reports (temporary, not part of release)
+FINAL-RELEASE-REPORT.md
+FINAL-SCORECARD.md
+PRODUCTION-READINESS.md
+
+# Generated test binaries
+phealing-test-backend
+src/phealing/phealing-server
+*.exe
+
+# Generated local data directories
+src/phealing/volumes/
+src/zenAgenda/dataRoot/
+
+# But track ZenAgenda test fixtures (reproducible, required for tests)
+!src/zenAgenda/zenagenda_test/testdata/
 
 # Ignore everything under volumes/
 volumes/**/*

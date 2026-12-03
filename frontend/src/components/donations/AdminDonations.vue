@@ -19,7 +19,7 @@
       </v-col>
     </v-row>
 
-    <v-progress-linear v-if="loading" indeterminate color="primary" />
+    <v-progress-linear v-if="loading" indeterminate color="primary" :aria-label="t('Donations_Loading')" />
 
     <v-empty-state
       v-else-if="feed.donations.length === 0"

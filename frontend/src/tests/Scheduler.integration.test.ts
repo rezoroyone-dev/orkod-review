@@ -23,8 +23,9 @@ describe('Scheduler Integration Flow', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    // Using 127.0.0.1 instead of localhost to avoid IPv6 issues on some Windows setups
-    process.env.VITE_API_URL = 'http://127.0.0.1:9091';
+    // Using localhost:9092 for the isolated test database backend.
+    // Never connect to development backend (localhost:9091) in test mode.
+    process.env.VITE_API_URL = 'http://localhost:9092';
   });
 
   it('should perform full CRUD on a schedule', async () => {
@@ -122,62 +123,86 @@ describe('Scheduler Integration Flow', () => {
   it('should flow: external user books -> admin modifies -> admin deletes', async () => {
     // 1. External User Books a Session (Public)
     const uniqueId = Date.now();
-    const availableHealers = (await axios.get('http://127.0.0.1:9091/api/public/availableHealers')).data;
+    const availableHealers = (await axios.get('http://localhost:9092/api/public/availableHealers')).data;
     expect(availableHealers.length).toBeGreaterThan(0);
-    const healerId = availableHealers[0].id;
-    // Query availability for the selected healer to book within working hours
-    const availability = (await axios.get(`http://127.0.0.1:9091/api/public/healerAvailability/${healerId}`)).data;
-    expect(availability.length).toBeGreaterThan(0);
-    const activeWindows = availability.filter((w: any) => w.isActive);
-    expect(activeWindows.length).toBeGreaterThan(0);
-    // Use the first active availability window, booking one hour after it opens
-    const window = activeWindows[0];
-    const [wsH, wsM] = window.startTime.split(':').map(Number);
-    const [weH, weM] = window.endTime.split(':').map(Number);
-    // Pick a day with this weekday: find next occurrence of window.DayOfWeek
-    const today = new Date();
-    const targetWeekday = window.dayOfWeek; // 0=Sun ... 6=Sat (Go/JS convention)
-    const daysAhead = (targetWeekday - today.getDay() + 7) % 7 || 7; // at least 1 day ahead
-    const bookingDay = addDays(today, daysAhead);
-    const bookingStart = setHours(setMinutes(bookingDay, wsM), wsH);
-    // Ensure booking is at least 30 min before window end
-    const bookingEnd = addMinutes(bookingStart, 30);
-    const bookingEndStr = `${bookingEnd.getHours().toString().padStart(2,'0')}:${bookingEnd.getMinutes().toString().padStart(2,'0')}`;
-    const windowEndStr = `${weH.toString().padStart(2,'0')}:${weM.toString().padStart(2,'0')}`;
-    if (bookingEndStr > windowEndStr) {
-      // Window too short for 30-min slot; book 30 min before end instead
-      bookingStart.setHours(weH - 1, weM - 30);
-    }
-    const publicBookingData = {
-      title: 'External Public Booking',
-      start: fmtISO(bookingStart),
-      end: fmtISO(bookingEnd),
-      healers: [{ id: healerId }],
-      attendees: [
-        {
-          firstName: `PublicUser_${uniqueId}`,
-          lastName: 'Tester',
-          email: `public_${uniqueId}@example.com`,
-          phone: `${uniqueId}`.slice(-10),
+
+    // Try booking slots across healers and availability windows until one succeeds.
+    // This avoids 409 conflicts from leftover bookings in shared test databases.
+    let bookedEvent: any = null;
+
+    for (const healer of availableHealers) {
+      const healerId = healer.id;
+      const availability = (await axios.get(`http://localhost:9092/api/public/healerAvailability/${healerId}`)).data;
+      if (!availability || availability.length === 0) continue;
+
+      const activeWindows = availability.filter((w: any) => w.isActive);
+      if (activeWindows.length === 0) continue;
+
+      // Try up to 2 different weeks ahead to avoid slot conflicts
+      for (const window of activeWindows) {
+        const [wsH, wsM] = window.startTime.split(':').map(Number);
+        const [weH, weM] = window.endTime.split(':').map(Number);
+
+        for (let daysAhead = 1; daysAhead <= 2; daysAhead++) {
+          const targetWeekday = window.dayOfWeek;
+          const actualDaysAhead = (targetWeekday - new Date().getDay() + 7) % 7 || 7;
+          const bookingDay = addDays(new Date(), actualDaysAhead + (daysAhead - 1) * 7);
+          const bookingStart = setHours(setMinutes(bookingDay, wsM), wsH);
+          const bookingEnd = addMinutes(bookingStart, 30);
+
+          const bookingEndStr = `${bookingEnd.getHours().toString().padStart(2,'0')}:${bookingEnd.getMinutes().toString().padStart(2,'0')}`;
+          const windowEndStr = `${weH.toString().padStart(2,'0')}:${weM.toString().padStart(2,'0')}`;
+
+          let start = bookingStart;
+          if (bookingEndStr > windowEndStr) {
+            start = new Date(bookingDay);
+            start.setHours(weH - 1, weM - 30);
+          }
+
+          const publicBookingData = {
+            title: 'External Public Booking',
+            start: fmtISO(start),
+            end: fmtISO(addMinutes(start, 30)),
+            healers: [{ id: healerId }],
+            attendees: [
+              {
+                firstName: `PublicUser_${uniqueId}_${daysAhead}`,
+                lastName: 'Tester',
+                email: `public_${uniqueId}_${daysAhead}@example.com`,
+                phone: `${uniqueId}`.slice(-10),
+              }
+            ],
+            consent: true,
+          };
+
+          try {
+            const publicUrl = 'http://localhost:9092/api/public/bookSession';
+            const publicResponse = await axios.post(publicUrl, publicBookingData);
+            bookedEvent = publicResponse.data;
+            break;
+          } catch (err: any) {
+            const status = err?.response?.status;
+            if (status === 409) {
+              continue; // try next slot
+            }
+            throw err;
+          }
         }
-      ],
-      consent: true,
-    };
+        if (bookedEvent) break;
+      }
+      if (bookedEvent) break;
+    }
 
-    console.log('Public user booking session...');
-    const publicUrl = 'http://127.0.0.1:9091/api/public/bookSession';
-    const publicResponse = await axios.post(publicUrl, publicBookingData);
-    const bookedEvent = publicResponse.data;
-
+    expect(bookedEvent, 'failed to book any available slot across all healers and windows').toBeDefined();
     expect(bookedEvent.id).toBeGreaterThan(0);
     expect(bookedEvent.title).toBe('External Public Booking');
     expect(bookedEvent.attendees).toBeUndefined();
-    expect(JSON.stringify(bookedEvent)).not.toContain(`public_${uniqueId}@example.com`);
+    expect(JSON.stringify(bookedEvent)).not.toContain(`public_${uniqueId}_`);
 
     // 2. Admin Modifies the Event (Authenticated)
     console.log('Admin fetching event details...');
     const adminRangeStart = fmtISO(startOfDay(new Date()));
-    const adminRangeEnd = fmtISO(addDays(new Date(), 7));
+    const adminRangeEnd = fmtISO(addDays(new Date(), 14));
     const schedules = await SchedulerService.getSchedulesByRange(adminRangeStart, adminRangeEnd, 'en');
     const eventToModify = schedules.find(s => s.id === bookedEvent.id);
     expect(eventToModify).toBeDefined();
@@ -185,7 +210,7 @@ describe('Scheduler Integration Flow', () => {
     // Fill in more info (healers, center, etc.)
     console.log('Admin modifying event info...');
     const healers = await HealerService.getAllHealers();
-    const centersResponse = await axios.post('http://127.0.0.1:9091/api/getAllCenters', null, AuthenticationService.getAxiosConfig(adminUser));
+    const centersResponse = await axios.post('http://localhost:9092/api/getAllCenters', null, AuthenticationService.getAxiosConfig(adminUser));
     const centers = centersResponse.data;
 
     const modifiedEvent: Schedule = {
@@ -217,7 +242,7 @@ describe('Scheduler Integration Flow', () => {
     // 1. Get real data
     const healers = await HealerService.getAllHealers();
     const people = await UserService.findUsers( 'Admin');
-    const centersResponse = await axios.post('http://127.0.0.1:9091/api/getAllCenters', null, AuthenticationService.getAxiosConfig(adminUser));
+    const centersResponse = await axios.post('http://localhost:9092/api/getAllCenters', null, AuthenticationService.getAxiosConfig(adminUser));
     const centers = centersResponse.data;
 
     console.log(`Test Data: ${healers.length} healers, ${people.length} people, ${centers.length} centers`);

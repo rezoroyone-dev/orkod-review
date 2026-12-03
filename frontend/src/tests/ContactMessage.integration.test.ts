@@ -7,13 +7,13 @@ import { getAdminUser } from './testAuth';
 describe('Contact Message Integration', () => {
 
   beforeAll(async () => {
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
     await getAdminUser();
   });
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should send a public contact message and verify it appears in admin inbox', async () => {
@@ -131,3 +131,4 @@ describe('Contact Message Integration', () => {
     await expect(SuperUserService.authenticate('admin', 'wrong_password')).rejects.toThrow();
   });
 });
+

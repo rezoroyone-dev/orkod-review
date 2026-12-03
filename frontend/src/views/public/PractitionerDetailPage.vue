@@ -62,7 +62,7 @@
     </template>
 
     <v-container v-else-if="loading" class="pd-state">
-      <v-progress-linear indeterminate color="#2F6848" class="pd-loader" />
+      <v-progress-linear indeterminate color="#2F6848" class="pd-loader" :aria-label="t('Practitioner_Loading')" />
     </v-container>
 
     <v-container v-else-if="error" class="pd-state">

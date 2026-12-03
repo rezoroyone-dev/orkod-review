@@ -15,7 +15,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 // Use environment variable if available, fallback to localhost
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:9091') + '/api';
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:9092') + '/api';
 
 describe('TreatmentService Unit Tests', () => {
   let adminUser: SuperUser | null;
@@ -33,7 +33,7 @@ describe('TreatmentService Unit Tests', () => {
       const userStore = useUserStore();
       userStore.setUser(adminUser);
     }
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   // Helper: get a real person ID from the backend
@@ -266,3 +266,4 @@ describe('TreatmentService Unit Tests', () => {
     });
   });
 });
+

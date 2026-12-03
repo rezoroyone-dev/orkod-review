@@ -18,7 +18,7 @@ describe('Role Permissions Duplication Issue', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   // Helper: get all available permissions
@@ -215,3 +215,4 @@ describe('Role Permissions Duplication Issue', () => {
     });
   });
 });
+

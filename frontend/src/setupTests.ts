@@ -6,6 +6,13 @@ import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
 import apiClient from '@/plugins/axios';
 import { JSDOM } from 'jsdom';
+import { installTestDatabaseGuard } from './tests/testGuard';
+
+// Install fail-closed test database isolation guard.
+// When APP_ENV=test, this verifies tests connect only to the isolated
+// test database backend (localhost:9092), never to development (9091)
+// or production backends.
+installTestDatabaseGuard();
 
 // Setup jsdom for DOMPurify
 const jsdom = new JSDOM('<!DOCTYPE html><html><body></body></html>');
@@ -91,9 +98,9 @@ async function formDataToBuffer(formData: FormData, boundary: string): Promise<B
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 axios.defaults.adapter = async function(config: any) {
   return new Promise((resolve, reject) => {
-    // Use the actual baseURL from config, or fallback to localhost:9091/api
-    // The baseURL should include the /api suffix from AppConfigs.getServerURL()
-    let baseURL = config.baseURL || 'http://localhost:9091';
+    // Use the actual baseURL from config, or fallback to test backend
+    // (localhost:9092 in test mode, localhost:9091 otherwise).
+    let baseURL = config.baseURL || (import.meta.env.APP_ENV === 'test' ? 'http://localhost:9092' : 'http://localhost:9091');
     
     // Ensure baseURL always ends with /api for consistency
     if (!baseURL.endsWith('/api')) {

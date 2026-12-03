@@ -21,6 +21,7 @@
           indeterminate
           color="var(--color-primary)"
           class="dr-loader"
+          :aria-label="t('Doctors_Loading')"
         />
 
         <template v-else-if="doctors.length">

@@ -24,6 +24,7 @@ test.describe('Visual: public routes render without errors', () => {
   for (const route of PUBLIC_ROUTES) {
     test(`route ${route.path} loads without console errors`, async ({ page }) => {
       const errors: string[] = [];
+
       page.on('console', (msg) => {
         if (msg.type() === 'error') {
           errors.push(msg.text());
@@ -48,6 +49,7 @@ test.describe('Visual: public routes render without errors', () => {
 test.describe('Visual: navigation between public routes', () => {
   test('can navigate from home to contact', async ({ page }) => {
     const errors: string[] = [];
+
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text());
     });

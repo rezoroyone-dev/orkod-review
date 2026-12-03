@@ -3,7 +3,7 @@
     <v-card color="primary" dark>
       <v-card-text>
         Please wait...
-        <v-progress-linear indeterminate color="white" class="mb-0"></v-progress-linear>
+        <v-progress-linear indeterminate color="white" class="mb-0" aria-label="Loading" />
         <v-progress-circular :size="70" :width="7" color="purple" indeterminate></v-progress-circular>
       </v-card-text>
     </v-card>

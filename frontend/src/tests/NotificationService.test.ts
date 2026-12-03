@@ -22,7 +22,7 @@ describe('NotificationService', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   describe('getNotificationsList', () => {

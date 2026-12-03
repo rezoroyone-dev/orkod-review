@@ -23,7 +23,7 @@ describe('User Creation and Healer Availability Flow (INTEGRATION)', () => {
       const userStore = useUserStore();
       userStore.setUser(adminUser);
     }
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should complete the full flow: create user -> assign healer role -> set availability', async () => {
@@ -96,3 +96,4 @@ describe('User Creation and Healer Availability Flow (INTEGRATION)', () => {
     console.log('Flow completed successfully.');
   });
 });
+

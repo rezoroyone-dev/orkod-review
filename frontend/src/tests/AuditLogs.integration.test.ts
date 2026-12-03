@@ -17,7 +17,7 @@ describe('Audit Logs Integration', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should fetch audit logs and verify structure', async () => {
@@ -94,3 +94,4 @@ describe('Audit Logs Integration', () => {
     await expect(SuperUserService.authenticate('admin', 'wrong_password')).rejects.toThrow();
   });
 });
+

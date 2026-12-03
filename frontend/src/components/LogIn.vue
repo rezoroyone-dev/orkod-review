@@ -44,7 +44,7 @@
             />
 
             <div v-if="mode === 'email'">
-              <p class="text-body-2 text-medium-emphasis mb-3">{{ t('Login_Email_First_Desc') }}</p>
+              <p class="text-body-2 mb-3 text-white">{{ t('Login_Email_First_Desc') }}</p>
               <v-text-field
                 prepend-inner-icon="mdi-email-outline"
                 :label="t('Email')"
@@ -60,7 +60,7 @@
             </div>
 
             <div v-if="mode === 'register'">
-              <p class="text-body-2 text-medium-emphasis mb-3">{{ t('Login_Create_Account_Desc') }}</p>
+              <p class="text-body-2 mb-3 text-white">{{ t('Login_Create_Account_Desc') }}</p>
               <v-text-field
                 prepend-inner-icon="mdi-email-outline"
                 :label="t('Email')"
@@ -120,7 +120,7 @@
             </div>
 
             <div v-if="mode === 'login'">
-              <p class="text-body-2 text-medium-emphasis mb-3">{{ t('Login_Password_Desc') }}</p>
+              <p class="text-body-2 mb-3 text-white">{{ t('Login_Password_Desc') }}</p>
               <v-text-field
                 prepend-inner-icon="mdi-email-outline"
                 :label="t('Email')"

@@ -68,6 +68,10 @@ func IsValidAuthentication(authToken string) (bool, SuperUser, error) {
 	payload, _ := base64.StdEncoding.DecodeString(authToken)
 	pair := strings.SplitN(string(payload), ":", 2)
 
+	if len(pair) != 2 {
+		return false, ActiveUser, errors.New("invalid authentication credentials")
+	}
+
 	userName := pair[0]
 	password := pair[1]
 

@@ -37,6 +37,11 @@ type CycleDay struct {
 var daysCycleFileName = config.GetDataRoot() + utils.GetPathSeparator() + "assets/cycleDays.json"
 var cycleDays []CycleDay
 
+// SetDaysCycleFileName overrides the cycleDays.json path for testing.
+func SetDaysCycleFileName(path string) {
+	daysCycleFileName = path
+}
+
 // GenerateAgenda generates the agenda file and sends back the file to client
 func GenerateAgenda(c *gin.Context) {
 	type QueryData struct {
@@ -68,7 +73,11 @@ func GenerateAgenda(c *gin.Context) {
 	fileName := "agenda_" + data.BirthDate + ".pdf"
 	var filePath string = reportsDir + "/" + fileName
 
-	generateReport(data.BirthDate, data.Language, data.Year, filePath)
+	err = generateReport(data.BirthDate, data.Language, data.Year, filePath)
+	if err != nil {
+		logger.CatchJSONError(http.StatusInternalServerError, c, err, "failed to generate report")
+		return
+	}
 	/*
 		// send the excel file back to client
 		response := c.Request.Response
@@ -87,12 +96,12 @@ func GenerateAgenda(c *gin.Context) {
 	// c.JSON(http.StatusOK, "Report generated successfully, go ahead and downlod it now")
 }
 
-func generateReport(birthDate string, lang string, calendarYear int, filePath string) {
+func generateReport(birthDate string, lang string, calendarYear int, filePath string) error {
 
 	startDate, err := time.Parse(dateFormat, birthDate)
 	if err != nil {
 		log.Printf("ERROR: Failed to parse birthDate '%s' with format '%s': %v", birthDate, dateFormat, err)
-		panic(err)
+		return err
 	}
 	_, month, day := startDate.Date()
 
@@ -101,7 +110,7 @@ func generateReport(birthDate string, lang string, calendarYear int, filePath st
 	daysCycleJson := ReadJsonFile()
 	if daysCycleJson == nil || len(daysCycleJson) == 0 {
 		log.Printf("ERROR: No cycle days data found in %s", daysCycleFileName)
-		panic("cycleDays.json is missing or empty")
+		return fmt.Errorf("cycleDays.json is missing or empty")
 	}
 
 	pdf := fpdf.New("l", "mm", "A4", "")
@@ -125,12 +134,12 @@ func generateReport(birthDate string, lang string, calendarYear int, filePath st
 		startDay, err := strconv.Atoi(strings.Split(s, "-")[0])
 		if err != nil {
 			fmt.Println(err.Error())
-			panic(err)
+			return err
 		}
 		endDay, err := strconv.Atoi(strings.Split(s, "-")[1])
 		if err != nil {
 			fmt.Println(err.Error())
-			panic(err)
+			return err
 		}
 
 		cycleDay.StartDate = startDate.AddDate(0, 0, startDay)
@@ -230,8 +239,9 @@ func generateReport(birthDate string, lang string, calendarYear int, filePath st
 
 	err = pdf.OutputFileAndClose(filePath)
 	if err != nil {
-		println(err.Error())
+		return err
 	}
+	return nil
 }
 
 /////////////// Agenda ///////////////////////
@@ -250,12 +260,12 @@ func getCycleDays(birthDate time.Time) []CycleDay {
 		startDay, err := strconv.Atoi(strings.Split(s, "-")[0])
 		if err != nil {
 			fmt.Println(err.Error())
-			panic(err)
+			continue
 		}
 		endDay, err := strconv.Atoi(strings.Split(s, "-")[1])
 		if err != nil {
 			fmt.Println(err.Error())
-			panic(err)
+			continue
 		}
 
 		// t := time.Now() //.Truncate(time.Millisecond)

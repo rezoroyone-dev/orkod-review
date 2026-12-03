@@ -9,13 +9,13 @@ describe('Infrastructure Management Integration (Centers & Meditations)', () => 
   let adminUser: SuperUser;
 
   beforeAll(async () => {
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
     adminUser = await getAdminUser();
   });
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should manage Centers correctly', async () => {
@@ -31,16 +31,16 @@ describe('Infrastructure Management Integration (Centers & Meditations)', () => 
     };
 
     console.log('Creating center...');
-    const createResponse = await axios.post('http://localhost:9091/api/saveCenter', newCenter, config);
+    const createResponse = await axios.post('http://localhost:9092/api/saveCenter', newCenter, config);
     const created = createResponse.data;
     expect(created.id).toBeDefined();
 
     // 2. List Centers
-    const listResponse = await axios.post('http://localhost:9091/api/getAllCenters', null, config);
+    const listResponse = await axios.post('http://localhost:9092/api/getAllCenters', null, config);
     expect(listResponse.data.some((c: any) => c.id === created.id)).toBe(true);
 
     // 3. Delete Center
-    await axios.delete(`http://localhost:9091/api/center/${created.id}`, config);
+    await axios.delete(`http://localhost:9092/api/center/${created.id}`, config);
   });
 
   it('should manage Meditations correctly', async () => {
@@ -55,15 +55,16 @@ describe('Infrastructure Management Integration (Centers & Meditations)', () => 
     };
 
     console.log('Creating meditation...');
-    const createResponse = await axios.post('http://localhost:9091/api/saveMeditation', newMed, config);
+    const createResponse = await axios.post('http://localhost:9092/api/saveMeditation', newMed, config);
     const created = createResponse.data;
     expect(created.id).toBeDefined();
 
     // 2. List Meditations
-    const listResponse = await axios.post('http://localhost:9091/api/getAllMeditations', null, config);
+    const listResponse = await axios.post('http://localhost:9092/api/getAllMeditations', null, config);
     expect(listResponse.data.some((m: any) => m.id === created.id)).toBe(true);
 
     // 3. Delete Meditation
-    await axios.delete(`http://localhost:9091/api/meditation/${created.id}`, config);
+    await axios.delete(`http://localhost:9092/api/meditation/${created.id}`, config);
   });
 });
+

@@ -32,6 +32,7 @@
                 :color="getPasswordStrength(password).color"
                 height="6"
                 class="mb-4"
+                :aria-label="t('Password_Strength')"
               />
             </v-form>
           </v-card-text>

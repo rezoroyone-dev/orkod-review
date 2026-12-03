@@ -21,6 +21,7 @@
           indeterminate
           color="var(--color-primary)"
           class="prk-loader"
+          :aria-label="t('Practitioners_Loading')"
         />
 
         <div v-else-if="healers.length" class="prk-grid">

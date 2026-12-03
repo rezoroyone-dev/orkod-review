@@ -504,7 +504,7 @@ color: var(--color-text-primary);
   z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 html[dir='rtl'] .hp-nav {
@@ -513,8 +513,8 @@ html[dir='rtl'] .hp-nav {
 }
 
 .hp-nav-dot {
-  width: 10px;
-  height: 10px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 2px solid rgba(220, 232, 216, 0.5);
   background: transparent;

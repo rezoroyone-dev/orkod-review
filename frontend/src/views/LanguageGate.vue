@@ -57,7 +57,6 @@
               tabindex="0"
               :class="{ 'gate-row': true, 'gate-row--active': locale === opt.value, 'gate-row--focus': idx === focusIdx }"
               :lang="opt.value"
-              :aria-label="opt.text"
               :aria-selected="locale === opt.value"
               @click="choose(opt.value)"
               @keydown.enter.prevent="choose(opt.value)"

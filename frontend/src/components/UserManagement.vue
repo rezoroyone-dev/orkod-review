@@ -36,7 +36,7 @@
 
         <!-- Mobile card list (visible only on xs) -->
         <div class="d-sm-none">
-          <v-progress-linear v-if="loading" indeterminate color="primary" />
+          <v-progress-linear v-if="loading" indeterminate color="primary" :aria-label="t('Users_Loading')" />
           <v-list v-if="users.length > 0" lines="two" class="pa-0">
             <template v-for="(user, index) in users" :key="user.id ?? index">
               <v-list-item class="px-4 py-3">
@@ -116,6 +116,7 @@
             :color="getPasswordStrength(editedItem.passWord).color"
             height="6"
             class="mb-4"
+            :aria-label="t('Password_Strength')"
           />
           <v-select
             v-model="editedItem.roleIDs"

@@ -742,6 +742,7 @@ html[dir='rtl'] .conditions-condition-link:hover {
 
 .conditions-condition-flag-text {
   min-width: 0;
+  color: var(--color-forest-deep);
 }
 
 .conditions-organ-not-modelled {

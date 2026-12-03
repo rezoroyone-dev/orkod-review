@@ -11,7 +11,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 // Use environment variable if available, fallback to localhost
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:9091') + '/api';
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:9092') + '/api';
 
 describe('useTreatment Composable (Integration)', () => {
   let adminUser: SuperUser | null;
@@ -135,3 +135,4 @@ describe('useTreatment Composable (Integration)', () => {
     await TreatmentService.deleteTreatment(created.id!);
   });
 });
+

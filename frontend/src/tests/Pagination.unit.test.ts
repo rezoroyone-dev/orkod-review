@@ -19,7 +19,7 @@ describe('Pagination Unit Tests', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   describe('GetPersons pagination', () => {
@@ -60,19 +60,19 @@ describe('Pagination Unit Tests', () => {
 
   describe('Pagination parameter validation', () => {
     it('should correctly build pagination URL with page 1 and limit 50', () => {
-      const baseUrl = 'http://localhost:9091/api/people';
+      const baseUrl = 'http://localhost:9092/api/people';
       const page = 1;
       const limit = 50;
       const url = `${baseUrl}?page=${page}&limit=${limit}`;
-      expect(url).toBe('http://localhost:9091/api/people?page=1&limit=50');
+      expect(url).toBe('http://localhost:9092/api/people?page=1&limit=50');
     });
 
     it('should correctly build pagination URL for second page', () => {
-      const baseUrl = 'http://localhost:9091/api/people';
+      const baseUrl = 'http://localhost:9092/api/people';
       const page = 2;
       const limit = 50;
       const url = `${baseUrl}?page=${page}&limit=${limit}`;
-      expect(url).toBe('http://localhost:9091/api/people?page=2&limit=50');
+      expect(url).toBe('http://localhost:9092/api/people?page=2&limit=50');
     });
 
     it('should calculate correct offset from page and limit', () => {
@@ -86,3 +86,4 @@ describe('Pagination Unit Tests', () => {
     });
   });
 });
+

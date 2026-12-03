@@ -18,7 +18,7 @@ import (
 // LogFile,ConfigParams
 var (
 	logFile      io.Writer
-	configParams *ParamsStruct
+	configParams *ParamsStruct = &ParamsStruct{}
 )
 
 // ParamsStruct is the App configuration properties struct type
@@ -49,16 +49,12 @@ func init() {
 	configFileName := "./config.json"
 
 	args := os.Args
-	// argsWithoutProg := os.Args[1:]
-
-	if len(args) > 1 {
-		configArg := args[1]
+	for i := 1; i < len(args); i++ {
+		configArg := args[i]
 		argParam := strings.Split(configArg, "=")[0]
 		if argParam == "-config" {
 			configFileName = strings.Split(configArg, "=")[1]
-		} else {
-			log.Println("Invalid option provided, valid option is -config=<configFilePath>")
-			return
+			break
 		}
 	}
 	fmt.Println("configFileName = ", configFileName)
@@ -68,14 +64,11 @@ func init() {
 	if err != nil {
 		fmt.Println("Error reading configuration file: ", err)
 		log.Println(err.Error())
-		return
-	}
-
-	err = json.Unmarshal(file, &configParams)
-
-	if err != nil {
-		log.Print(err.Error())
-		return
+	} else {
+		err = json.Unmarshal(file, &configParams)
+		if err != nil {
+			log.Print(err.Error())
+		}
 	}
 
 	// Override with environment variables if present

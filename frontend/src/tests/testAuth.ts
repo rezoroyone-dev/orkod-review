@@ -30,7 +30,7 @@ export async function getAdminUser(): Promise<SuperUser | undefined> {
   }
 
   // Use environment variable if available, fallback to localhost
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   process.env.VITE_API_URL = apiUrl;
 
   let lastError: unknown;

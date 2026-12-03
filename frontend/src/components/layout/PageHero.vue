@@ -131,13 +131,13 @@ const resolvedSubtitle = computed(() => props.subtitleText ?? (props.subtitle ? 
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-text-primary);
+  color: var(--color-text-primary) !important;
   text-decoration: none;
   font-weight: 600;
   padding: 12px 16px;
   min-height: 44px;
   border-radius: 8px;
-  background: var(--color-surface);
+  background: var(--color-surface) !important;
   border: 1px solid var(--color-surface-alt);
   transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }

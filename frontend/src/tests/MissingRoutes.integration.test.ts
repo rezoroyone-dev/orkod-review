@@ -28,7 +28,7 @@ describe('Comprehensive Backend Coverage Integration', () => {
       const userStore = useUserStore();
       userStore.setUser(adminUser);
     }
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should manage Roles and Permissions', async () => {
@@ -143,3 +143,4 @@ describe('Comprehensive Backend Coverage Integration', () => {
     expect(response.data).toBeDefined();
   });
 });
+

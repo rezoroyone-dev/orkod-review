@@ -31,6 +31,7 @@
         class="human3d-tool human3d-tool--toggle"
         :class="{ active: layers.body }"
         :aria-pressed="layers.body"
+        :aria-label="bodyLabel"
         @click="toggleLayer('body')"
       >
         <v-icon v-if="toolbarPosition === 'left-rail'" size="18">mdi-account-outline</v-icon>
@@ -41,6 +42,7 @@
         class="human3d-tool human3d-tool--toggle"
         :class="{ active: layers.organs }"
         :aria-pressed="layers.organs"
+        :aria-label="organsLabel"
         @click="toggleLayer('organs')"
       >
         <v-icon v-if="toolbarPosition === 'left-rail'" size="18">mdi-heart-pulse</v-icon>
@@ -2260,32 +2262,41 @@ function animate(now: number) {
   lastT = now;
 
   if (controls && camera) {
-    if (camTween) {
-      // Ease the camera and the orbit target together; the target is moved too
-      // so the organ ends up centred rather than sliding off the frame.
-      const k = Math.min(1, (now - camTween.start) / camTween.dur);
-      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      camera.position.lerpVectors(camTween.p0, camTween.p1, e);
-      controls.target.lerpVectors(camTween.t0, camTween.t1, e);
-      controls.autoRotate = false;
-      controls.update();
-      if (k >= 1) camTween = null;
-    } else if (spinTarget !== null) {
-      autoRotate = false;
-      controls.autoRotate = false;
-      const cur = controls.getAzimuthalAngle();
-      const d = shortestAngle(cur, spinTarget);
-      const step = d * Math.min(1, dt * 7);
-      controls.rotateLeft(step);
-      if (Math.abs(d) < 0.01) {
-        controls.rotateLeft(d);
-        spinTarget = null;
+    try {
+      if (camTween) {
+        // Ease the camera and the orbit target together; the target is moved too
+        // so the organ ends up centred rather than sliding off the frame.
+        const k = Math.min(1, (now - camTween.start) / camTween.dur);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        camera.position.lerpVectors(camTween.p0, camTween.p1, e);
+        controls.target.lerpVectors(camTween.t0, camTween.t1, e);
         controls.autoRotate = false;
+        controls.update();
+        if (k >= 1) camTween = null;
+      } else if (spinTarget !== null) {
+        autoRotate = false;
+        controls.autoRotate = false;
+        const cur = controls.getAzimuthalAngle();
+        const d = shortestAngle(cur, spinTarget);
+        const step = d * Math.min(1, dt * 7);
+        controls.rotateLeft(step);
+        if (Math.abs(d) < 0.01) {
+          controls.rotateLeft(d);
+          spinTarget = null;
+          controls.autoRotate = false;
+        }
+        controls.update();
+      } else {
+        controls.autoRotate = autoRotate;
+        controls.update();
       }
-      controls.update();
-    } else {
-      controls.autoRotate = autoRotate;
-      controls.update();
+    } catch (err) {
+      // Three.js controls can throw on mobile WebGL (context loss, GPU limits).
+      // Swallow and keep the loop alive so the body stays interactive.
+      if (import.meta.env.DEV) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn('[HumanBody3D] controls.update failed:', msg);
+      }
     }
   }
 
@@ -2293,7 +2304,15 @@ function animate(now: number) {
   // it when the camera or the selection actually changed.
   if (anchorDirty) {
     anchorDirty = false;
-    syncAnchor();
+    try {
+      syncAnchor();
+    } catch (err) {
+      // Anchor projection can fail transiently on mobile; retry next frame.
+      if (import.meta.env.DEV) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn('[HumanBody3D] syncAnchor failed:', msg);
+      }
+    }
   }
 
   pulse();

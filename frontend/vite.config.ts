@@ -131,5 +131,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: 'src/setupTests.ts',
+    env: {
+      VITE_API_URL: 'http://localhost:9092',
+      APP_ENV: 'test',
+    },
   },
 });

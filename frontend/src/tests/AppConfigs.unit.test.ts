@@ -11,7 +11,7 @@ describe('AppConfigs Unit Tests', () => {
 
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   afterEach(() => {
@@ -32,7 +32,7 @@ describe('AppConfigs Unit Tests', () => {
   it('should not log in production mode (import.meta.env.DEV is false)', async () => {
     // Mock import.meta.env.DEV to be false to simulate production mode
     // The fix ensures console.log is only called when DEV is true
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
     
     // Temporarily override import.meta.env.DEV
     const originalDEV = import.meta.env.DEV;
@@ -55,3 +55,4 @@ describe('AppConfigs Unit Tests', () => {
     expect(url.length).toBeGreaterThan(0);
   });
 });
+

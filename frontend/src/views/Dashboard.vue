@@ -178,6 +178,7 @@
               bg-color="indigo-lighten-4"
               rounded
               height="6"
+              :aria-label="t('Treatment_Completion')"
             />
           </v-card-text>
         </v-card>
@@ -359,6 +360,7 @@
                   bg-color="teal-lighten-4"
                   rounded
                   height="8"
+                  :aria-label="t('Collection_Rate')"
                 />
               </div>
             </template>

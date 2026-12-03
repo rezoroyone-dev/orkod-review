@@ -23,7 +23,7 @@ describe('Treatment Data Integrity & Resolution Integration', () => {
       const userStore = useUserStore();
       userStore.setUser(adminUser);
     }
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should resolve healer names from nested person objects and sickness descriptions', async () => {
@@ -78,3 +78,4 @@ describe('Treatment Data Integrity & Resolution Integration', () => {
     }
   });
 });
+

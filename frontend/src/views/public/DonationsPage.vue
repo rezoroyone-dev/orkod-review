@@ -367,6 +367,12 @@ html[dir='rtl'] .dn-form-title {
   gap: 16px;
 }
 
+.dn-form :deep(.v-label),
+.dn-form :deep(.v-field-label) {
+  color: #000 !important;
+  opacity: 1 !important;
+}
+
 .dn-amount-section {
   display: flex;
   flex-direction: column;

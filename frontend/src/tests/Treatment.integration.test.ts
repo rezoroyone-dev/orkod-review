@@ -19,7 +19,7 @@ describe('Treatment Integration Flow', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should create a treatment plan with multiple healers', async () => {
@@ -48,18 +48,19 @@ describe('Treatment Integration Flow', () => {
 
     console.log('Creating treatment...');
     const config = AuthenticationService.getAxiosConfig(adminUser);
-    const response = await axios.post('http://localhost:9091/api/createTreatment', newTreatment, config);
+    const response = await axios.post('http://localhost:9092/api/createTreatment', newTreatment, config);
     const created = response.data;
 
     expect(created.id).toBeGreaterThan(0);
     expect(created.healers.length).toBeGreaterThanOrEqual(1);
 
     // 3. Verify in list
-    const listResponse = await axios.get(`http://localhost:9091/api/treatmentList/OPEN/${person.id}`, config);
+    const listResponse = await axios.get(`http://localhost:9092/api/treatmentList/OPEN/${person.id}`, config);
     const found = listResponse.data.find((t: any) => t.id === created.id);
     expect(found).toBeDefined();
     
     // 4. Cleanup
-    await axios.delete(`http://localhost:9091/api/deleteTreatment/${created.id}`, config);
+    await axios.delete(`http://localhost:9092/api/deleteTreatment/${created.id}`, config);
   });
 });
+

@@ -12,7 +12,7 @@ function getApiBaseUrl(): string {
   const base =
     (typeof process !== 'undefined' && (process.env.VITE_API_URL || process.env.API_URL || process.env.SERVER_URL)) ||
     (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) ||
-    'http://localhost:9091';
+    'http://localhost:9092';
   // If SERVER_URL points to /api, trim it; if base has no /api, callers append /api paths.
   const trimmed = String(base).replace(/\/+$/, '');
   if (trimmed.endsWith('/api')) {
@@ -78,3 +78,4 @@ describe('Patient Management Integration', () => {
     expect(deleteResponse.status).toBe(200);
   });
 });
+

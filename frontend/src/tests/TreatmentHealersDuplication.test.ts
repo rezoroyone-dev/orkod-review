@@ -17,7 +17,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getAdminUser } from './testAuth';
 
 // Using the Docker backend URL
-const BASE_URL = 'http://localhost:9091/api';
+const BASE_URL = 'http://localhost:9092/api';
 
 describe('Treatment Healers Duplication Issue', () => {
   let adminUser: SuperUser;
@@ -32,7 +32,7 @@ describe('Treatment Healers Duplication Issue', () => {
       const userStore = useUserStore();
       userStore.setUser(adminUser);
     }
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   // Helper: get a real person ID from the backend
@@ -286,3 +286,4 @@ describe('Treatment Healers Duplication Issue', () => {
     });
   });
 });
+

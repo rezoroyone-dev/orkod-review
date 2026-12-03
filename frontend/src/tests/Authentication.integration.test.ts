@@ -12,7 +12,7 @@ describe('Authentication Integration Flow', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia());
-    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9091';
+    process.env.VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9092';
   });
 
   it('should authenticate admin user and fetch profile', async () => {
@@ -55,3 +55,4 @@ describe('Authentication Integration Flow', () => {
     ).rejects.toThrow();
   });
 });
+

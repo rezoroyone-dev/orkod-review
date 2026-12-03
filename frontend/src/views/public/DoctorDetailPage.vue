@@ -107,6 +107,7 @@
               indeterminate
               color="#2F6848"
               class="dd-loader-sm"
+              :aria-label="t('Doctor_Reviews_Loading')"
             />
             <v-empty-state
               v-else-if="reviews.length === 0"
@@ -222,7 +223,7 @@
     </template>
 
     <v-container v-else-if="loading" class="dd-state">
-      <v-progress-linear indeterminate color="#2F6848" class="dd-loader" />
+      <v-progress-linear indeterminate color="#2F6848" class="dd-loader" :aria-label="t('Doctor_Loading')" />
     </v-container>
 
     <v-container v-else class="dd-state">
