@@ -100,7 +100,8 @@ axios.defaults.adapter = async function(config: any) {
   return new Promise((resolve, reject) => {
     // Use the actual baseURL from config, or fallback to test backend
     // (localhost:9092 in test mode, localhost:9091 otherwise).
-    let baseURL = config.baseURL || (import.meta.env.APP_ENV === 'test' ? 'http://localhost:9092' : 'http://localhost:9091');
+    const appEnv = (import.meta.env as Record<string, string>).APP_ENV || (import.meta.env as Record<string, string>).VITE_APP_ENV || process.env.APP_ENV || process.env.VITE_APP_ENV || '';
+    let baseURL = config.baseURL || (appEnv === 'test' ? 'http://localhost:9092' : 'http://localhost:9091');
     
     // Ensure baseURL always ends with /api for consistency
     if (!baseURL.endsWith('/api')) {

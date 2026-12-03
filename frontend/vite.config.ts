@@ -133,7 +133,7 @@ export default defineConfig({
     setupFiles: 'src/setupTests.ts',
     env: {
       VITE_API_URL: 'http://localhost:9092',
-      APP_ENV: 'test',
+      VITE_APP_ENV: 'test',
     },
   },
 });

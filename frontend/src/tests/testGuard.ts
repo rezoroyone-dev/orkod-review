@@ -90,10 +90,10 @@ async function verifyTestBackendIdentity(): Promise<void> {
  */
 export function installTestDatabaseGuard(): void {
   const appEnv =
-    (typeof process !== 'undefined' && process.env.APP_ENV) ||
+    (typeof process !== 'undefined' && (process.env.APP_ENV || process.env.VITE_APP_ENV)) ||
     (typeof import.meta !== 'undefined' &&
       import.meta.env &&
-      (import.meta.env as Record<string, string>).APP_ENV) ||
+      ((import.meta.env as Record<string, string>).APP_ENV || (import.meta.env as Record<string, string>).VITE_APP_ENV)) ||
     '';
 
   if (appEnv !== 'test') {

@@ -132,7 +132,7 @@ html[dir="ltr"] .v-application {
 .reveal-init.rv-right { --rv-x: 48px; --rv-y: 0px; }
 .reveal-init.rv-zoom { --rv-x: 0px; --rv-y: 0px; --rv-s: 0.95; }
 .reveal-init:not(.reveal-in) {
-  opacity: 0;
+  opacity: 1;
   transform: translate(var(--rv-x), var(--rv-y)) scale(var(--rv-s));
 }
 .reveal-in {
