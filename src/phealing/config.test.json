@@ -1,0 +1,23 @@
+{
+  "AppRoot": "/app",
+  "HTTPS_ENABLED": "false",
+  "HttpPort": "9092",
+  "HttpsPort": "9093",
+  "TLSKeyLocation": "",
+  "TLSCertLocation": "",
+  "DatabaseUser": "postgres",
+  "DatabasePassword": "test_isolated_pass_2026",
+  "DatabaseName": "phealing_test_isolated",
+  "DatabaseHost": "phealing-test-db-isolated",
+  "DatabasePort": "5432",
+  "Debug": "false",
+  "AdminPassword": "test_isolated_admin_pass_2026",
+  "GormLogLevel": "1",
+  "EnableDBMigration": "true",
+  "DBMaxOpenConns": "25",
+  "DBMaxIdleConns": "5",
+  "ZenAgendaURL": "",
+  "ZenAgendaUser": "",
+  "ZenAgendaPassword": "",
+  "JWT_SECRET": "test_isolated_jwt_secret_2026_do_not_use_in_production"
+}

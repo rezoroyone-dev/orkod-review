@@ -119,6 +119,11 @@
 
             <p class="dn-honesty">{{ t('Donations_Payment_Honesty') }}</p>
 
+            <div v-if="isDemonstrationMode" class="dn-demo-banner">
+              <v-icon size="16">mdi-flask-outline</v-icon>
+              <span>{{ t('Donations_Demo_Mode') }}</span>
+            </div>
+
             <p v-if="sent" class="dn-sent">
               <v-icon size="16" color="success">mdi-check-circle</v-icon>
               {{ t('Donations_Form_Sent') }}
@@ -135,7 +140,8 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import DonationService, { DonationFeed } from '@/services/DonationService';
+import DonationService, { DonationFeed, CreateDonationResult } from '@/services/DonationService';
+import { paymentProvider } from '@/services/PaymentProvider';
 import PageHero from '@/components/layout/PageHero.vue';
 
 const { t } = useI18n();
@@ -147,6 +153,7 @@ const sent = ref(false);
 const errorMsg = ref('');
 const feed = ref<DonationFeed>({ enabled: false, donations: [] });
 const amountPresets = [10, 25, 50, 100];
+const isDemonstrationMode = computed(() => paymentProvider.isDemonstrationMode());
 
 const rules = {
   required: (v: string) => !!String(v || '').trim() || t('Validation_Required'),
@@ -184,17 +191,22 @@ async function submit() {
   errorMsg.value = '';
   sent.value = false;
   try {
-    await DonationService.createDonation(
+    const result: CreateDonationResult = await DonationService.createDonationWithPayment(
       form.name.trim(),
       Number(form.amount),
       form.message.trim(),
       form.isPublic
     );
-    form.name = '';
-    form.amount = '';
-    form.message = '';
-    form.isPublic = true;
-    sent.value = true;
+
+    if (result.payment.success) {
+      form.name = '';
+      form.amount = '';
+      form.message = '';
+      form.isPublic = true;
+      sent.value = true;
+    } else {
+      errorMsg.value = result.payment.error || t('Donations_Form_Error');
+    }
   } catch (err: unknown) {
     const data = (err as { response?: { data?: { error?: string } } })?.response?.data;
     errorMsg.value = data?.error || t('Donations_Form_Error');
@@ -523,6 +535,22 @@ html[dir='rtl'] .dn-form-title {
   margin: 12px 0 0;
   font-size: 0.875rem;
   color: var(--color-error);
+}
+
+.dn-demo-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-info) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-info) 30%, transparent);
+  color: var(--color-info);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 @media (max-width: 899px) {

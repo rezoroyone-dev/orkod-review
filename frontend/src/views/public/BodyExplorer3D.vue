@@ -28,8 +28,8 @@
     <!-- ── Studio ───────────────────────────────────────────────────────── -->
     <div class="bx-studio" :class="{ 'bx-studio--rtl': textDirection === 'rtl' }">
       <!-- Left: anatomy navigator -->
-      <nav class="bx-selector" :dir="textDirection" :aria-label="t('Body_3D_Organs')">
-        <p class="bx-selector-label">{{ t('Body_3D_Organs') }}</p>
+      <nav class="bx-selector" :dir="textDirection" :aria-label="t('Body_3D_Regions')">
+        <p class="bx-selector-label">{{ t('Body_3D_Regions') }}</p>
 
         <ul class="bx-selector-list">
           <!-- Full body reset row, always first -->
@@ -47,6 +47,10 @@
             </button>
           </li>
 
+          <!-- Internal Organs group -->
+          <li class="bx-selector-group">
+            <span class="bx-selector-group-label">{{ t('Body_3D_Internal_Organs') }}</span>
+          </li>
           <li v-for="(o, i) in organs" :key="'sel-' + o.id">
             <button
               type="button"
@@ -64,7 +68,50 @@
             </button>
           </li>
 
+          <!-- External Body Regions (Front) group -->
+          <li class="bx-selector-group">
+            <span class="bx-selector-group-label">{{ t('Body_3D_Front_Regions') }}</span>
+          </li>
+          <li v-for="(r, _i) in frontRegions" :key="'sel-front-' + r.id">
+            <button
+              type="button"
+              class="bx-selector-item bx-selector-item--area"
+              :class="{ active: active === r.id }"
+              :style="{ '--organ': r.color }"
+              :aria-pressed="active === r.id"
+              @click="onSelect(active === r.id ? null : r.id)"
+            >
+              <span class="bx-selector-idx" aria-hidden="true">
+                <span class="bx-selector-dot"></span>
+              </span>
+              <span class="bx-selector-name">{{ t(r.titleKey) }}</span>
+            </button>
+          </li>
+
+          <!-- External Body Regions (Back) group -->
+          <li class="bx-selector-group">
+            <span class="bx-selector-group-label">{{ t('Body_3D_Back_Regions') }}</span>
+          </li>
+          <li v-for="(r, _i) in backRegions" :key="'sel-back-' + r.id">
+            <button
+              type="button"
+              class="bx-selector-item bx-selector-item--area"
+              :class="{ active: active === r.id }"
+              :style="{ '--organ': r.color }"
+              :aria-pressed="active === r.id"
+              @click="onSelect(active === r.id ? null : r.id)"
+            >
+              <span class="bx-selector-idx" aria-hidden="true">
+                <span class="bx-selector-dot"></span>
+              </span>
+              <span class="bx-selector-name">{{ t(r.titleKey) }}</span>
+            </button>
+          </li>
+
           <!-- Hand regions: selectable anatomical areas, distinct from organs -->
+          <li class="bx-selector-group">
+            <span class="bx-selector-group-label">{{ t('Body_3D_Hands') }}</span>
+          </li>
           <li v-for="(h) in handRegions" :key="'sel-hand-' + h.id">
             <button
               type="button"
@@ -170,9 +217,11 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import HumanBody3D from '@/components/body/HumanBody3D.vue';
-import { ANATOMY_ORGANS, HAND_IDS, isOrgan, REGION_COLORS, type AnatomyOrgan } from '@/data/anatomy';
+import { ANATOMY_ORGANS, HAND_IDS, AREA_IDS, isOrgan, REGION_COLORS, type AnatomyOrgan } from '@/data/anatomy';
 import {
   BODY_REGIONS,
+  BACK_BODY_REGIONS,
+  FRONT_BODY_REGIONS,
   regionById,
   regionSymptomSlug,
 } from '@/data/body-regions';
@@ -231,6 +280,30 @@ const allRegions = BODY_REGIONS.map((r) => ({
   descKey: r.descKey,
 }));
 
+/** Front external body regions (from anchors) - excludes internal organs and hands. */
+const frontRegions = computed(() =>
+  FRONT_BODY_REGIONS.filter(
+    (r) => !isOrgan(r.id) && !HAND_IDS.has(r.id)
+  ).map((r) => ({
+    id: r.id,
+    titleKey: r.titleKey,
+    descKey: r.descKey,
+    color: `#${REGION_COLORS[r.id]?.toString(16).padStart(6, '0') ?? 'b8c4b8'}`,
+  }))
+);
+
+/** Back external body regions (from anchors) - excludes internal organs and hands. */
+const backRegions = computed(() =>
+  BACK_BODY_REGIONS.filter(
+    (r) => !isOrgan(r.id) && !HAND_IDS.has(r.id)
+  ).map((r) => ({
+    id: r.id,
+    titleKey: r.titleKey,
+    descKey: r.descKey,
+    color: `#${REGION_COLORS[r.id]?.toString(16).padStart(6, '0') ?? 'b8c4b8'}`,
+  }))
+);
+
 const activeRegion = computed(() =>
   active.value ? allRegions.find((r) => r.id === active.value) ?? null : null
 );
@@ -259,7 +332,8 @@ function onSelect(id: string | null) {
 }
 
 function onAnchor(payload: { id: string; x: number; y: number } | null) {
-  callout.value = payload && (isOrgan(payload.id) || HAND_IDS.has(payload.id)) ? payload : null;
+  const isArea = AREA_IDS.has(payload?.id ?? '');
+  callout.value = payload && (isOrgan(payload.id) || HAND_IDS.has(payload.id) || isArea) ? payload : null;
 }
 
 function openRegion(id: string) {
@@ -280,7 +354,9 @@ function onKeydown(e: KeyboardEvent) {
 
 onMounted(() => {
   const organ = route.query.organ;
+  const area = route.query.area;
   if (typeof organ === 'string' && isOrgan(organ)) active.value = organ;
+  else if (typeof area === 'string' && AREA_IDS.has(area)) active.value = area;
   window.addEventListener('keydown', onKeydown);
 });
 
@@ -647,6 +723,49 @@ html[dir='rtl'] .bx-selector-label {
   height: 10px;
   border-radius: 2px;
   background: var(--organ, #b8c4b8);
+}
+
+/* Group labels in the selector */
+.bx-selector-group {
+  margin: 16px 0 4px;
+  padding: 0 14px;
+}
+
+.bx-selector-group-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  text-align: start;
+}
+
+html[dir='rtl'] .bx-selector-group-label {
+  letter-spacing: normal;
+}
+
+/* External body-area selector items: distinct from organs and hands */
+.bx-selector-item--area {
+  padding-inline: 12px;
+  min-height: 42px;
+}
+
+.bx-selector-item--area .bx-selector-idx {
+  width: 18px;
+  height: 18px;
+}
+
+.bx-selector-item--area .bx-selector-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--organ);
+  box-shadow: 0 0 0 3px rgba(216, 226, 216, 0.06);
+}
+
+.bx-selector-item--area .bx-selector-num {
+  display: none;
 }
 
 /* ── Center: anatomy stage ───────────────────────────────────────────── */

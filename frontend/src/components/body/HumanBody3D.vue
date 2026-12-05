@@ -88,7 +88,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-import { REGION_COLORS, isOrgan } from '@/data/anatomy';
+import { REGION_COLORS, isOrgan, AREA_IDS, HAND_IDS, ORGAN_IDS } from '@/data/anatomy';
 
 /**
  * Anatomical 3D body viewer.
@@ -395,16 +395,7 @@ const FOCUS_TARGET_BLEND_Y = FOCUS_TARGET_BLEND * 0.35;
 
 // Body-area landmarks whose anchor point is baked into the manifest. Organs
 // anchor to their own geometry instead.
-const AREA_IDS = new Set([
-  'head', 'eyes', 'neck', 'shoulders', 'chest', 'abdomen', 'pelvis', 'arms',
-  'back', 'lowerback', 'thigh', 'knees', 'legs', 'ankle', 'feet',
-]);
-const ORGAN_IDS = new Set([
-  'heart', 'lungs', 'liver', 'stomach', 'kidneys', 'brain', 'intestines',
-]);
-
-/** Selectable body-area landmarks — distinct from the seven organs. */
-const HAND_IDS = new Set(['leftHand', 'rightHand']);
+// AREA_IDS, ORGAN_IDS, HAND_IDS are imported from @/data/anatomy
 
 interface OrganRec {
   id: string;

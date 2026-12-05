@@ -221,6 +221,10 @@
             </div>
             <p class="sb-pay-note">{{ t('Booking_Pay_Note') }}</p>
             <p class="sb-pay-demo">{{ t('Booking_Pay_Demo') }}</p>
+            <div v-if="isDemonstrationMode" class="sb-demo-banner">
+              <v-icon size="14">mdi-flask-outline</v-icon>
+              <span>{{ t('Booking_Pay_Demo') }}</span>
+            </div>
           </div>
 
           <div class="sb-actions">
@@ -301,7 +305,9 @@ import { useFamilyStore } from '@/stores/family';
 import SpecialtyService, {
   PublicSlot,
   PublicSpecialty,
+  SpecialtyBookingWithPaymentResult,
 } from '@/services/SpecialtyService';
+import { paymentProvider } from '@/services/PaymentProvider';
 
 const route = useRoute();
 const router = useRouter();
@@ -337,6 +343,7 @@ const errorMsg = ref('');
 const confirmed = ref<{ id: number; healerName: string; when: string; status: string } | null>(null);
 const sessionPrice = ref(0);
 const sessionPriceToFixed = computed(() => Number(sessionPrice.value).toFixed(2));
+const isDemonstrationMode = computed(() => paymentProvider.isDemonstrationMode());
 
 const form = ref({
   firstName: route.query.for ? prefillName(String(route.query.for)) : '',
@@ -465,28 +472,36 @@ async function submit() {
   errorMsg.value = '';
   try {
     const slot = picked.value;
-    const result = await SpecialtyService.bookSpecialty({
-      specialty: slug.value,
-      title: topicTitle.value,
-      start: slot.start,
-      end: slot.end,
-      attendees: [
-        {
-          firstName: form.value.firstName.trim(),
-          lastName: form.value.lastName.trim(),
-          email: form.value.email.trim(),
-          phone: form.value.phone.trim(),
-        },
-      ],
-      consent: form.value.consent,
-    });
-    confirmed.value = {
-      id: result.booking.id,
-      healerName: result.healer?.name || '—',
-      when: `${dateLabel.value} · ${timeLabel(slot.start)}`,
-      status: result.booking.status,
-    };
-    slots.value = slots.value.filter((s) => s.start !== slot.start);
+    const result: SpecialtyBookingWithPaymentResult = await SpecialtyService.bookSpecialtyWithPayment(
+      {
+        specialty: slug.value,
+        title: topicTitle.value,
+        start: slot.start,
+        end: slot.end,
+        attendees: [
+          {
+            firstName: form.value.firstName.trim(),
+            lastName: form.value.lastName.trim(),
+            email: form.value.email.trim(),
+            phone: form.value.phone.trim(),
+          },
+        ],
+        consent: form.value.consent,
+      },
+      sessionPrice.value
+    );
+
+    if (result.payment.success) {
+      confirmed.value = {
+        id: result.booking.booking.id,
+        healerName: result.booking.healer?.name || '—',
+        when: `${dateLabel.value} · ${timeLabel(slot.start)}`,
+        status: result.booking.booking.status,
+      };
+      slots.value = slots.value.filter((s) => s.start !== slot.start);
+    } else {
+      errorMsg.value = result.payment.error || t('Booking_Err_Generic');
+    }
   } catch (err: unknown) {
     const data = (err as { response?: { data?: { error?: string } } })?.response?.data;
     errorMsg.value = data?.error || t('Booking_Err_Generic');
@@ -914,6 +929,22 @@ html[dir='rtl'] .sb-card-title {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-primary-darken);
+}
+
+.sb-demo-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-info) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-info) 30%, transparent);
+  color: var(--color-info);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .sb-actions {

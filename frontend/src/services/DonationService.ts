@@ -1,6 +1,7 @@
 import AppConfigs from "@/AppConfigs";
 import apiClient from "@/plugins/axios";
 import axios from "axios";
+import { paymentProvider, PaymentResult } from "@/services/PaymentProvider";
 
 export interface Donation {
   id?: number;
@@ -15,6 +16,11 @@ export interface Donation {
 export interface DonationFeed {
   enabled: boolean;
   donations: Donation[];
+}
+
+export interface CreateDonationResult {
+  donation: Donation;
+  payment: PaymentResult;
 }
 
 export default class DonationService {
@@ -36,6 +42,42 @@ export default class DonationService {
       { name, amount, message, isPublic }
     );
     return response.data;
+  }
+
+  public static async createDonationWithPayment(
+    name: string,
+    amount: number,
+    message: string,
+    isPublic = false
+  ): Promise<CreateDonationResult> {
+    const paymentIntent = await paymentProvider.createPaymentIntent(
+      Math.round(amount * 100),
+      'USD',
+      { type: 'donation', name, message, isPublic: String(isPublic) }
+    );
+
+    const paymentResult = await paymentProvider.confirmPayment(paymentIntent.id);
+
+    let donation: Donation;
+    if (paymentResult.success) {
+      const response = await axios.post(
+        AppConfigs.getServerURL() + "/public/donations",
+        { name, amount, message, isPublic, paymentIntentId: paymentIntent.id }
+      );
+      donation = response.data;
+    } else {
+      donation = {
+        id: -1,
+        name,
+        amount,
+        message,
+        isPublic,
+        isApproved: false,
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    return { donation, payment: paymentResult };
   }
 
   public static async adminListDonations(): Promise<DonationFeed> {

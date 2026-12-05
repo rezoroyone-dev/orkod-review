@@ -82,6 +82,11 @@
               <v-icon end>mdi-arrow-right</v-icon>
             </v-btn>
           </div>
+
+          <div v-if="isDemonstrationMode" class="bk-demo-banner">
+            <v-icon size="15">mdi-flask-outline</v-icon>
+            <span>{{ t('Book_Demo_Mode') }}</span>
+          </div>
         </div>
       </div>
     </section>
@@ -92,8 +97,10 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHero from '@/components/layout/PageHero.vue';
+import { paymentProvider } from '@/services/PaymentProvider';
 
 const { t } = useI18n();
+const isDemonstrationMode = computed(() => paymentProvider.isDemonstrationMode());
 
 // Desktop crop avoids the bottom-right generic book stack in the source image;
 // mobile crop preserved. Real Orkod Book cover remains the only product.
@@ -636,5 +643,21 @@ html[dir="ltr"] .bk-info-title {
   .shop-aurora {
     animation: none;
   }
+}
+
+.bk-demo-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-info) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-info) 30%, transparent);
+  color: var(--color-info);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 </style>

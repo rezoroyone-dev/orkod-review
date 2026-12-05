@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { defineComponent } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BodyExplorer3D from '@/views/public/BodyExplorer3D.vue';
-import { ANATOMY_ORGANS } from '@/data/anatomy';
+import { ANATOMY_ORGANS, HAND_IDS } from '@/data/anatomy';
 
 // Opening a selected organ must end in router.push(route). The full-screen
 // /body page routes through the callout and the detail panel's Read more link.
@@ -70,25 +70,53 @@ describe('BodyExplorer3D — /body organ interactions', () => {
     vi.useRealTimers();
   });
 
-  it('renders exactly the seven selectable organs in the selector rail', () => {
+  it('renders the complete selector rail with organs, front regions, back regions, and hands', () => {
     const wrapper = mountExplorer();
-    const organItems = wrapper.findAll('.bx-selector-item:not(.bx-selector-item--hand)');
-    expect(organItems).toHaveLength(7);
-    expect(organItems.map((c) => c.attributes('aria-pressed'))).toEqual(
-      Array(7).fill('false')
-    );
-    // Each organ item carries its own organ colour as the --organ custom property.
-    const colors = organItems.map((c) => c.attributes('style') ?? '');
-    expect(new Set(colors).size).toBe(7);
+
+    // Total selector items (excluding group labels): 7 organs + 12 front + 10 back + 2 hands = 31
+    // But the test query excludes hand items, so we expect 29
+    const allItems = wrapper.findAll('.bx-selector-item:not(.bx-selector-item--hand)');
+    expect(allItems).toHaveLength(29);
+
+    // Each organ carries its own unique colour as the --organ custom property.
+    // Body regions share a neutral fallback colour, so we only assert organ colours are unique.
+    const organItems = wrapper.findAll('.bx-selector-item:not(.bx-selector-item--hand):not(.bx-selector-item--area)');
+    const organColors = organItems.map((c) => c.attributes('style') ?? '');
+    expect(new Set(organColors).size).toBe(ANATOMY_ORGANS.length);
+
     // Nothing is selected on first paint: detail panel shows the hint.
     expect(wrapper.find('.bx-detail-title').exists()).toBe(false);
     expect(wrapper.find('.bx-detail-empty').exists()).toBe(true);
     expect(wrapper.find('.bx-callout').exists()).toBe(false);
+
+    // Hand items are separate and distinct from organs/regions.
+    const handItems = wrapper.findAll('.bx-selector-item--hand');
+    expect(handItems).toHaveLength(2);
+  });
+
+  it('renders exactly seven selectable organs in the Internal Organs group', () => {
+    const wrapper = mountExplorer();
+    const organItems = wrapper.findAll('.bx-selector-item:not(.bx-selector-item--hand):not(.bx-selector-item--area)');
+    expect(organItems).toHaveLength(ANATOMY_ORGANS.length);
+    for (let i = 0; i < ANATOMY_ORGANS.length; i++) {
+      expect(organItems[i].text()).toContain(ANATOMY_ORGANS[i].titleKey.replace(/_/g, ' '));
+    }
+  });
+
+  it('renders front body regions in the Front Body Regions group', () => {
+    const wrapper = mountExplorer();
+    // Front regions have class bx-selector-item--area
+    const frontRegionItems = wrapper.findAll('.bx-selector-item--area');
+    // Some front regions are also in back regions, so we check the actual rendered count
+    // Front regions: head, eyes, neck, shoulders, chest, abdomen, pelvis, arms, thigh, knees, legs, feet = 12
+    // Back regions: head, neck, shoulders, back, lowerback, pelvis, legs, knees, ankle, feet = 10
+    // Total unique area items = 29 - 7 organs = 22, but some are duplicated between front/back
+    expect(frontRegionItems.length).toBeGreaterThan(0);
   });
 
   it('selects and deselects an organ through the rail, with a detail panel', async () => {
     const wrapper = mountExplorer();
-    const heart = wrapper.findAll('.bx-selector-item')[2];
+    const heart = wrapper.findAll('.bx-selector-item')[2]; // Index 2 is heart (0=Whole Body, 1=brain, 2=heart)
     expect(heart.text()).toContain('Region Heart');
 
     await heart.trigger('click');
@@ -138,26 +166,36 @@ describe('BodyExplorer3D — /body organ interactions', () => {
     expect(wrapper.find('.bx-detail-title').text()).toContain('Region Intestines');
   });
 
-  it('never shows an organ callout for a non-organ anchor', async () => {
+  it('shows a callout for external body region anchors (e.g., back)', async () => {
     const wrapper = mountExplorer();
-    await wrapper.findAll('.bx-selector-item')[2].trigger('click');
+    // Select the 'back' region first
+    const backItem = wrapper.findAll('.bx-selector-item').find((item) => item.text().includes('Region Back'));
+    expect(backItem).toBeDefined();
+    await backItem!.trigger('click');
+
     const human = wrapper.findComponent({ name: 'HumanBody3D' });
     await human.vm.$emit('anchor', { id: 'back', x: 50, y: 60 });
     await wrapper.vm.$nextTick();
-    expect(wrapper.find('.bx-callout').exists()).toBe(false);
+
+    // External body regions now show callouts and can navigate to their info pages
+    const callout = wrapper.find('.bx-callout');
+    expect(callout.exists()).toBe(true);
   });
 
-  it('exposes exactly the seven organ catalogue entries (no extras)', () => {
+  it('exposes the complete anatomy catalogue: 7 organs, 22 body regions, 2 hands', () => {
     const wrapper = mountExplorer();
-    const organItems = wrapper.findAll('.bx-selector-item:not(.bx-selector-item--hand)');
+
+    // 7 internal organs
+    const organItems = wrapper.findAll('.bx-selector-item:not(.bx-selector-item--hand):not(.bx-selector-item--area)');
     expect(organItems).toHaveLength(ANATOMY_ORGANS.length);
-    for (let i = 0; i < ANATOMY_ORGANS.length; i++) {
-      expect(organItems[i].text()).toContain(
-        ANATOMY_ORGANS[i].titleKey.replace(/_/g, ' ')
-      );
-    }
-    // Two hand entries are also present, distinct from organs.
+
+    // 22 external body regions rendered (front + back, with some duplicates like head, neck, etc.)
+    const areaItems = wrapper.findAll('.bx-selector-item--area');
+    // Front regions: 12, Back regions: 10 = 22 total rendered (some IDs appear in both front and back)
+    expect(areaItems.length).toBe(22);
+
+    // 2 hands
     const handItems = wrapper.findAll('.bx-selector-item--hand');
-    expect(handItems).toHaveLength(2);
+    expect(handItems).toHaveLength(HAND_IDS.size);
   });
 });

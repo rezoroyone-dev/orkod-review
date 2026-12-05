@@ -1,0 +1,5497 @@
+{
+  "total": 360,
+  "routes": [
+    {
+      "path": "/home",
+      "name": "Home",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Home_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Home_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Home_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Home_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Home_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Home_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Home_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Home_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Home_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Home_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Home_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Home_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Home_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Home_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Home_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Home_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Home_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Home_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Home_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Home_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Home_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Home_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Home_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Home_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/body",
+      "name": "BodyExplorer",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BodyExplorer_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BodyExplorer_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BodyExplorer_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BodyExplorer_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BodyExplorer_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BodyExplorer_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BodyExplorer_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BodyExplorer_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BodyExplorer_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BodyExplorer_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BodyExplorer_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BodyExplorer_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BodyExplorer_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BodyExplorer_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BodyExplorer_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BodyExplorer_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BodyExplorer_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BodyExplorer_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BodyExplorer_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BodyExplorer_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BodyExplorer_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BodyExplorer_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BodyExplorer_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BodyExplorer_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/conditions",
+      "name": "Conditions",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Conditions_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Conditions_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Conditions_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Conditions_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Conditions_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Conditions_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Conditions_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Conditions_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Conditions_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Conditions_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Conditions_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Conditions_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Conditions_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Conditions_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Conditions_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Conditions_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Conditions_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Conditions_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Conditions_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Conditions_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Conditions_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Conditions_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Conditions_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Conditions_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/symptoms",
+      "name": "Symptoms",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Symptoms_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Symptoms_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Symptoms_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Symptoms_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Symptoms_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Symptoms_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Symptoms_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Symptoms_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Symptoms_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Symptoms_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Symptoms_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Symptoms_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Symptoms_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Symptoms_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Symptoms_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Symptoms_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Symptoms_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Symptoms_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Symptoms_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Symptoms_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Symptoms_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Symptoms_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Symptoms_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Symptoms_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/doctors",
+      "name": "Doctors",
+      "screenshots": [
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Doctors_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Doctors_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Doctors_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Doctors_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Doctors_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Doctors_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Doctors_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Doctors_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Doctors_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Doctors_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Doctors_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Doctors_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Doctors_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Doctors_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Doctors_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Doctors_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Doctors_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Doctors_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Doctors_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Doctors_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Doctors_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Doctors_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Doctors_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Doctors_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/practitioners",
+      "name": "Practitioners",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Practitioners_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Practitioners_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Practitioners_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Practitioners_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Practitioners_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Practitioners_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Practitioners_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Practitioners_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Practitioners_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Practitioners_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Practitioners_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Practitioners_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Practitioners_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Practitioners_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Practitioners_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Practitioners_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Practitioners_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Practitioners_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Practitioners_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Practitioners_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Practitioners_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Practitioners_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Practitioners_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Practitioners_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/academy",
+      "name": "Academy",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Academy_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Academy_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Academy_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Academy_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Academy_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Academy_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Academy_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Academy_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Academy_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Academy_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Academy_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Academy_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Academy_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Academy_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Academy_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Academy_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Academy_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Academy_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Academy_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Academy_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Academy_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Academy_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Academy_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Academy_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/community",
+      "name": "Community",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Community_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Community_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Community_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Community_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Community_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Community_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Community_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Community_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Community_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Community_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Community_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Community_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Community_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Community_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Community_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Community_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Community_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Community_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Community_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Community_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Community_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Community_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Community_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Community_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/consultations",
+      "name": "Consultations",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Consultations_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Consultations_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Consultations_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Consultations_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Consultations_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Consultations_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Consultations_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Consultations_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Consultations_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Consultations_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Consultations_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Consultations_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Consultations_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Consultations_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Consultations_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Consultations_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Consultations_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Consultations_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Consultations_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Consultations_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Consultations_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Consultations_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Consultations_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Consultations_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/assistant",
+      "name": "Assistant",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Assistant_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Assistant_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Assistant_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Assistant_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Assistant_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Assistant_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Assistant_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Assistant_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Assistant_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Assistant_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Assistant_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Assistant_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Assistant_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Assistant_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Assistant_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Assistant_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Assistant_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Assistant_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Assistant_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Assistant_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Assistant_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Assistant_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Assistant_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Assistant_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/donations",
+      "name": "Donations",
+      "screenshots": [
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Donations_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Donations_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Donations_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Donations_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Donations_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Donations_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Donations_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Donations_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Donations_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Donations_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Donations_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Donations_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Donations_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Donations_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Donations_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Donations_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Donations_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Donations_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Donations_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Donations_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Donations_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Donations_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Donations_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Donations_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/family",
+      "name": "Family",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Family_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Family_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Family_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Family_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Family_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Family_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Family_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Family_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Family_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Family_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Family_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Family_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Family_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Family_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Family_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Family_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Family_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Family_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Family_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Family_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Family_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Family_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Family_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Family_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/book",
+      "name": "BookShop",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BookShop_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BookShop_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BookShop_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BookShop_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BookShop_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BookShop_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BookShop_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BookShop_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BookShop_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BookShop_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BookShop_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BookShop_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BookShop_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BookShop_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BookShop_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BookShop_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BookShop_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BookShop_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "BookShop_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "BookShop_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "BookShop_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "BookShop_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "BookShop_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "BookShop_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/contact",
+      "name": "Contact",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Contact_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Contact_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Contact_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Contact_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Contact_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Contact_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Contact_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Contact_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Contact_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Contact_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Contact_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Contact_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Contact_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Contact_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Contact_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Contact_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Contact_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Contact_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Contact_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Contact_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Contact_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Contact_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Contact_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Contact_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "/login",
+      "name": "Login",
+      "screenshots": [
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Login_en_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Login_en_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Login_en_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Login_en_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Login_en_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "en",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Login_en_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Login_fr_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Login_fr_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Login_fr_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Login_fr_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Login_fr_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "fr",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Login_fr_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Login_ar_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Login_ar_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Login_ar_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Login_ar_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Login_ar_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "ar",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Login_ar_purple_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "desktop",
+          "file": "Login_id_light_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "light",
+          "viewport": "mobile",
+          "file": "Login_id_light_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "desktop",
+          "file": "Login_id_dark_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "dark",
+          "viewport": "mobile",
+          "file": "Login_id_dark_mobile.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "desktop",
+          "file": "Login_id_purple_desktop.png",
+          "errors": []
+        },
+        {
+          "locale": "id",
+          "theme": "purple",
+          "viewport": "mobile",
+          "file": "Login_id_purple_mobile.png",
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "route": "/home",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Home_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Home_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BodyExplorer_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BodyExplorer_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Conditions_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Conditions_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Symptoms_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Symptoms_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Doctors_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Practitioners_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Practitioners_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Academy_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Academy_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Community_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Community_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Consultations_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Consultations_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Assistant_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Assistant_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Donations_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Family_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Family_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BookShop_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BookShop_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Contact_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Contact_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Login_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Login_en_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Home_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Home_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BodyExplorer_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BodyExplorer_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Conditions_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Conditions_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Symptoms_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Symptoms_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Doctors_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Doctors_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Practitioners_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Practitioners_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Academy_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Academy_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Community_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Community_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Consultations_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Consultations_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Assistant_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Assistant_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Donations_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Donations_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Family_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Family_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BookShop_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BookShop_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Contact_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Contact_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Login_en_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "en",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Login_en_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Home_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Home_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BodyExplorer_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BodyExplorer_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Conditions_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Conditions_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Symptoms_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Symptoms_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Doctors_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Doctors_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Practitioners_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Practitioners_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Academy_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Academy_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Community_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Community_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Consultations_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Consultations_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Assistant_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Assistant_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Donations_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Donations_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Family_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Family_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BookShop_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BookShop_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Contact_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Contact_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Login_en_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "en",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Login_en_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Home_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Home_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BodyExplorer_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BodyExplorer_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Conditions_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Conditions_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Symptoms_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Symptoms_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Doctors_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Doctors_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Practitioners_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Practitioners_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Academy_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Academy_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Community_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Community_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Consultations_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Consultations_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Assistant_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Assistant_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Donations_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Donations_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Family_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Family_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BookShop_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BookShop_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Contact_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Contact_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Login_fr_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "fr",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Login_fr_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Home_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Home_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BodyExplorer_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BodyExplorer_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Conditions_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Conditions_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Symptoms_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Symptoms_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Doctors_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Doctors_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Practitioners_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Practitioners_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Academy_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Academy_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Community_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Community_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Consultations_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Consultations_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Assistant_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Assistant_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Donations_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Donations_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Family_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Family_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BookShop_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BookShop_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Contact_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Contact_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Login_fr_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "fr",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Login_fr_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Home_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Home_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BodyExplorer_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BodyExplorer_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Conditions_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Conditions_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Symptoms_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Symptoms_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Doctors_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Doctors_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Practitioners_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Practitioners_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Academy_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Academy_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Community_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Community_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Consultations_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Consultations_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Assistant_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Assistant_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Donations_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Donations_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Family_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Family_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BookShop_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BookShop_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Contact_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Contact_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Login_fr_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "fr",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Login_fr_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Home_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Home_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BodyExplorer_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BodyExplorer_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Conditions_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Conditions_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Symptoms_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Symptoms_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Doctors_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Doctors_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Practitioners_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Practitioners_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Academy_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Academy_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Community_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Community_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Consultations_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Consultations_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Assistant_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Assistant_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Donations_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Donations_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Family_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Family_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BookShop_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BookShop_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Contact_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Contact_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Login_ar_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ar",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Login_ar_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Home_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Home_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BodyExplorer_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BodyExplorer_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Conditions_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Conditions_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Symptoms_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Symptoms_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Doctors_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Doctors_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Practitioners_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Practitioners_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Academy_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Academy_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Community_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Community_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Consultations_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Consultations_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Assistant_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Assistant_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Donations_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Donations_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Family_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Family_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BookShop_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BookShop_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Contact_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Contact_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Login_ar_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ar",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Login_ar_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Home_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Home_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BodyExplorer_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BodyExplorer_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Conditions_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Conditions_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Symptoms_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Symptoms_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Doctors_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Doctors_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Practitioners_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Practitioners_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Academy_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Academy_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Community_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Community_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Consultations_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Consultations_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Assistant_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Assistant_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Donations_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Donations_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Family_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Family_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BookShop_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BookShop_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Contact_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Contact_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Login_ar_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ar",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Login_ar_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Home_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Home_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BodyExplorer_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BodyExplorer_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Conditions_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Conditions_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Symptoms_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Symptoms_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Doctors_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Doctors_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Practitioners_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Practitioners_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Academy_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Academy_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Community_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Community_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Consultations_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Consultations_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Assistant_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Assistant_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Donations_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Donations_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Family_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Family_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "BookShop_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "BookShop_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Contact_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Contact_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Login_id_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "id",
+      "theme": "light",
+      "viewport": "mobile",
+      "file": "Login_id_light_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Home_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Home_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BodyExplorer_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BodyExplorer_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Conditions_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Conditions_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Symptoms_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Symptoms_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Doctors_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Doctors_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Practitioners_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Practitioners_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Academy_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Academy_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Community_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Community_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Consultations_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Consultations_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Assistant_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Assistant_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Donations_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Donations_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Family_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Family_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "BookShop_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "BookShop_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Contact_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Contact_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "desktop",
+      "file": "Login_id_dark_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "id",
+      "theme": "dark",
+      "viewport": "mobile",
+      "file": "Login_id_dark_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Home_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/home",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Home_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BodyExplorer_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/body",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BodyExplorer_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Conditions_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/conditions",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Conditions_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Symptoms_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/symptoms",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Symptoms_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Doctors_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Doctors_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Practitioners_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/practitioners",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Practitioners_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Academy_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/academy",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Academy_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Community_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/community",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Community_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Consultations_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/consultations",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Consultations_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Assistant_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/assistant",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Assistant_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Donations_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Donations_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Family_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/family",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Family_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "BookShop_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/book",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "BookShop_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Contact_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Contact_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "desktop",
+      "file": "Login_id_purple_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "id",
+      "theme": "purple",
+      "viewport": "mobile",
+      "file": "Login_id_purple_mobile.png",
+      "errors": []
+    },
+    {
+      "route": "/doctors",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Doctors_en_light_desktop.png",
+      "errors": []
+    },
+    {
+      "route": "/donations",
+      "locale": "en",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "Donations_en_light_desktop.png",
+      "errors": []
+    }
+  ]
+}

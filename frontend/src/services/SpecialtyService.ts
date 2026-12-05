@@ -1,6 +1,7 @@
 import AppConfigs from "@/AppConfigs";
 import apiClient from "@/plugins/axios";
 import axios from "axios";
+import { paymentProvider, PaymentResult } from "@/services/PaymentProvider";
 
 export interface PublicSpecialty {
   specialty: string;
@@ -48,6 +49,11 @@ export interface SpecialtyBookingPayload {
     phone: string;
   }[];
   consent: boolean;
+}
+
+export interface SpecialtyBookingWithPaymentResult {
+  booking: SpecialtyBookingResult;
+  payment: PaymentResult;
 }
 
 export interface PublicConfig {
@@ -99,5 +105,41 @@ export default class SpecialtyService {
       payload
     );
     return response.data;
+  }
+
+  public static async bookSpecialtyWithPayment(
+    payload: SpecialtyBookingPayload,
+    amount: number
+  ): Promise<SpecialtyBookingWithPaymentResult> {
+    const paymentIntent = await paymentProvider.createPaymentIntent(
+      Math.round(amount * 100),
+      'USD',
+      { type: 'booking', specialty: payload.specialty, title: payload.title }
+    );
+
+    const paymentResult = await paymentProvider.confirmPayment(paymentIntent.id);
+
+    let bookingResult: SpecialtyBookingResult;
+    if (paymentResult.success) {
+      const response = await axios.post(
+        AppConfigs.getServerURL() + "/public/bookSpecialty",
+        { ...payload, paymentIntentId: paymentIntent.id }
+      );
+      bookingResult = response.data;
+    } else {
+      bookingResult = {
+        booking: {
+          id: -1,
+          title: payload.title,
+          startDate: payload.start,
+          endDate: payload.end,
+          status: 'payment_failed',
+        },
+        healer: null,
+        specialty: payload.specialty,
+      };
+    }
+
+    return { booking: bookingResult, payment: paymentResult };
   }
 }

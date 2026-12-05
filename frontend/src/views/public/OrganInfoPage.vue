@@ -26,6 +26,17 @@
             </router-link>
           </div>
 
+          <!-- Anatomical illustration: visual representation of the selected organ. -->
+          <section v-if="organIllustrationPath" class="org-illustration" v-reveal.up>
+            <div class="org-illustration-frame" :style="{ '--organ-color': regionColor }">
+              <svg viewBox="0 0 120 120" class="org-illustration-svg" aria-hidden="true">
+                <path :d="organIllustrationPath" :fill="regionColor" fill-opacity="0.15" :stroke="regionColor" stroke-width="1.5" />
+                <path :d="organIllustrationPath" :fill="regionColor" fill-opacity="0.08" :stroke="regionColor" stroke-width="0.5" stroke-dasharray="4,3" transform="translate(2, 2)" />
+              </svg>
+              <span class="org-illustration-label">{{ t('Organ_Illustration_Label') }}</span>
+            </div>
+          </section>
+
           <!-- Placeholder for the medical/healing content that has not been
                supplied yet. Deliberately says so rather than inventing copy. -->
           <section class="org-about" v-reveal.up>
@@ -185,6 +196,29 @@ const conditionReference = computed(() =>
   conditionReferenceForAnatomy(activeRegion.value?.id)
 );
 
+/**
+ * Anatomical illustration for each organ (SVG paths).
+ * These are simplified medical illustrations for educational purposes.
+ */
+const organIllustrations: Record<string, string> = {
+  brain: 'M20 60 Q20 30 50 20 Q80 30 80 60 Q80 85 50 95 Q20 85 20 60 Z M50 25 Q50 35 60 40 Q65 45 60 55 Q50 60 40 55 Q35 45 40 40 Q50 35 50 25 Z',
+  heart: 'M50 30 Q70 30 80 55 Q50 95 50 95 Q50 95 20 55 Q30 30 50 30 Z M45 45 Q45 55 50 60 Q55 55 55 45 Q55 40 50 35 Q45 40 45 45 Z',
+  lungs: 'M25 25 Q25 15 45 15 Q65 15 65 25 Q65 45 45 45 Q25 45 25 25 Z M75 25 Q75 15 95 15 Q115 15 115 25 Q115 45 95 45 Q75 45 75 25 Z',
+  liver: 'M20 30 Q20 20 50 15 Q80 20 80 30 Q80 70 50 80 Q20 70 20 30 Z M50 20 Q50 30 65 35 Q50 40 35 35 Q50 30 50 20 Z',
+  stomach: 'M35 30 Q35 20 55 20 Q75 20 75 35 Q75 55 55 65 Q35 65 35 50 Q35 40 50 40 Q35 30 35 30 Z',
+  intestines: 'M40 30 Q40 20 60 20 Q70 20 70 30 Q70 80 60 80 Q40 80 40 70 Q40 60 50 60 Q40 50 40 40 Q40 30 40 30 Z',
+  kidneys: 'M35 40 Q35 35 45 35 Q50 35 50 40 Q50 55 45 55 Q35 55 35 50 Q35 45 35 40 Z M65 40 Q65 35 75 35 Q80 35 80 40 Q80 55 75 55 Q65 55 65 50 Q65 45 65 40 Z',
+};
+
+/**
+ * Get the SVG path for the active organ's illustration.
+ */
+const organIllustrationPath = computed(() => {
+  const id = activeRegion.value?.id;
+  if (!id) return '';
+  return organIllustrations[id] ?? '';
+});
+
 const guides = computed(() => {
   const region = activeRegion.value;
   if (!region) return [];
@@ -301,6 +335,36 @@ html[dir="ltr"] .org-identity-name {
 }
 
 // ── about / placeholder ─────────────────────────────────────────────────────
+.org-illustration {
+  margin-bottom: 40px;
+}
+
+.org-illustration-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 12px 32px -12px rgba(4, 18, 11, 0.10);
+}
+
+.org-illustration-svg {
+  width: 200px;
+  height: 200px;
+  filter: drop-shadow(0 8px 24px color-mix(in srgb, var(--organ-color) 30%, transparent));
+}
+
+.org-illustration-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+}
+
 .org-about {
   margin-bottom: 40px;
 }

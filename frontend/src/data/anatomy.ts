@@ -64,6 +64,12 @@ export const ORGAN_IDS = new Set(ANATOMY_ORGANS.map((o) => o.id));
 /** Selectable body-area hand regions — distinct from the seven organs. */
 export const HAND_IDS = new Set(['leftHand', 'rightHand']);
 
+/** Selectable external body-area regions (from GLB anchors) — distinct from organs and hands. */
+export const AREA_IDS = new Set([
+  'head', 'eyes', 'neck', 'shoulders', 'chest', 'abdomen', 'pelvis', 'arms',
+  'back', 'lowerback', 'thigh', 'knees', 'legs', 'ankle', 'feet',
+]);
+
 export function isOrgan(id: string | null | undefined): boolean {
   return !!id && ORGAN_IDS.has(id);
 }

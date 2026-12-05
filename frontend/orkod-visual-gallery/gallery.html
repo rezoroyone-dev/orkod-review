@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORKOD Visual Gallery — 10/10 Final Review</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #F7FAF5; color: #18251C; line-height: 1.6; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  h2 { font-size: 20px; margin-top: 32px; margin-bottom: 12px; color: #5D7163; }
+  h3 { font-size: 16px; margin-top: 24px; margin-bottom: 8px; color: #5D7163; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; background: #C6A24A; color: #18251C; font-size: 11px; font-weight: 600; margin-right: 6px; }
+  .stats { margin: 16px 0; padding: 16px; background: #D8E2D5; border-radius: 8px; }
+  .route-section { margin-bottom: 40px; border-bottom: 1px solid #D8E2D5; padding-bottom: 24px; }
+  .route-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .route-path { font-family: monospace; background: #18251C; color: #F7FAF5; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+  .screenshot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .screenshot-card { background: #18251C; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #D8E2D5; }
+  .screenshot-card img { width: 100%; height: auto; display: block; }
+  .screenshot-card .caption { padding: 8px 12px; font-size: 12px; color: #D8E2D5; }
+  .errors { color: #C6A24A; font-size: 10px; margin-top: 4px; font-family: monospace; }
+  .coverage-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .coverage-table th, .coverage-table td { border: 1px solid #5D7163; padding: 6px 8px; text-align: center; font-size: 11px; }
+  .coverage-table th { background: #5D7163; color: #F7FAF5; }
+  .coverage-ok { background: #D8E2D5; }
+  .nav-links { margin-bottom: 24px; }
+  .nav-links a { color: #5D7163; text-decoration: none; margin-right: 16px; }
+  .nav-links a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<h1>ORKOD Visual Gallery — 10/10 Final Review</h1>
+<p>Generated: 2026-12-03 · Premium nature-green identity · 4 locales × 3 themes × 2 viewports × 15 routes</p>
+
+<div class="nav-links">
+  <a href="#coverage">Coverage Matrix</a>
+  <a href="#summary">Locale/Theme Summary</a>
+  <a href="#errors">Error Summary</a>
+  <a href="#gallery">Gallery</a>
+</div>
+
+<div class="stats">
+  <strong>Total screenshots:</strong> 360<br>
+  <strong>Routes:</strong> 15<br>
+  <strong>Locales:</strong> en, fr, ar, id<br>
+  <strong>Themes:</strong> light, dark, purple<br>
+  <strong>Viewports:</strong> desktop 1440×900, mobile 390×844<br>
+  <strong>Vitest:</strong> 285 passed / 1 skipped / 0 failed<br>
+  <strong>Playwright:</strong> 18/18<br>
+  <strong>TypeScript:</strong> 0 errors<br>
+  <strong>ESLint:</strong> 0 errors / 0 warnings<br>
+  <strong>Go builds/tests:</strong> Phealing PASS · ZenAgenda PASS<br>
+  <strong>govulncheck:</strong> 0 code-affecting vulnerabilities (both modules)
+</div>
+
+<h2 id="coverage">Coverage Matrix</h2>
+<table class="coverage-table">
+  <tr><th>Route</th><th>en</th><th>fr</th><th>ar</th><th>id</th><th>light</th><th>dark</th><th>purple</th><th>Desktop</th><th>Mobile</th><th>Errors</th></tr>
+<tr><td><strong>Home</strong><br><small>/home</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>BodyExplorer</strong><br><small>/body</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Conditions</strong><br><small>/conditions</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Symptoms</strong><br><small>/symptoms</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Doctors</strong><br><small>/doctors</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Practitioners</strong><br><small>/practitioners</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Academy</strong><br><small>/academy</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Community</strong><br><small>/community</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Consultations</strong><br><small>/consultations</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Assistant</strong><br><small>/assistant</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Donations</strong><br><small>/donations</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Family</strong><br><small>/family</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>BookShop</strong><br><small>/book</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Contact</strong><br><small>/contact</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+<tr><td><strong>Login</strong><br><small>/login</small></td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td class="coverage-ok">✓</td><td>0</td></tr>
+</table>
+
+<h2 id="summary">Locale / Theme Summary</h2>
+<table class="coverage-table">
+  <tr><th>Locale</th><th>Theme</th><th>Viewport</th><th>Routes</th><th>Screenshots</th></tr>
+<tr><td>en</td><td>light</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>en</td><td>light</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>en</td><td>dark</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>en</td><td>dark</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>en</td><td>purple</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>en</td><td>purple</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>fr</td><td>light</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>fr</td><td>light</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>fr</td><td>dark</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>fr</td><td>dark</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>fr</td><td>purple</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>fr</td><td>purple</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>ar</td><td>light</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>ar</td><td>light</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>ar</td><td>dark</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>ar</td><td>dark</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>ar</td><td>purple</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>ar</td><td>purple</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>id</td><td>light</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>id</td><td>light</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>id</td><td>dark</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>id</td><td>dark</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+<tr><td>id</td><td>purple</td><td>desktop</td><td>15/15</td><td>15</td></tr>
+<tr><td>id</td><td>purple</td><td>mobile</td><td>15/15</td><td>15</td></tr>
+</table>
+
+<h2 id="errors">Error Summary</h2>
+<p>No errors captured. All screenshots captured cleanly.</p>
+<h2 id="gallery">Gallery</h2>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Home</span>
+    <span class="route-path">/home</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Home_en_light_desktop.png" alt="Home en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_en_light_mobile.png" alt="Home en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_en_dark_desktop.png" alt="Home en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_en_dark_mobile.png" alt="Home en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_en_purple_desktop.png" alt="Home en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_en_purple_mobile.png" alt="Home en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_fr_light_desktop.png" alt="Home fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_fr_light_mobile.png" alt="Home fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_fr_dark_desktop.png" alt="Home fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_fr_dark_mobile.png" alt="Home fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_fr_purple_desktop.png" alt="Home fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_fr_purple_mobile.png" alt="Home fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_ar_light_desktop.png" alt="Home ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_ar_light_mobile.png" alt="Home ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_ar_dark_desktop.png" alt="Home ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_ar_dark_mobile.png" alt="Home ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_ar_purple_desktop.png" alt="Home ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_ar_purple_mobile.png" alt="Home ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_id_light_desktop.png" alt="Home id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_id_light_mobile.png" alt="Home id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_id_dark_desktop.png" alt="Home id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_id_dark_mobile.png" alt="Home id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_id_purple_desktop.png" alt="Home id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Home_id_purple_mobile.png" alt="Home id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">BodyExplorer</span>
+    <span class="route-path">/body</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_en_light_desktop.png" alt="BodyExplorer en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_en_light_mobile.png" alt="BodyExplorer en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_en_dark_desktop.png" alt="BodyExplorer en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_en_dark_mobile.png" alt="BodyExplorer en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_en_purple_desktop.png" alt="BodyExplorer en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_en_purple_mobile.png" alt="BodyExplorer en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_fr_light_desktop.png" alt="BodyExplorer fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_fr_light_mobile.png" alt="BodyExplorer fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_fr_dark_desktop.png" alt="BodyExplorer fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_fr_dark_mobile.png" alt="BodyExplorer fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_fr_purple_desktop.png" alt="BodyExplorer fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_fr_purple_mobile.png" alt="BodyExplorer fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_ar_light_desktop.png" alt="BodyExplorer ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_ar_light_mobile.png" alt="BodyExplorer ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_ar_dark_desktop.png" alt="BodyExplorer ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_ar_dark_mobile.png" alt="BodyExplorer ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_ar_purple_desktop.png" alt="BodyExplorer ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_ar_purple_mobile.png" alt="BodyExplorer ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_id_light_desktop.png" alt="BodyExplorer id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_id_light_mobile.png" alt="BodyExplorer id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_id_dark_desktop.png" alt="BodyExplorer id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_id_dark_mobile.png" alt="BodyExplorer id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_id_purple_desktop.png" alt="BodyExplorer id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BodyExplorer_id_purple_mobile.png" alt="BodyExplorer id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Conditions</span>
+    <span class="route-path">/conditions</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Conditions_en_light_desktop.png" alt="Conditions en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_en_light_mobile.png" alt="Conditions en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_en_dark_desktop.png" alt="Conditions en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_en_dark_mobile.png" alt="Conditions en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_en_purple_desktop.png" alt="Conditions en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_en_purple_mobile.png" alt="Conditions en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_fr_light_desktop.png" alt="Conditions fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_fr_light_mobile.png" alt="Conditions fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_fr_dark_desktop.png" alt="Conditions fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_fr_dark_mobile.png" alt="Conditions fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_fr_purple_desktop.png" alt="Conditions fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_fr_purple_mobile.png" alt="Conditions fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_ar_light_desktop.png" alt="Conditions ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_ar_light_mobile.png" alt="Conditions ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_ar_dark_desktop.png" alt="Conditions ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_ar_dark_mobile.png" alt="Conditions ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_ar_purple_desktop.png" alt="Conditions ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_ar_purple_mobile.png" alt="Conditions ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_id_light_desktop.png" alt="Conditions id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_id_light_mobile.png" alt="Conditions id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_id_dark_desktop.png" alt="Conditions id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_id_dark_mobile.png" alt="Conditions id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_id_purple_desktop.png" alt="Conditions id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Conditions_id_purple_mobile.png" alt="Conditions id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Symptoms</span>
+    <span class="route-path">/symptoms</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Symptoms_en_light_desktop.png" alt="Symptoms en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_en_light_mobile.png" alt="Symptoms en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_en_dark_desktop.png" alt="Symptoms en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_en_dark_mobile.png" alt="Symptoms en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_en_purple_desktop.png" alt="Symptoms en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_en_purple_mobile.png" alt="Symptoms en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_fr_light_desktop.png" alt="Symptoms fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_fr_light_mobile.png" alt="Symptoms fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_fr_dark_desktop.png" alt="Symptoms fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_fr_dark_mobile.png" alt="Symptoms fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_fr_purple_desktop.png" alt="Symptoms fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_fr_purple_mobile.png" alt="Symptoms fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_ar_light_desktop.png" alt="Symptoms ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_ar_light_mobile.png" alt="Symptoms ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_ar_dark_desktop.png" alt="Symptoms ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_ar_dark_mobile.png" alt="Symptoms ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_ar_purple_desktop.png" alt="Symptoms ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_ar_purple_mobile.png" alt="Symptoms ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_id_light_desktop.png" alt="Symptoms id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_id_light_mobile.png" alt="Symptoms id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_id_dark_desktop.png" alt="Symptoms id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_id_dark_mobile.png" alt="Symptoms id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_id_purple_desktop.png" alt="Symptoms id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Symptoms_id_purple_mobile.png" alt="Symptoms id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Doctors</span>
+    <span class="route-path">/doctors</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Doctors_ar_dark_desktop.png" alt="Doctors ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_ar_light_desktop.png" alt="Doctors ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_ar_purple_desktop.png" alt="Doctors ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_en_dark_desktop.png" alt="Doctors en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_en_light_desktop.png" alt="Doctors en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_en_purple_desktop.png" alt="Doctors en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_fr_dark_desktop.png" alt="Doctors fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_fr_light_desktop.png" alt="Doctors fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_fr_purple_desktop.png" alt="Doctors fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_id_dark_desktop.png" alt="Doctors id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_id_light_desktop.png" alt="Doctors id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_id_purple_desktop.png" alt="Doctors id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_ar_dark_mobile.png" alt="Doctors ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_ar_light_mobile.png" alt="Doctors ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_ar_purple_mobile.png" alt="Doctors ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_en_dark_mobile.png" alt="Doctors en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_en_light_mobile.png" alt="Doctors en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_en_purple_mobile.png" alt="Doctors en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_fr_dark_mobile.png" alt="Doctors fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_fr_light_mobile.png" alt="Doctors fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_fr_purple_mobile.png" alt="Doctors fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_id_dark_mobile.png" alt="Doctors id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_id_light_mobile.png" alt="Doctors id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Doctors_id_purple_mobile.png" alt="Doctors id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Practitioners</span>
+    <span class="route-path">/practitioners</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Practitioners_en_light_desktop.png" alt="Practitioners en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_en_light_mobile.png" alt="Practitioners en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_en_dark_desktop.png" alt="Practitioners en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_en_dark_mobile.png" alt="Practitioners en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_en_purple_desktop.png" alt="Practitioners en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_en_purple_mobile.png" alt="Practitioners en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_fr_light_desktop.png" alt="Practitioners fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_fr_light_mobile.png" alt="Practitioners fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_fr_dark_desktop.png" alt="Practitioners fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_fr_dark_mobile.png" alt="Practitioners fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_fr_purple_desktop.png" alt="Practitioners fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_fr_purple_mobile.png" alt="Practitioners fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_ar_light_desktop.png" alt="Practitioners ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_ar_light_mobile.png" alt="Practitioners ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_ar_dark_desktop.png" alt="Practitioners ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_ar_dark_mobile.png" alt="Practitioners ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_ar_purple_desktop.png" alt="Practitioners ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_ar_purple_mobile.png" alt="Practitioners ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_id_light_desktop.png" alt="Practitioners id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_id_light_mobile.png" alt="Practitioners id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_id_dark_desktop.png" alt="Practitioners id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_id_dark_mobile.png" alt="Practitioners id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_id_purple_desktop.png" alt="Practitioners id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Practitioners_id_purple_mobile.png" alt="Practitioners id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Academy</span>
+    <span class="route-path">/academy</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Academy_en_light_desktop.png" alt="Academy en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_en_light_mobile.png" alt="Academy en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_en_dark_desktop.png" alt="Academy en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_en_dark_mobile.png" alt="Academy en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_en_purple_desktop.png" alt="Academy en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_en_purple_mobile.png" alt="Academy en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_fr_light_desktop.png" alt="Academy fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_fr_light_mobile.png" alt="Academy fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_fr_dark_desktop.png" alt="Academy fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_fr_dark_mobile.png" alt="Academy fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_fr_purple_desktop.png" alt="Academy fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_fr_purple_mobile.png" alt="Academy fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_ar_light_desktop.png" alt="Academy ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_ar_light_mobile.png" alt="Academy ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_ar_dark_desktop.png" alt="Academy ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_ar_dark_mobile.png" alt="Academy ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_ar_purple_desktop.png" alt="Academy ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_ar_purple_mobile.png" alt="Academy ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_id_light_desktop.png" alt="Academy id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_id_light_mobile.png" alt="Academy id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_id_dark_desktop.png" alt="Academy id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_id_dark_mobile.png" alt="Academy id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_id_purple_desktop.png" alt="Academy id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Academy_id_purple_mobile.png" alt="Academy id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Community</span>
+    <span class="route-path">/community</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Community_en_light_desktop.png" alt="Community en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_en_light_mobile.png" alt="Community en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_en_dark_desktop.png" alt="Community en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_en_dark_mobile.png" alt="Community en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_en_purple_desktop.png" alt="Community en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_en_purple_mobile.png" alt="Community en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_fr_light_desktop.png" alt="Community fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_fr_light_mobile.png" alt="Community fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_fr_dark_desktop.png" alt="Community fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_fr_dark_mobile.png" alt="Community fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_fr_purple_desktop.png" alt="Community fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_fr_purple_mobile.png" alt="Community fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_ar_light_desktop.png" alt="Community ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_ar_light_mobile.png" alt="Community ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_ar_dark_desktop.png" alt="Community ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_ar_dark_mobile.png" alt="Community ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_ar_purple_desktop.png" alt="Community ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_ar_purple_mobile.png" alt="Community ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_id_light_desktop.png" alt="Community id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_id_light_mobile.png" alt="Community id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_id_dark_desktop.png" alt="Community id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_id_dark_mobile.png" alt="Community id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_id_purple_desktop.png" alt="Community id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Community_id_purple_mobile.png" alt="Community id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Consultations</span>
+    <span class="route-path">/consultations</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Consultations_en_light_desktop.png" alt="Consultations en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_en_light_mobile.png" alt="Consultations en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_en_dark_desktop.png" alt="Consultations en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_en_dark_mobile.png" alt="Consultations en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_en_purple_desktop.png" alt="Consultations en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_en_purple_mobile.png" alt="Consultations en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_fr_light_desktop.png" alt="Consultations fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_fr_light_mobile.png" alt="Consultations fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_fr_dark_desktop.png" alt="Consultations fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_fr_dark_mobile.png" alt="Consultations fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_fr_purple_desktop.png" alt="Consultations fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_fr_purple_mobile.png" alt="Consultations fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_ar_light_desktop.png" alt="Consultations ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_ar_light_mobile.png" alt="Consultations ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_ar_dark_desktop.png" alt="Consultations ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_ar_dark_mobile.png" alt="Consultations ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_ar_purple_desktop.png" alt="Consultations ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_ar_purple_mobile.png" alt="Consultations ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_id_light_desktop.png" alt="Consultations id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_id_light_mobile.png" alt="Consultations id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_id_dark_desktop.png" alt="Consultations id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_id_dark_mobile.png" alt="Consultations id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_id_purple_desktop.png" alt="Consultations id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Consultations_id_purple_mobile.png" alt="Consultations id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Assistant</span>
+    <span class="route-path">/assistant</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Assistant_en_light_desktop.png" alt="Assistant en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_en_light_mobile.png" alt="Assistant en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_en_dark_desktop.png" alt="Assistant en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_en_dark_mobile.png" alt="Assistant en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_en_purple_desktop.png" alt="Assistant en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_en_purple_mobile.png" alt="Assistant en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_fr_light_desktop.png" alt="Assistant fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_fr_light_mobile.png" alt="Assistant fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_fr_dark_desktop.png" alt="Assistant fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_fr_dark_mobile.png" alt="Assistant fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_fr_purple_desktop.png" alt="Assistant fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_fr_purple_mobile.png" alt="Assistant fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_ar_light_desktop.png" alt="Assistant ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_ar_light_mobile.png" alt="Assistant ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_ar_dark_desktop.png" alt="Assistant ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_ar_dark_mobile.png" alt="Assistant ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_ar_purple_desktop.png" alt="Assistant ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_ar_purple_mobile.png" alt="Assistant ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_id_light_desktop.png" alt="Assistant id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_id_light_mobile.png" alt="Assistant id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_id_dark_desktop.png" alt="Assistant id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_id_dark_mobile.png" alt="Assistant id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_id_purple_desktop.png" alt="Assistant id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Assistant_id_purple_mobile.png" alt="Assistant id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Donations</span>
+    <span class="route-path">/donations</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Donations_ar_dark_desktop.png" alt="Donations ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_ar_light_desktop.png" alt="Donations ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_ar_purple_desktop.png" alt="Donations ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_en_dark_desktop.png" alt="Donations en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_en_light_desktop.png" alt="Donations en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_en_purple_desktop.png" alt="Donations en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_fr_dark_desktop.png" alt="Donations fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_fr_light_desktop.png" alt="Donations fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_fr_purple_desktop.png" alt="Donations fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_id_dark_desktop.png" alt="Donations id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_id_light_desktop.png" alt="Donations id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_id_purple_desktop.png" alt="Donations id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_ar_dark_mobile.png" alt="Donations ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_ar_light_mobile.png" alt="Donations ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_ar_purple_mobile.png" alt="Donations ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_en_dark_mobile.png" alt="Donations en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_en_light_mobile.png" alt="Donations en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_en_purple_mobile.png" alt="Donations en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_fr_dark_mobile.png" alt="Donations fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_fr_light_mobile.png" alt="Donations fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_fr_purple_mobile.png" alt="Donations fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_id_dark_mobile.png" alt="Donations id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_id_light_mobile.png" alt="Donations id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Donations_id_purple_mobile.png" alt="Donations id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Family</span>
+    <span class="route-path">/family</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Family_en_light_desktop.png" alt="Family en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_en_light_mobile.png" alt="Family en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_en_dark_desktop.png" alt="Family en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_en_dark_mobile.png" alt="Family en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_en_purple_desktop.png" alt="Family en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_en_purple_mobile.png" alt="Family en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_fr_light_desktop.png" alt="Family fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_fr_light_mobile.png" alt="Family fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_fr_dark_desktop.png" alt="Family fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_fr_dark_mobile.png" alt="Family fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_fr_purple_desktop.png" alt="Family fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_fr_purple_mobile.png" alt="Family fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_ar_light_desktop.png" alt="Family ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_ar_light_mobile.png" alt="Family ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_ar_dark_desktop.png" alt="Family ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_ar_dark_mobile.png" alt="Family ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_ar_purple_desktop.png" alt="Family ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_ar_purple_mobile.png" alt="Family ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_id_light_desktop.png" alt="Family id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_id_light_mobile.png" alt="Family id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_id_dark_desktop.png" alt="Family id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_id_dark_mobile.png" alt="Family id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_id_purple_desktop.png" alt="Family id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Family_id_purple_mobile.png" alt="Family id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">BookShop</span>
+    <span class="route-path">/book</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="BookShop_en_light_desktop.png" alt="BookShop en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_en_light_mobile.png" alt="BookShop en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_en_dark_desktop.png" alt="BookShop en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_en_dark_mobile.png" alt="BookShop en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_en_purple_desktop.png" alt="BookShop en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_en_purple_mobile.png" alt="BookShop en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_fr_light_desktop.png" alt="BookShop fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_fr_light_mobile.png" alt="BookShop fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_fr_dark_desktop.png" alt="BookShop fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_fr_dark_mobile.png" alt="BookShop fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_fr_purple_desktop.png" alt="BookShop fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_fr_purple_mobile.png" alt="BookShop fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_ar_light_desktop.png" alt="BookShop ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_ar_light_mobile.png" alt="BookShop ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_ar_dark_desktop.png" alt="BookShop ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_ar_dark_mobile.png" alt="BookShop ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_ar_purple_desktop.png" alt="BookShop ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_ar_purple_mobile.png" alt="BookShop ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_id_light_desktop.png" alt="BookShop id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_id_light_mobile.png" alt="BookShop id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_id_dark_desktop.png" alt="BookShop id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_id_dark_mobile.png" alt="BookShop id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_id_purple_desktop.png" alt="BookShop id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="BookShop_id_purple_mobile.png" alt="BookShop id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Contact</span>
+    <span class="route-path">/contact</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Contact_en_light_desktop.png" alt="Contact en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_en_light_mobile.png" alt="Contact en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_en_dark_desktop.png" alt="Contact en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_en_dark_mobile.png" alt="Contact en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_en_purple_desktop.png" alt="Contact en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_en_purple_mobile.png" alt="Contact en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_fr_light_desktop.png" alt="Contact fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_fr_light_mobile.png" alt="Contact fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_fr_dark_desktop.png" alt="Contact fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_fr_dark_mobile.png" alt="Contact fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_fr_purple_desktop.png" alt="Contact fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_fr_purple_mobile.png" alt="Contact fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_ar_light_desktop.png" alt="Contact ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_ar_light_mobile.png" alt="Contact ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_ar_dark_desktop.png" alt="Contact ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_ar_dark_mobile.png" alt="Contact ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_ar_purple_desktop.png" alt="Contact ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_ar_purple_mobile.png" alt="Contact ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_id_light_desktop.png" alt="Contact id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_id_light_mobile.png" alt="Contact id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_id_dark_desktop.png" alt="Contact id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_id_dark_mobile.png" alt="Contact id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_id_purple_desktop.png" alt="Contact id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Contact_id_purple_mobile.png" alt="Contact id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+<div class="route-section">
+  <div class="route-header">
+    <span class="badge">Login</span>
+    <span class="route-path">/login</span>
+  </div>
+  <div class="screenshot-grid">
+    <div class="screenshot-card ">
+      <img src="Login_en_light_desktop.png" alt="Login en/light desktop" loading="lazy">
+      <div class="caption">EN · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_en_light_mobile.png" alt="Login en/light mobile" loading="lazy">
+      <div class="caption">EN · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_en_dark_desktop.png" alt="Login en/dark desktop" loading="lazy">
+      <div class="caption">EN · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_en_dark_mobile.png" alt="Login en/dark mobile" loading="lazy">
+      <div class="caption">EN · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_en_purple_desktop.png" alt="Login en/purple desktop" loading="lazy">
+      <div class="caption">EN · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_en_purple_mobile.png" alt="Login en/purple mobile" loading="lazy">
+      <div class="caption">EN · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_fr_light_desktop.png" alt="Login fr/light desktop" loading="lazy">
+      <div class="caption">FR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_fr_light_mobile.png" alt="Login fr/light mobile" loading="lazy">
+      <div class="caption">FR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_fr_dark_desktop.png" alt="Login fr/dark desktop" loading="lazy">
+      <div class="caption">FR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_fr_dark_mobile.png" alt="Login fr/dark mobile" loading="lazy">
+      <div class="caption">FR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_fr_purple_desktop.png" alt="Login fr/purple desktop" loading="lazy">
+      <div class="caption">FR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_fr_purple_mobile.png" alt="Login fr/purple mobile" loading="lazy">
+      <div class="caption">FR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_ar_light_desktop.png" alt="Login ar/light desktop" loading="lazy">
+      <div class="caption">AR · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_ar_light_mobile.png" alt="Login ar/light mobile" loading="lazy">
+      <div class="caption">AR · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_ar_dark_desktop.png" alt="Login ar/dark desktop" loading="lazy">
+      <div class="caption">AR · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_ar_dark_mobile.png" alt="Login ar/dark mobile" loading="lazy">
+      <div class="caption">AR · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_ar_purple_desktop.png" alt="Login ar/purple desktop" loading="lazy">
+      <div class="caption">AR · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_ar_purple_mobile.png" alt="Login ar/purple mobile" loading="lazy">
+      <div class="caption">AR · purple · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_id_light_desktop.png" alt="Login id/light desktop" loading="lazy">
+      <div class="caption">ID · light · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_id_light_mobile.png" alt="Login id/light mobile" loading="lazy">
+      <div class="caption">ID · light · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_id_dark_desktop.png" alt="Login id/dark desktop" loading="lazy">
+      <div class="caption">ID · dark · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_id_dark_mobile.png" alt="Login id/dark mobile" loading="lazy">
+      <div class="caption">ID · dark · mobile</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_id_purple_desktop.png" alt="Login id/purple desktop" loading="lazy">
+      <div class="caption">ID · purple · desktop</div>
+    </div>
+    <div class="screenshot-card ">
+      <img src="Login_id_purple_mobile.png" alt="Login id/purple mobile" loading="lazy">
+      <div class="caption">ID · purple · mobile</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
