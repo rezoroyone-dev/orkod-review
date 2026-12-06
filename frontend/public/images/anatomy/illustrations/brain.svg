@@ -1,0 +1,28 @@
+<svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Brain - Lateral view showing cerebrum, cerebellum, brainstem -->
+  <!-- Cerebrum - left hemisphere -->
+  <path d="M80 180 Q60 140 70 100 Q85 80 120 75 Q160 70 190 90 Q210 100 215 130 Q218 160 200 185 Q180 210 140 215 Q100 220 80 180 Z" fill="#a89aa2" fill-opacity="0.18" stroke="#a89aa2" stroke-width="1.2" />
+  <!-- Cerebrum - right hemisphere (partial view) -->
+  <path d="M200 180 Q220 150 250 120 Q280 100 310 105 Q330 115 325 150 Q320 185 300 200 Q270 220 230 215 Q210 210 200 180 Z" fill="#a89aa2" fill-opacity="0.12" stroke="#a89aa2" stroke-width="0.8" stroke-dasharray="4,3" />
+  <!-- Cerebellum -->
+  <path d="M100 200 Q85 230 110 250 Q135 270 170 265 Q195 260 200 235 Q195 215 180 205 Q150 200 120 195 Q100 190 100 200 Z" fill="#a89aa2" fill-opacity"0.22" stroke="#a89aa2" stroke-width="1.2" />
+  <!-- Brainstem -->
+  <path d="M155 205 Q150 225 155 250 Q160 275 170 290 Q180 285 185 260 Q190 235 185 210 Q180 190 170 200 Q160 210 155 205 Z" fill="#a89aa2" fill-opacity="0.25" stroke="#a89aa2" stroke-width="1.2" />
+  <!-- Spinal cord start -->
+  <path d="M165 290 Q162 320 165 340 Q170 350 175 345 Q180 335 183 315 Q185 295 180 290 Q175 290 165 290 Z" fill="#a89aa2" fill-opacity="0.22" stroke="#a89aa2" stroke-width="1" />
+  <!-- Gyri details (left hemisphere) -->
+  <path d="M85 120 Q95 110 115 115" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
+  <path d="M90 140 Q105 130 130 140" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
+  <path d="M95 160 Q115 155 140 165" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
+  <path d="M100 180 Q120 180 145 185" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
+  <!-- Sulci details -->
+  <path d="M110 100 Q130 110 140 130" stroke="#a89aa2" stroke-width="0.6" stroke-opacity="0.35" fill="none" stroke-dasharray="2,2" />
+  <path d="M120 85 Q145 95 155 120" stroke="#a89aa2" stroke-width="0.6" stroke-opacity="0.35" fill="none" stroke-dasharray="2,2" />
+  <!-- Corpus callosum (midline) -->
+  <path d="M150 140 Q155 160 150 180 Q148 195 150 210" stroke="#a89aa2" stroke-width="1.5" stroke-opacity="0.4" fill="none" />
+  <!-- Cerebellum folia -->
+  <path d="M105 215 Q120 220 135 215" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
+  <path d="M110 230 Q130 235 145 230" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
+  <path d="M115 245 Q135 250 155 245" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
+  <path d="M120 255 Q145 258 165 252" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
+</svg>

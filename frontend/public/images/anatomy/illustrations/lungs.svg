@@ -1,0 +1,49 @@
+<svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Lungs - Anterior view showing lobes, bronchi, pulmonary vessels -->
+  <!-- Left lung (3 lobes: upper, lower + lingula) -->
+  <path d="M70 70 Q60 50 90 40 Q130 30 170 45 Q195 55 205 85 Q210 110 195 135 Q180 160 165 185 Q145 210 130 230 Q110 255 85 265 Q65 270 55 250 Q45 230 45 200 Q45 170 55 140 Q65 110 85 90 Q95 70 110 70 Q75 70 70 70 Z" fill="#f2a6c0" fill-opacity="0.18" stroke="#f2a6c0" stroke-width="1.3" />
+  <!-- Left upper lobe fissure -->
+  <path d="M95 75 Q130 80 160 95" stroke="#f2a6c0" stroke-width="1" stroke-opacity="0.5" fill="none" stroke-dasharray="4,3" />
+  <!-- Left oblique fissure -->
+  <path d="M130 95 Q120 140 145 185 Q155 210 145 225" stroke="#f2a6c0" stroke-width="1" stroke-opacity="0.5" fill="none" stroke-dasharray="4,3" />
+  <!-- Right lung (3 lobes: upper, middle, lower) -->
+  <path d="M210 70 Q225 50 245 40 Q285 30 320 45 Q335 55 345 85 Q350 110 335 135 Q320 160 305 185 Q285 210 270 230 Q250 255 225 265 Q205 270 195 250 Q185 230 185 200 Q185 170 195 140 Q205 110 225 90 Q245 70 210 70 Z" fill="#f2a6c0" fill-opacity="0.18" stroke="#f2a6c0" stroke-width="1.3" />
+  <!-- Right upper lobe fissure (horizontal) -->
+  <path d="M220 95 Q255 90 285 100" stroke="#f2a6c0" stroke-width="1" stroke-opacity="0.5" fill="none" stroke-dasharray="4,3" />
+  <!-- Right oblique fissure -->
+  <path d="M275 105 Q285 145 260 185 Q250 210 260 225" stroke="#f2a6c0" stroke-width="1" stroke-opacity="0.5" fill="none" stroke-dasharray="4,3" />
+  <!-- Trachea -->
+  <path d="M170 50 Q175 30 190 15 Q200 10 210 15 Q215 30 220 50 Q210 60 200 55 Q195 60 185 55 Q175 60 170 50 Z" fill="#f2a6c0" fill-opacity="0.22" stroke="#f2a6c0" stroke-width="1.2" />
+  <!-- Tracheal rings -->
+  <path d="M178 25 Q195 25 210 25" stroke="#f2a6c0" stroke-width="0.8" stroke-opacity="0.4" fill="none" stroke-dasharray="2,2" />
+  <path d="M178 32 Q195 32 210 32" stroke="#f2a6c0" stroke-width="0.8" stroke-opacity="0.4" fill="none" stroke-dasharray="2,2" />
+  <path d="M178 39 Q195 39 210 39" stroke="#f2a6c0" stroke-width="0.8" stroke-opacity="0.4" fill="none" stroke-dasharray="2,2" />
+  <path d="M178 46 Q195 46 210 46" stroke="#f2a6c0" stroke-width="0.8" stroke-opacity="0.4" fill="none" stroke-dasharray="2,2" />
+  <!-- Carina (bifurcation) -->
+  <path d="M185 65 Q175 80 165 100 Q155 120 150 145 Q145 170 150 195" stroke="#f2a6c0" stroke-width="2" stroke-opacity="0.7" fill="none" />
+  <path d="M215 65 Q225 80 235 100 Q245 120 250 145 Q255 170 250 195" stroke="#f2a6c0" stroke-width="2" stroke-opacity="0.7" fill="none" />
+  <!-- Left main bronchus -->
+  <path d="M150 145 Q130 160 115 180 Q105 200 100 220" stroke="#f2a6c0" stroke-width="1.8" stroke-opacity="0.6" fill="none" />
+  <path d="M115 180 Q95 190 90 210" stroke="#f2a6c0" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <path d="M100 220 Q90 235 95 255" stroke="#f2a6c0" stroke-width="1" stroke-opacity="0.45" fill="none" />
+  <!-- Right main bronchus -->
+  <path d="M250 145 Q270 160 285 180 Q295 200 300 220" stroke="#f2a6c0" stroke-width="1.8" stroke-opacity="0.6" fill="none" />
+  <path d="M285 180 Q305 190 310 210" stroke="#f2a6c0" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <path d="M300 220 Q310 235 305 255" stroke="#f2a6c0" stroke-width="1" stroke-opacity="0.45" fill="none" />
+  <!-- Pulmonary artery (left) -->
+  <path d="M160 70 Q145 85 135 110 Q125 135 130 160" stroke="#e85d5d" stroke-width="2" stroke-opacity="0.6" fill="none" />
+  <path d="M135 110 Q115 125 110 150" stroke="#e85d5d" stroke-width="1.4" stroke-opacity="0.5" fill="none" />
+  <path d="M125 135 Q110 155 105 180" stroke="#e85d5d" stroke-width="1.2" stroke-opacity="0.45" fill="none" />
+  <!-- Pulmonary artery (right) -->
+  <path d="M240 70 Q255 85 265 110 Q275 135 270 160" stroke="#e85d5d" stroke-width="2" stroke-opacity="0.6" fill="none" />
+  <path d="M265 110 Q285 125 290 150" stroke="#e85d5d" stroke-width="1.4" stroke-opacity="0.5" fill="none" />
+  <path d="M275 135 Q290 155 295 180" stroke="#e85d5d" stroke-width="1.2" stroke-opacity="0.45" fill="none" />
+  <!-- Pulmonary veins (left) -->
+  <path d="M140 170 Q125 185 120 205 Q115 225 115 245" stroke="#5da6e8" stroke-width="1.6" stroke-opacity="0.6" fill="none" />
+  <path d="M120 205 Q105 220 100 240" stroke="#5da6e8" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <!-- Pulmonary veins (right) -->
+  <path d="M260 170 Q275 185 280 205 Q285 225 285 245" stroke="#5da6e8" stroke-width="1.6" stroke-opacity="0.6" fill="none" />
+  <path d="M280 205 Q295 220 300 240" stroke="#5da6e8" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <!-- Diaphragm outline -->
+  <path d="M50 265 Q90 275 140 270 Q180 265 200 270 Q220 275 260 270 Q310 265 340 270 Q350 265 350 260" stroke="#f2a6c0" stroke-width="1" stroke-opacity="0.3" fill="none" stroke-dasharray="5,5" />
+</svg>
