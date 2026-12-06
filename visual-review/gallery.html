@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organ Illustration Visual Review Gallery</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #1a1a2e; line-height: 1.6; padding: 24px; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    header { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 2px solid #e8e8e8; }
+    h1 { font-size: 2.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+    .subtitle { font-size: 1.1rem; color: #666; }
+    .meta { margin-top: 16px; font-size: 0.9rem; color: #888; display: flex; gap: 24px; flex-wrap: wrap; }
+    .meta span { background: #f0f0f0; padding: 4px 12px; border-radius: 4px; }
+    
+    .organ-section { margin-bottom: 48px; }
+    .organ-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding: 16px 20px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 4px solid #2F6848; }
+    .organ-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #214B35, #2F6848); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; }
+    .organ-title { font-size: 1.5rem; font-weight: 600; color: #1a1a2e; }
+    .organ-id { font-size: 0.85rem; color: #888; font-family: monospace; background: #f0f0f0; padding: 2px 8px; border-radius: 4px; }
+    
+    .screenshot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; }
+    .screenshot-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; }
+    .screenshot-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .screenshot-header { padding: 16px; background: #fafafa; border-bottom: 1px solid #eee; }
+    .screenshot-title { font-weight: 600; font-size: 1rem; color: #333; }
+    .screenshot-meta { font-size: 0.8rem; color: #888; margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
+    .screenshot-meta span { background: #f0f0f0; padding: 2px 8px; border-radius: 3px; }
+    .screenshot-image { width: 100%; height: auto; display: block; background: #f5f5f5; }
+    
+    .manifest-section { margin-top: 48px; padding: 24px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .manifest-section h2 { font-size: 1.5rem; margin-bottom: 16px; }
+    .manifest-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .manifest-table th, .manifest-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; }
+    .manifest-table th { background: #fafafa; font-weight: 600; color: #333; }
+    .manifest-table tr:hover td { background: #fafafa; }
+    .status-ok { color: #2F6848; font-weight: 600; }
+    .svg-link { color: #2F6848; text-decoration: none; font-family: monospace; font-size: 0.8rem; }
+    .svg-link:hover { text-decoration: underline; }
+    
+    @media (max-width: 900px) {
+      .screenshot-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Organ Illustration Visual Review Gallery</h1>
+      <p class="subtitle">Phase 29.3 - Large Anatomical Background Illustrations for OrganInfoPage</p>
+      <div class="meta">
+        <span>Branch: quality/phase29.3-organ-learn-more</span>
+        <span>Repository: rezoroyone-dev/orkod-review</span>
+        <span>Date: 2026-12-06</span>
+        <span>7 Organs × 2 Viewports = 14 Screenshots</span>
+      </div>
+    </header>
+
+    <section class="organ-section">
+      <div class="organ-header">
+        <div class="organ-icon">🧠</div>
+        <div>
+          <div class="organ-title">Brain</div>
+          <span class="organ-id">organId: brain | route: /organs/brain | asset: /images/anatomy/illustrations/brain.svg</span>
+        </div>
+      </div>
+      <div class="screenshot-grid">
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Desktop 1440×900</div>
+            <div class="screenshot-meta">
+              <span>Viewport: desktop-1440</span>
+              <span>Display: 495×495px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Brain-desktop-1440.png" alt="Brain organ illustration - desktop">
+        </div>
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Mobile 390×844</div>
+            <div class="screenshot-meta">
+              <span>Viewport: mobile-390</span>
+              <span>Display: 351×351px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Brain-mobile-390.png" alt="Brain organ illustration - mobile">
+        </div>
+      </div>
+    </section>
+
+    <section class="organ-section">
+      <div class="organ-header">
+        <div class="organ-icon">❤️</div>
+        <div>
+          <div class="organ-title">Heart</div>
+          <span class="organ-id">organId: heart | route: /organs/heart | asset: /images/anatomy/illustrations/heart.svg</span>
+        </div>
+      </div>
+      <div class="screenshot-grid">
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Desktop 1440×900</div>
+            <div class="screenshot-meta">
+              <span>Viewport: desktop-1440</span>
+              <span>Display: 495×495px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Heart-desktop-1440.png" alt="Heart organ illustration - desktop">
+        </div>
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Mobile 390×844</div>
+            <div class="screenshot-meta">
+              <span>Viewport: mobile-390</span>
+              <span>Display: 351×351px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Heart-mobile-390.png" alt="Heart organ illustration - mobile">
+        </div>
+      </div>
+    </section>
+
+    <section class="organ-section">
+      <div class="organ-header">
+        <div class="organ-icon">🫁</div>
+        <div>
+          <div class="organ-title">Lungs</div>
+          <span class="organ-id">organId: lungs | route: /organs/lungs | asset: /images/anatomy/illustrations/lungs.svg</span>
+        </div>
+      </div>
+      <div class="screenshot-grid">
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Desktop 1440×900</div>
+            <div class="screenshot-meta">
+              <span>Viewport: desktop-1440</span>
+              <span>Display: 495×495px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Lungs-desktop-1440.png" alt="Lungs organ illustration - desktop">
+        </div>
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Mobile 390×844</div>
+            <div class="screenshot-meta">
+              <span>Viewport: mobile-390</span>
+              <span>Display: 351×351px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Lungs-mobile-390.png" alt="Lungs organ illustration - mobile">
+        </div>
+      </div>
+    </section>
+
+    <section class="organ-section">
+      <div class="organ-header">
+        <div class="organ-icon">🫀</div>
+        <div>
+          <div class="organ-title">Liver</div>
+          <span class="organ-id">organId: liver | route: /organs/liver | asset: /images/anatomy/illustrations/liver.svg</span>
+        </div>
+      </div>
+      <div class="screenshot-grid">
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Desktop 1440×900</div>
+            <div class="screenshot-meta">
+              <span>Viewport: desktop-1440</span>
+              <span>Display: 495×495px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Liver-desktop-1440.png" alt="Liver organ illustration - desktop">
+        </div>
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Mobile 390×844</div>
+            <div class="screenshot-meta">
+              <span>Viewport: mobile-390</span>
+              <span>Display: 351×351px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Liver-mobile-390.png" alt="Liver organ illustration - mobile">
+        </div>
+      </div>
+    </section>
+
+    <section class="organ-section">
+      <div class="organ-header">
+        <div class="organ-icon">🫃</div>
+        <div>
+          <div class="organ-title">Stomach</div>
+          <span class="organ-id">organId: stomach | route: /organs/stomach | asset: /images/anatomy/illustrations/stomach.svg</span>
+        </div>
+      </div>
+      <div class="screenshot-grid">
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Desktop 1440×900</div>
+            <div class="screenshot-meta">
+              <span>Viewport: desktop-1440</span>
+              <span>Display: 495×495px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Stomach-desktop-1440.png" alt="Stomach organ illustration - desktop">
+        </div>
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Mobile 390×844</div>
+            <div class="screenshot-meta">
+              <span>Viewport: mobile-390</span>
+              <span>Display: 351×351px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Stomach-mobile-390.png" alt="Stomach organ illustration - mobile">
+        </div>
+      </div>
+    </section>
+
+    <section class="organ-section">
+      <div class="organ-header">
+        <div class="organ-icon">🫘</div>
+        <div>
+          <div class="organ-title">Intestines</div>
+          <span class="organ-id">organId: intestines | route: /organs/intestines | asset: /images/anatomy/illustrations/intestines.svg</span>
+        </div>
+      </div>
+      <div class="screenshot-grid">
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Desktop 1440×900</div>
+            <div class="screenshot-meta">
+              <span>Viewport: desktop-1440</span>
+              <span>Display: 495×495px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Intestines-desktop-1440.png" alt="Intestines organ illustration - desktop">
+        </div>
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Mobile 390×844</div>
+            <div class="screenshot-meta">
+              <span>Viewport: mobile-390</span>
+              <span>Display: 351×351px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Intestines-mobile-390.png" alt="Intestines organ illustration - mobile">
+        </div>
+      </div>
+    </section>
+
+    <section class="organ-section">
+      <div class="organ-header">
+        <div class="organ-icon">🫘</div>
+        <div>
+          <div class="organ-title">Kidneys</div>
+          <span class="organ-id">organId: kidneys | route: /organs/kidneys | asset: /images/anatomy/illustrations/kidneys.svg</span>
+        </div>
+      </div>
+      <div class="screenshot-grid">
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Desktop 1440×900</div>
+            <div class="screenshot-meta">
+              <span>Viewport: desktop-1440</span>
+              <span>Display: 495×495px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Kidneys-desktop-1440.png" alt="Kidneys organ illustration - desktop">
+        </div>
+        <div class="screenshot-card">
+          <div class="screenshot-header">
+            <div class="screenshot-title">Mobile 390×844</div>
+            <div class="screenshot-meta">
+              <span>Viewport: mobile-390</span>
+              <span>Display: 351×351px</span>
+              <span>Natural: 400×400px</span>
+              <span class="status-ok">✓ Loaded</span>
+            </div>
+          </div>
+          <img class="screenshot-image" src="OrganInfoPage-Kidneys-mobile-390.png" alt="Kidneys organ illustration - mobile">
+        </div>
+      </div>
+    </section>
+
+    <section class="manifest-section">
+      <h2>Manifest</h2>
+      <table class="manifest-table">
+        <thead>
+          <tr>
+            <th>Organ</th>
+            <th>Route</th>
+            <th>SVG Asset</th>
+            <th>Viewport</th>
+            <th>Natural Size</th>
+            <th>Display Size</th>
+            <th>Loaded</th>
+            <th>Screenshot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Brain</td><td>/organs/brain</td><td><a class="svg-link" href="/images/anatomy/illustrations/brain.svg" target="_blank">brain.svg</a></td><td>desktop-1440</td><td>400×400</td><td>495×495</td><td class="status-ok">✓</td><td>OrganInfoPage-Brain-desktop-1440.png</td></tr>
+          <tr><td>Brain</td><td>/organs/brain</td><td><a class="svg-link" href="/images/anatomy/illustrations/brain.svg" target="_blank">brain.svg</a></td><td>mobile-390</td><td>400×400</td><td>351×351</td><td class="status-ok">✓</td><td>OrganInfoPage-Brain-mobile-390.png</td></tr>
+          <tr><td>Heart</td><td>/organs/heart</td><td><a class="svg-link" href="/images/anatomy/illustrations/heart.svg" target="_blank">heart.svg</a></td><td>desktop-1440</td><td>400×400</td><td>495×495</td><td class="status-ok">✓</td><td>OrganInfoPage-Heart-desktop-1440.png</td></tr>
+          <tr><td>Heart</td><td>/organs/heart</td><td><a class="svg-link" href="/images/anatomy/illustrations/heart.svg" target="_blank">heart.svg</a></td><td>mobile-390</td><td>400×400</td><td>351×351</td><td class="status-ok">✓</td><td>OrganInfoPage-Heart-mobile-390.png</td></tr>
+          <tr><td>Lungs</td><td>/organs/lungs</td><td><a class="svg-link" href="/images/anatomy/illustrations/lungs.svg" target="_blank">lungs.svg</a></td><td>desktop-1440</td><td>400×400</td><td>495×495</td><td class="status-ok">✓</td><td>OrganInfoPage-Lungs-desktop-1440.png</td></tr>
+          <tr><td>Lungs</td><td>/organs/lungs</td><td><a class="svg-link" href="/images/anatomy/illustrations/lungs.svg" target="_blank">lungs.svg</a></td><td>mobile-390</td><td>400×400</td><td>351×351</td><td class="status-ok">✓</td><td>OrganInfoPage-Lungs-mobile-390.png</td></tr>
+          <tr><td>Liver</td><td>/organs/liver</td><td><a class="svg-link" href="/images/anatomy/illustrations/liver.svg" target="_blank">liver.svg</a></td><td>desktop-1440</td><td>400×400</td><td>495×495</td><td class="status-ok">✓</td><td>OrganInfoPage-Liver-desktop-1440.png</td></tr>
+          <tr><td>Liver</td><td>/organs/liver</td><td><a class="svg-link" href="/images/anatomy/illustrations/liver.svg" target="_blank">liver.svg</a></td><td>mobile-390</td><td>400×400</td><td>351×351</td><td class="status-ok">✓</td><td>OrganInfoPage-Liver-mobile-390.png</td></tr>
+          <tr><td>Stomach</td><td>/organs/stomach</td><td><a class="svg-link" href="/images/anatomy/illustrations/stomach.svg" target="_blank">stomach.svg</a></td><td>desktop-1440</td><td>400×400</td><td>495×495</td><td class="status-ok">✓</td><td>OrganInfoPage-Stomach-desktop-1440.png</td></tr>
+          <tr><td>Stomach</td><td>/organs/stomach</td><td><a class="svg-link" href="/images/anatomy/illustrations/stomach.svg" target="_blank">stomach.svg</a></td><td>mobile-390</td><td>400×400</td><td>351×351</td><td class="status-ok">✓</td><td>OrganInfoPage-Stomach-mobile-390.png</td></tr>
+          <tr><td>Intestines</td><td>/organs/intestines</td><td><a class="svg-link" href="/images/anatomy/illustrations/intestines.svg" target="_blank">intestines.svg</a></td><td>desktop-1440</td><td>400×400</td><td>495×495</td><td class="status-ok">✓</td><td>OrganInfoPage-Intestines-desktop-1440.png</td></tr>
+          <tr><td>Intestines</td><td>/organs/intestines</td><td><a class="svg-link" href="/images/anatomy/illustrations/intestines.svg" target="_blank">intestines.svg</a></td><td>mobile-390</td><td>400×400</td><td>351×351</td><td class="status-ok">✓</td><td>OrganInfoPage-Intestines-mobile-390.png</td></tr>
+          <tr><td>Kidneys</td><td>/organs/kidneys</td><td><a class="svg-link" href="/images/anatomy/illustrations/kidneys.svg" target="_blank">kidneys.svg</a></td><td>desktop-1440</td><td>400×400</td><td>495×495</td><td class="status-ok">✓</td><td>OrganInfoPage-Kidneys-desktop-1440.png</td></tr>
+          <tr><td>Kidneys</td><td>/organs/kidneys</td><td><a class="svg-link" href="/images/anatomy/illustrations/kidneys.svg" target="_blank">kidneys.svg</a></td><td>mobile-390</td><td>400×400</td><td>351×351</td><td class="status-ok">✓</td><td>OrganInfoPage-Kidneys-mobile-390.png</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
