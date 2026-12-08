@@ -1,28 +1,54 @@
 <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Brain - Lateral view showing cerebrum, cerebellum, brainstem -->
-  <!-- Cerebrum - left hemisphere -->
-  <path d="M80 180 Q60 140 70 100 Q85 80 120 75 Q160 70 190 90 Q210 100 215 130 Q218 160 200 185 Q180 210 140 215 Q100 220 80 180 Z" fill="#a89aa2" fill-opacity="0.18" stroke="#a89aa2" stroke-width="1.2" />
-  <!-- Cerebrum - right hemisphere (partial view) -->
-  <path d="M200 180 Q220 150 250 120 Q280 100 310 105 Q330 115 325 150 Q320 185 300 200 Q270 220 230 215 Q210 210 200 180 Z" fill="#a89aa2" fill-opacity="0.12" stroke="#a89aa2" stroke-width="0.8" stroke-dasharray="4,3" />
-  <!-- Cerebellum -->
-  <path d="M100 200 Q85 230 110 250 Q135 270 170 265 Q195 260 200 235 Q195 215 180 205 Q150 200 120 195 Q100 190 100 200 Z" fill="#a89aa2" fill-opacity"0.22" stroke="#a89aa2" stroke-width="1.2" />
-  <!-- Brainstem -->
-  <path d="M155 205 Q150 225 155 250 Q160 275 170 290 Q180 285 185 260 Q190 235 185 210 Q180 190 170 200 Q160 210 155 205 Z" fill="#a89aa2" fill-opacity="0.25" stroke="#a89aa2" stroke-width="1.2" />
-  <!-- Spinal cord start -->
-  <path d="M165 290 Q162 320 165 340 Q170 350 175 345 Q180 335 183 315 Q185 295 180 290 Q175 290 165 290 Z" fill="#a89aa2" fill-opacity="0.22" stroke="#a89aa2" stroke-width="1" />
-  <!-- Gyri details (left hemisphere) -->
-  <path d="M85 120 Q95 110 115 115" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
-  <path d="M90 140 Q105 130 130 140" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
-  <path d="M95 160 Q115 155 140 165" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
-  <path d="M100 180 Q120 180 145 185" stroke="#a89aa2" stroke-width="0.8" stroke-opacity="0.5" fill="none" />
-  <!-- Sulci details -->
-  <path d="M110 100 Q130 110 140 130" stroke="#a89aa2" stroke-width="0.6" stroke-opacity="0.35" fill="none" stroke-dasharray="2,2" />
-  <path d="M120 85 Q145 95 155 120" stroke="#a89aa2" stroke-width="0.6" stroke-opacity="0.35" fill="none" stroke-dasharray="2,2" />
+  <!-- Definitions for theme-aware colors -->
+  <defs>
+    <style>
+      .brain-main { fill: var(--organ-color, #a89aa2); fill-opacity: 0.35; stroke: var(--organ-color, #a89aa2); stroke-width: 2.5; }
+      .brain-secondary { fill: var(--organ-color, #a89aa2); fill-opacity: 0.25; stroke: var(--organ-color, #a89aa2); stroke-width: 1.5; stroke-dasharray: 6,4; }
+      .brain-accent { fill: var(--organ-color, #a89aa2); fill-opacity: 0.4; stroke: var(--organ-color, #a89aa2); stroke-width: 2; }
+      .brain-detail { stroke: var(--organ-color, #a89aa2); stroke-width: 1.2; stroke-opacity: 0.6; fill: none; }
+      .brain-detail-fine { stroke: var(--organ-color, #a89aa2); stroke-width: 0.8; stroke-opacity: 0.4; fill: none; stroke-dasharray: 3,3; }
+      .brain-midline { stroke: var(--organ-color, #a89aa2); stroke-width: 2; stroke-opacity: 0.5; fill: none; }
+    </style>
+  </defs>
+  
+  <!-- Cerebrum - main silhouette (left hemisphere prominent) -->
+  <path class="brain-main" d="M70 180 Q50 130 65 90 Q85 60 125 55 Q170 50 205 75 Q235 95 245 135 Q250 175 230 210 Q210 240 165 245 Q120 250 85 230 Q65 215 70 180 Z" />
+  
+  <!-- Cerebrum - right hemisphere (partial, subtle) -->
+  <path class="brain-secondary" d="M205 180 Q225 145 260 110 Q295 85 330 90 Q355 105 355 145 Q350 185 325 210 Q290 235 250 230 Q225 225 205 180 Z" />
+  
+  <!-- Cerebellum - distinct and recognizable -->
+  <path class="brain-accent" d="M95 205 Q80 240 105 265 Q135 290 175 285 Q205 280 210 250 Q210 225 195 210 Q170 200 140 195 Q110 190 95 205 Z" />
+  
+  <!-- Brainstem - clear connection to spinal cord -->
+  <path class="brain-accent" d="M160 210 Q155 235 160 265 Q165 295 175 315 Q185 310 190 285 Q195 255 190 230 Q185 205 175 210 Q165 210 160 210 Z" />
+  
+  <!-- Spinal cord beginning -->
+  <path class="brain-detail" d="M170 315 Q168 350 172 375 Q178 385 182 380 Q187 365 185 340 Q183 320 178 315 Q173 315 170 315 Z" />
+  
+  <!-- Gyri (brain folds) - left hemisphere, prominent -->
+  <path class="brain-detail" d="M85 110 Q100 95 125 105" />
+  <path class="brain-detail" d="M88 135 Q110 120 140 135" />
+  <path class="brain-detail" d="M92 160 Q120 150 150 165" />
+  <path class="brain-detail" d="M98 185 Q125 180 155 190" />
+  <path class="brain-detail" d="M105 210 Q130 205 160 215" />
+  
+  <!-- Sulci (grooves) - subtle detail -->
+  <path class="brain-detail-fine" d="M115 95 Q135 110 150 130" />
+  <path class="brain-detail-fine" d="M130 80 Q155 95 170 120" />
+  <path class="brain-detail-fine" d="M155 125 Q170 140 180 165" />
+  
   <!-- Corpus callosum (midline) -->
-  <path d="M150 140 Q155 160 150 180 Q148 195 150 210" stroke="#a89aa2" stroke-width="1.5" stroke-opacity="0.4" fill="none" />
-  <!-- Cerebellum folia -->
-  <path d="M105 215 Q120 220 135 215" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
-  <path d="M110 230 Q130 235 145 230" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
-  <path d="M115 245 Q135 250 155 245" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
-  <path d="M120 255 Q145 258 165 252" stroke="#a89aa2" stroke-width="0.7" stroke-opacity="0.45" fill="none" />
+  <path class="brain-midline" d="M155 135 Q160 155 155 180 Q153 195 155 215" />
+  
+  <!-- Cerebellum folia (horizontal ridges) -->
+  <path class="brain-detail" d="M105 220 Q125 225 145 220" />
+  <path class="brain-detail" d="M110 238 Q135 242 155 238" />
+  <path class="brain-detail" d="M115 255 Q140 258 165 255" />
+  <path class="brain-detail" d="M120 270 Q150 272 175 270" />
+  
+  <!-- Pons (brainstem detail) -->
+  <path class="brain-detail" d="M165 240 Q175 245 180 240" />
+  <path class="brain-detail" d="M165 260 Q178 265 182 260" />
 </svg>

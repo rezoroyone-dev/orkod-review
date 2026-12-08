@@ -1,78 +1,92 @@
 <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Intestines - Anterior view showing small and large intestine -->
-  <!-- Large intestine frame (ascending, transverse, descending, sigmoid) -->
-  <!-- Cecum -->
-  <ellipse cx="280" cy="320" rx="35" ry="28" fill="#c98d86" fill-opacity="0.18" stroke="#c98d86" stroke-width="1.2" />
+  <defs>
+    <style>
+      .intestine-main { fill: var(--organ-color, #c98d86); fill-opacity: 0.3; stroke: var(--organ-color, #c98d86); stroke-width: 2.5; }
+      .intestine-colon { stroke: var(--organ-color, #c98d86); stroke-width: 24; stroke-opacity: 0.25; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .intestine-colon-inner { stroke: var(--organ-color, #c98d86); stroke-width: 18; stroke-opacity: 0.35; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 8,4; }
+      .intestine-small { stroke: var(--organ-color, #c98d86); stroke-width: 10; stroke-opacity: 0.25; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .intestine-small-inner { stroke: var(--organ-color, #c98d86); stroke-width: 6; stroke-opacity: 0.35; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5,3; }
+      .intestine-detail { stroke: var(--organ-color, #c98d86); stroke-width: 1; stroke-opacity: 0.35; fill: none; stroke-dasharray: 3,3; }
+      .intestine-artery { stroke: #c0392b; stroke-width: 1.5; stroke-opacity: 0.5; fill: none; }
+      .intestine-vein { stroke: #5d8aa6; stroke-width: 1.5; stroke-opacity: 0.5; fill: none; }
+      .intestine-cecum { fill: var(--organ-color, #c98d86); fill-opacity: 0.35; stroke: var(--organ-color, #c98d86); stroke-width: 2; }
+      .intestine-appendix { fill: var(--organ-color, #c98d86); fill-opacity: 0.25; stroke: var(--organ-color, #c98d86); stroke-width: 1.5; stroke-dasharray: 4,3; }
+    </style>
+  </defs>
+  
+  <!-- Cecum - prominent -->
+  <ellipse class="intestine-cecum" cx="280" cy="320" rx="38" ry="30" />
+  
   <!-- Appendix -->
-  <path d="M310 320 Q335 310 350 290 Q365 270 355 250 Q345 230 320 230 Q305 230 295 250 Q285 270 295 295 Q305 320 310 320 Z" fill="#c98d86" fill-opacity="0.2" stroke="#c98d86" stroke-width="1" stroke-dasharray="3,3" />
+  <path class="intestine-appendix" d="M312 320 Q338 310 352 290 Q368 270 358 250 Q348 230 322 230 Q305 230 295 250 Q285 270 295 295 Q305 320 312 320 Z" />
+  
   <!-- Ascending colon -->
-  <path d="M280 300 Q270 260 280 220 Q290 180 295 145 Q300 110 290 85 Q280 60 275 45 Q270 30 280 25" stroke="#c98d86" stroke-width="28" stroke-opacity="0.18" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M280 300 Q270 260 280 220 Q290 180 295 145 Q300 110 290 85 Q280 60 275 45 Q270 30 280 25" stroke="#c98d86" stroke-width="22" stroke-opacity="0.22" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,4" />
+  <path class="intestine-colon" d="M280 300 Q270 260 280 220 Q290 180 295 145 Q300 110 290 85 Q280 60 275 45 Q270 30 280 25" />
+  <path class="intestine-colon-inner" d="M280 300 Q270 260 280 220 Q290 180 295 145 Q300 110 290 85 Q280 60 275 45 Q270 30 280 25" />
+  
   <!-- Hepatic flexure -->
-  <path d="M275 45 Q250 40 220 50 Q190 60 170 80" stroke="#c98d86" stroke-width="28" stroke-opacity="0.18" fill="none" stroke-linecap="round" />
-  <path d="M275 45 Q250 40 220 50 Q190 60 170 80" stroke="#c98d86" stroke-width="22" stroke-opacity="0.22" fill="none" stroke-linecap="round" stroke-dasharray="8,4" />
+  <path class="intestine-colon" d="M275 45 Q250 40 220 50 Q190 60 170 80" />
+  <path class="intestine-colon-inner" d="M275 45 Q250 40 220 50 Q190 60 170 80" />
+  
   <!-- Transverse colon -->
-  <path d="M170 80 Q140 75 110 85 Q80 95 60 115 Q50 135 50 160 Q50 185 60 210" stroke="#c98d86" stroke-width="28" stroke-opacity="0.18" fill="none" stroke-linecap="round" />
-  <path d="M170 80 Q140 75 110 85 Q80 95 60 115 Q50 135 50 160 Q50 185 60 210" stroke="#c98d86" stroke-width="22" stroke-opacity="0.22" fill="none" stroke-linecap="round" stroke-dasharray="8,4" />
+  <path class="intestine-colon" d="M170 80 Q140 75 110 85 Q80 95 60 115 Q50 135 50 160 Q50 185 60 210" />
+  <path class="intestine-colon-inner" d="M170 80 Q140 75 110 85 Q80 95 60 115 Q50 135 50 160 Q50 185 60 210" />
+  
   <!-- Splenic flexure -->
-  <path d="M60 210 Q55 240 65 270 Q75 300 90 320" stroke="#c98d86" stroke-width="28" stroke-opacity="0.18" fill="none" stroke-linecap="round" />
-  <path d="M60 210 Q55 240 65 270 Q75 300 90 320" stroke="#c98d86" stroke-width="22" stroke-opacity="0.22" fill="none" stroke-linecap="round" stroke-dasharray="8,4" />
+  <path class="intestine-colon" d="M60 210 Q55 240 65 270 Q75 300 90 320" />
+  <path class="intestine-colon-inner" d="M60 210 Q55 240 65 270 Q75 300 90 320" />
+  
   <!-- Descending colon -->
-  <path d="M90 320 Q95 345 100 365" stroke="#c98d86" stroke-width="28" stroke-opacity="0.18" fill="none" stroke-linecap="round" />
-  <path d="M90 320 Q95 345 100 365" stroke="#c98d86" stroke-width="22" stroke-opacity="0.22" fill="none" stroke-linecap="round" stroke-dasharray="8,4" />
+  <path class="intestine-colon" d="M90 320 Q95 345 100 365" />
+  <path class="intestine-colon-inner" d="M90 320 Q95 345 100 365" />
+  
   <!-- Sigmoid colon -->
-  <path d="M100 365 Q120 360 140 350 Q160 340 175 320 Q185 300 180 270 Q175 240 160 215 Q145 190 125 180 Q105 170 90 175 Q80 180 75 200" stroke="#c98d86" stroke-width="22" stroke-opacity="0.18" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M100 365 Q120 360 140 350 Q160 340 175 320 Q185 300 180 270 Q175 240 160 215 Q145 190 125 180 Q105 170 90 175 Q80 180 75 200" stroke="#c98d86" stroke-width="16" stroke-opacity="0.22" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,3" />
+  <path class="intestine-colon" d="M100 365 Q120 360 140 350 Q160 340 175 320 Q185 300 180 270 Q175 240 160 215 Q145 190 125 180 Q105 170 90 175 Q80 180 75 200" />
+  <path class="intestine-colon-inner" d="M100 365 Q120 360 140 350 Q160 340 175 320 Q185 300 180 270 Q175 240 160 215 Q145 190 125 180 Q105 170 90 175 Q80 180 75 200" />
+  
   <!-- Rectum -->
-  <path d="M90 175 Q95 150 105 130 Q115 110 120 95 Q125 80 120 65 Q115 50 105 40 Q95 30 90 25" stroke="#c98d86" stroke-width="20" stroke-opacity="0.18" fill="none" stroke-linecap="round" />
-  <path d="M90 175 Q95 150 105 130 Q115 110 120 95 Q125 80 120 65 Q115 50 105 40 Q95 30 90 25" stroke="#c98d86" stroke-width="14" stroke-opacity="0.22" fill="none" stroke-linecap="round" stroke-dasharray="5,3" />
-  <!-- Haustra (pouches) - indicated by internal contour lines -->
-  <path d="M280 300 Q265 270 275 240" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M275 240 Q260 210 270 180" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M270 180 Q255 150 265 120" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M265 120 Q250 90 260 60" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M190 60 Q170 55 145 65" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M145 65 Q120 70 95 85" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M95 85 Q75 105 65 130" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M65 130 Q60 160 70 190" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M70 190 Q75 220 85 250" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M85 250 Q95 280 105 305" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M105 305 Q115 330 125 355" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M125 355 Q140 350 160 340" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M160 340 Q175 320 180 295" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M180 295 Q175 265 165 240" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M165 240 Q150 215 140 195" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M140 195 Q125 175 110 165" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M110 165 Q95 150 85 135" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <path d="M85 135 Q80 110 85 90" stroke="#c98d86" stroke-width="0.8" stroke-opacity="0.2" fill="none" stroke-dasharray="2,2" />
-  <!-- Small intestine (coiled in center) -->
-  <g stroke="#c98d86" stroke-opacity="0.15" fill="none">
+  <path class="intestine-colon" d="M90 175 Q95 150 105 130 Q115 110 120 95 Q125 80 120 65 Q115 50 105 40 Q95 30 90 25" />
+  <path class="intestine-colon-inner" d="M90 175 Q95 150 105 130 Q115 110 120 95 Q125 80 120 65 Q115 50 105 40 Q95 30 90 25" />
+  
+  <!-- Haustra (pouches) - subtle detail -->
+  <path class="intestine-detail" d="M280 300 Q265 270 275 240" />
+  <path class="intestine-detail" d="M275 240 Q260 210 270 180" />
+  <path class="intestine-detail" d="M270 180 Q255 150 265 120" />
+  <path class="intestine-detail" d="M265 120 Q250 90 260 60" />
+  <path class="intestine-detail" d="M190 60 Q170 55 145 65" />
+  <path class="intestine-detail" d="M145 65 Q120 70 95 85" />
+  <path class="intestine-detail" d="M95 85 Q75 105 65 130" />
+  <path class="intestine-detail" d="M65 130 Q60 160 70 190" />
+  <path class="intestine-detail" d="M70 190 Q75 220 85 250" />
+  <path class="intestine-detail" d="M85 250 Q95 280 105 305" />
+  <path class="intestine-detail" d="M105 305 Q115 330 125 355" />
+  <path class="intestine-detail" d="M125 355 Q140 350 160 340" />
+  <path class="intestine-detail" d="M160 340 Q175 320 180 295" />
+  <path class="intestine-detail" d="M180 295 Q175 265 165 240" />
+  <path class="intestine-detail" d="M165 240 Q150 215 140 195" />
+  <path class="intestine-detail" d="M140 195 Q125 175 110 165" />
+  <path class="intestine-detail" d="M110 165 Q95 150 85 135" />
+  <path class="intestine-detail" d="M85 135 Q80 110 85 90" />
+  
+  <!-- Small intestine (coiled in center) - prominent -->
+  <g stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
     <!-- Duodenum (C-shaped) -->
-    <path d="M220 120 Q240 120 250 140 Q260 160 255 185 Q250 210 230 220 Q210 230 195 220" stroke-width="12" stroke-linecap="round" />
-    <path d="M220 120 Q240 120 250 140 Q260 160 255 185 Q250 210 230 220 Q210 230 195 220" stroke-width="8" stroke-linecap="round" stroke-dasharray="6,3" />
+    <path class="intestine-small" d="M220 120 Q240 120 250 140 Q260 160 255 185 Q250 210 230 220 Q210 230 195 220" />
+    <path class="intestine-small-inner" d="M220 120 Q240 120 250 140 Q260 160 255 185 Q250 210 230 220 Q210 230 195 220" />
+    
     <!-- Jejunum/Ileum coils -->
-    <path d="M195 220 Q175 230 160 215 Q145 200 135 175 Q125 150 120 120 Q115 90 125 65 Q135 40 160 30 Q185 20 215 30 Q245 40 260 70 Q275 100 275 135 Q275 170 260 195 Q245 220 220 230" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M195 220 Q175 230 160 215 Q145 200 135 175 Q125 150 120 120 Q115 90 125 65 Q135 40 160 30 Q185 20 215 30 Q245 40 260 70 Q275 100 275 135 Q275 170 260 195 Q245 220 220 230" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,3" />
+    <path class="intestine-small" d="M195 220 Q175 230 160 215 Q145 200 135 175 Q125 150 120 120 Q115 90 125 65 Q135 40 160 30 Q185 20 215 30 Q245 40 260 70 Q275 100 275 135 Q275 170 260 195 Q245 220 220 230" />
+    <path class="intestine-small-inner" d="M195 220 Q175 230 160 215 Q145 200 135 175 Q125 150 120 120 Q115 90 125 65 Q135 40 160 30 Q185 20 215 30 Q245 40 260 70 Q275 100 275 135 Q275 170 260 195 Q245 220 220 230" />
+    
     <!-- Inner loops -->
-    <path d="M180 180 Q165 170 155 155 Q145 140 140 120 Q135 100 140 80 Q145 60 160 50 Q175 40 195 50 Q215 60 225 85 Q235 110 230 140 Q225 170 210 185" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M180 180 Q165 170 155 155 Q145 140 140 120 Q135 100 140 80 Q145 60 160 50 Q175 40 195 50 Q215 60 225 85 Q235 110 230 140 Q225 170 210 185" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,2" />
-    <!-- Villi/microvilli texture hint -->
-    <g stroke="#c98d86" stroke-width="0.4" stroke-opacity="0.08" fill="none">
-      <path d="M150 160 Q155 165 160 160" />
-      <path d="M170 140 Q175 145 180 140" />
-      <path d="M190 100 Q195 105 200 100" />
-      <path d="M210 70 Q215 75 220 70" />
-      <path d="M230 120 Q235 125 240 120" />
-      <path d="M220 170 Q225 175 230 170" />
-      <path d="M195 195 Q200 200 205 195" />
-      <path d="M165 155 Q170 160 175 155" />
-      <path d="M140 130 Q145 135 150 130" />
-      <path d="M130 105 Q135 110 140 105" />
-    </g>
+    <path class="intestine-small" d="M180 180 Q165 170 155 155 Q145 140 140 120 Q135 100 140 80 Q145 60 160 50 Q175 40 195 50 Q215 60 225 85 Q235 110 230 140 Q225 170 210 185" />
+    <path class="intestine-small-inner" d="M180 180 Q165 170 155 155 Q145 140 140 120 Q135 100 140 80 Q145 60 160 50 Q175 40 195 50 Q215 60 225 85 Q235 110 230 140 Q225 170 210 185" />
   </g>
-  <!-- Mesenteric vessels -->
-  <path d="M200 150 Q210 170 215 195 Q220 220 225 245" stroke="#c0392b" stroke-width="1.2" stroke-opacity="0.4" fill="none" />
-  <path d="M215 195 Q225 215 235 235" stroke="#c0392b" stroke-width="0.9" stroke-opacity="0.3" fill="none" />
-  <path d="M150 150 Q160 170 165 195" stroke="#5d8aa6" stroke-width="1.2" stroke-opacity="0.4" fill="none" />
-  <path d="M165 195 Q175 215 185 235" stroke="#5d8aa6" stroke-width="0.9" stroke-opacity="0.3" fill="none" />
+  
+  <!-- Mesenteric vessels (red/blue) -->
+  <path class="intestine-artery" d="M200 150 Q210 170 215 195 Q220 220 225 245" />
+  <path class="intestine-artery" d="M215 195 Q225 215 235 235" />
+  <path class="intestine-vein" d="M150 150 Q160 170 165 195" />
+  <path class="intestine-vein" d="M165 195 Q175 215 185 235" />
 </svg>

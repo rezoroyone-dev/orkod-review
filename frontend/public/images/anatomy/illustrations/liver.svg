@@ -1,40 +1,67 @@
 <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Liver - Anterior view showing lobes, vasculature, gallbladder -->
-  <!-- Main liver silhouette -->
-  <path d="M70 80 Q60 60 90 45 Q140 30 200 40 Q260 50 300 75 Q330 100 340 140 Q350 180 335 220 Q320 260 290 285 Q260 310 220 315 Q180 320 140 305 Q100 290 75 260 Q55 230 55 190 Q55 150 65 115 Q75 80 95 70 Q110 60 70 80 Z" fill="#8f2f2f" fill-opacity="0.18" stroke="#8f2f2f" stroke-width="1.3" />
+  <defs>
+    <style>
+      .liver-main { fill: var(--organ-color, #8f2f2f); fill-opacity: 0.35; stroke: var(--organ-color, #8f2f2f); stroke-width: 3; }
+      .liver-lobe { fill: var(--organ-color, #8f2f2f); fill-opacity: 0.25; stroke: var(--organ-color, #8f2f2f); stroke-width: 1.8; stroke-dasharray: 6,4; }
+      .liver-vessel-artery { stroke: #c0392b; stroke-width: 2.5; stroke-opacity: 0.8; fill: none; }
+      .liver-vessel-vein { stroke: #5d8aa6; stroke-width: 2.8; stroke-opacity: 0.8; fill: none; }
+      .liver-vessel-bile { stroke: #d4a843; stroke-width: 2; stroke-opacity: 0.7; fill: none; }
+      .liver-gallbladder { fill: #f2a6c0; fill-opacity: 0.35; stroke: #d4a843; stroke-width: 2; }
+      .liver-detail { stroke: var(--organ-color, #8f2f2f); stroke-width: 1.5; stroke-opacity: 0.5; fill: none; stroke-dasharray: 5,4; }
+      .liver-ligament { stroke: var(--organ-color, #8f2f2f); stroke-width: 2; stroke-opacity: 0.6; fill: none; }
+    </style>
+  </defs>
+  
+  <!-- Main liver silhouette - large and prominent -->
+  <path class="liver-main" d="M65 75 Q52 52 85 38 Q140 22 205 32 Q270 42 315 72 Q345 102 355 145 Q365 190 350 235 Q338 280 305 310 Q270 338 225 342 Q175 348 135 330 Q90 310 65 275 Q42 240 42 195 Q42 152 55 115 Q68 80 92 70 Q110 58 65 75 Z" />
+  
   <!-- Right lobe (larger) -->
-  <path d="M180 55 Q220 45 260 65 Q290 90 300 130 Q305 170 290 210 Q270 250 240 275 Q210 290 185 285 Q165 280 155 255 Q150 230 160 205 Q170 180 185 160 Q195 140 190 110 Q185 80 180 55 Z" fill="#8f2f2f" fill-opacity="0.12" stroke="#8f2f2f" stroke-width="0.8" stroke-dasharray="4,3" />
+  <path class="liver-lobe" d="M185 50 Q225 38 265 60 Q298 88 310 130 Q318 178 300 220 Q278 262 245 288 Q212 305 188 298 Q165 292 152 265 Q145 240 158 215 Q170 188 188 165 Q202 142 195 110 Q190 78 185 50 Z" />
+  
   <!-- Left lobe -->
-  <path d="M180 65 Q140 55 100 75 Q75 100 70 140 Q65 180 80 220 Q95 255 130 270 Q160 285 185 280 Q200 275 200 240 Q195 210 185 185 Q175 160 180 135 Q185 110 180 65 Z" fill="#8f2f2f" fill-opacity="0.2" stroke="#8f2f2f" stroke-width="1.2" />
+  <path class="liver-lobe" d="M185 60 Q142 48 100 70 Q72 95 65 140 Q58 185 75 228 Q95 265 132 280 Q165 292 192 285 Q210 278 210 242 Q202 210 190 185 Q178 158 185 132 Q192 105 185 60 Z" />
+  
   <!-- Caudate lobe (posterior, visible on anterior) -->
-  <path d="M150 100 Q135 110 130 135 Q125 160 140 185 Q155 195 170 190 Q180 185 185 160 Q190 135 180 110 Q170 85 150 100 Z" fill="#8f2f2f" fill-opacity="0.15" stroke="#8f2f2f" stroke-width="0.9" stroke-dasharray="3,3" />
+  <path class="liver-lobe" d="M152 95 Q135 105 130 135 Q122 165 140 192 Q158 205 175 200 Q185 195 190 168 Q195 138 185 110 Q172 85 152 95 Z" />
+  
   <!-- Quadrate lobe -->
-  <path d="M165 160 Q150 170 145 190 Q155 210 175 215 Q190 210 200 190 Q205 170 190 155 Q180 140 165 160 Z" fill="#8f2f2f" fill-opacity="0.14" stroke="#8f2f2f" stroke-width="0.9" stroke-dasharray="3,3" />
+  <path class="liver-lobe" d="M168 155 Q150 168 145 190 Q158 212 180 218 Q195 212 205 192 Q210 172 195 155 Q182 138 168 155 Z" />
+  
   <!-- Falciform ligament / round ligament -->
-  <path d="M180 75 Q175 110 180 155 Q185 190 195 220 Q205 245 210 265" stroke="#8f2f2f" stroke-width="1.5" stroke-opacity="0.5" fill="none" />
+  <path class="liver-ligament" d="M185 70 Q178 110 185 158 Q192 195 202 225 Q212 250 215 275" />
+  
   <!-- Porta hepatis region -->
-  <ellipse cx="175" cy="165" rx="35" ry="20" fill="#8f2f2f" fill-opacity="0.1" stroke="#8f2f2f" stroke-width="0.8" stroke-dasharray="4,4" />
-  <!-- Hepatic artery proper -->
-  <path d="M170 120 Q155 135 145 155 Q135 175 130 195" stroke="#c0392b" stroke-width="2" stroke-opacity="0.7" fill="none" />
-  <path d="M145 155 Q125 165 115 180" stroke="#c0392b" stroke-width="1.4" stroke-opacity="0.5" fill="none" />
-  <path d="M130 175 Q110 190 100 210" stroke="#c0392b" stroke-width="1.2" stroke-opacity="0.45" fill="none" />
-  <!-- Portal vein -->
-  <path d="M175 125 Q185 140 190 160 Q195 180 195 200" stroke="#5d8aa6" stroke-width="2.5" stroke-opacity="0.7" fill="none" />
-  <path d="M190 160 Q205 175 210 195" stroke="#5d8aa6" stroke-width="1.8" stroke-opacity="0.5" fill="none" />
-  <path d="M195 180 Q215 195 225 215" stroke="#5d8aa6" stroke-width="1.5" stroke-opacity="0.45" fill="none" />
-  <!-- Bile duct -->
-  <path d="M170 130 Q180 150 185 175 Q190 195 192 220" stroke="#d4a843" stroke-width="1.5" stroke-opacity="0.6" fill="none" />
-  <path d="M185 175 Q195 190 200 215" stroke="#d4a843" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
-  <!-- Gallbladder -->
-  <path d="M155 195 Q140 205 135 225 Q130 245 140 260 Q150 275 170 275 Q190 275 200 260 Q205 245 200 225 Q195 205 185 190 Q175 180 155 195 Z" fill="#f2a6c0" fill-opacity="0.25" stroke="#d4a843" stroke-width="1.2" />
-  <!-- Gallbladder fundus -->
-  <ellipse cx="170" cy="250" rx="20" ry="12" fill="#f2a6c0" fill-opacity="0.2" stroke="#d4a843" stroke-width="0.8" stroke-dasharray="3,3" />
+  <ellipse class="liver-detail" cx="180" cy="170" rx="38" ry="22" stroke-width="1.2" stroke-opacity="0.4" />
+  
+  <!-- Hepatic artery proper (red) -->
+  <path class="liver-vessel-artery" d="M175 118 Q158 135 148 158 Q138 180 132 202" />
+  <path class="liver-vessel-artery" d="M148 158 Q128 170 118 188" stroke-width="1.8" stroke-dasharray="6,3" />
+  <path class="liver-vessel-artery" d="M132 180 Q112 198 100 220" stroke-width="1.5" stroke-dasharray="6,3" />
+  
+  <!-- Portal vein (blue) - major -->
+  <path class="liver-vessel-vein" d="M180 122 Q192 140 198 162 Q205 182 205 205" />
+  <path class="liver-vessel-vein" d="M198 162 Q215 180 222 202" stroke-width="2" stroke-dasharray="6,3" />
+  <path class="liver-vessel-vein" d="M205 182 Q225 198 235 220" stroke-width="1.8" stroke-dasharray="6,3" />
+  
+  <!-- Bile duct (gold) -->
+  <path class="liver-vessel-bile" d="M175 128 Q188 150 195 178 Q202 200 205 225" />
+  <path class="liver-vessel-bile" d="M195 178 Q208 195 215 220" stroke-width="1.5" stroke-dasharray="5,3" />
+  
+  <!-- Gallbladder - distinct green -->
+  <path class="liver-gallbladder" d="M152 192 Q135 205 130 228 Q125 250 138 268 Q152 285 175 285 Q195 285 208 268 Q215 250 208 228 Q200 208 190 192 Q178 180 152 192 Z" />
+  
+  <!-- Gallbladder fundus highlight -->
+  <ellipse class="liver-gallbladder" cx="175" cy="262" rx="22" ry="14" fill-opacity="0.25" stroke-width="1.2" stroke-dasharray="4,3" />
+  
   <!-- Cystic duct -->
-  <path d="M170 190 Q180 185 185 175" stroke="#d4a843" stroke-width="1.5" stroke-opacity="0.6" fill="none" />
-  <!-- Hepatic veins (draining to IVC) -->
-  <path d="M190 100 Q210 100 225 105 Q240 110 250 120" stroke="#5d8aa6" stroke-width="1.5" stroke-opacity="0.5" fill="none" />
-  <path d="M205 115 Q225 120 240 130" stroke="#5d8aa6" stroke-width="1.2" stroke-opacity="0.4" fill="none" />
-  <path d="M220 130 Q240 140 255 155" stroke="#5d8aa6" stroke-width="1" stroke-opacity="0.35" fill="none" />
+  <path class="liver-vessel-bile" d="M175 190 Q185 185 190 175" stroke-width="1.8" />
+  
+  <!-- Hepatic veins (draining to IVC) - blue -->
+  <path class="liver-vessel-vein" d="M192 98 Q215 98 232 105 Q248 112 260 125" stroke-width="2" stroke-opacity="0.6" />
+  <path class="liver-vessel-vein" d="M208 115 Q230 122 248 135" stroke-width="1.5" stroke-dasharray="5,3" stroke-opacity="0.5" />
+  <path class="liver-vessel-vein" d="M225 130 Q248 142 265 160" stroke-width="1.2" stroke-dasharray="5,3" stroke-opacity="0.4" />
+  
   <!-- IVC impression -->
-  <path d="M220 85 Q245 80 260 90 Q270 105 265 120 Q260 135 240 140 Q225 135 215 125 Q210 115 220 85 Z" fill="#8f2f2f" fill-opacity="0.08" stroke="#8f2f2f" stroke-width="0.7" stroke-dasharray="4,4" />
+  <path class="liver-detail" d="M222 82 Q248 78 265 90 Q275 108 270 125 Q265 140 245 145 Q228 145 218 132 Q212 122 222 82 Z" />
 </svg>

@@ -1,51 +1,77 @@
 <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Stomach - Anterior view showing regions, curvatures, rugae -->
-  <!-- Main stomach silhouette (J-shaped) -->
-  <path d="M130 60 Q110 45 85 50 Q60 55 50 80 Q40 105 45 140 Q50 175 75 200 Q100 225 140 235 Q180 245 210 235 Q235 225 245 195 Q255 165 245 130 Q235 95 210 75 Q195 60 170 65 Q145 70 130 60 Z" fill="#f2b03c" fill-opacity="0.18" stroke="#f2b03c" stroke-width="1.3" />
+  <defs>
+    <style>
+      .stomach-main { fill: var(--organ-color, #f2b03c); fill-opacity: 0.35; stroke: var(--organ-color, #f2b03c); stroke-width: 3; }
+      .stomach-region { fill: var(--organ-color, #f2b03c); fill-opacity: 0.25; stroke: var(--organ-color, #f2b03c); stroke-width: 1.8; stroke-dasharray: 6,4; }
+      .stomach-curve { stroke: var(--organ-color, #f2b03c); stroke-width: 2.5; stroke-opacity: 0.75; fill: none; stroke-linecap: round; }
+      .stomach-detail { stroke: var(--organ-color, #f2b03c); stroke-width: 1.2; stroke-opacity: 0.4; fill: none; stroke-dasharray: 3,3; }
+      .stomach-artery { stroke: #c0392b; stroke-width: 2.2; stroke-opacity: 0.75; fill: none; }
+      .stomach-vein { stroke: #5d8aa6; stroke-width: 2; stroke-opacity: 0.6; fill: none; }
+      .stomach-sphincter { fill: var(--organ-color, #f2b03c); fill-opacity: 0.4; stroke: var(--organ-color, #f2b03c); stroke-width: 2; }
+      .stomach-esophagus { fill: var(--organ-color, #f2b03c); fill-opacity: 0.3; stroke: var(--organ-color, #f2b03c); stroke-width: 1.8; }
+    </style>
+  </defs>
+  
+  <!-- Main stomach silhouette (J-shaped) - large and prominent -->
+  <path class="stomach-main" d="M125 55 Q100 38 72 45 Q45 52 35 80 Q25 108 30 145 Q35 182 62 212 Q90 242 135 252 Q180 262 215 250 Q245 238 258 205 Q270 172 258 135 Q245 98 218 78 Q200 62 172 68 Q148 72 130 60 Q128 57 125 55 Z" />
+  
   <!-- Fundus (upper dome) -->
-  <path d="M115 70 Q95 55 80 75 Q65 95 70 125 Q85 150 110 160 Q130 170 150 165 Q155 160 160 140 Q165 120 150 105 Q135 90 115 70 Z" fill="#f2b03c" fill-opacity="0.12" stroke="#f2b03c" stroke-width="0.8" stroke-dasharray="4,3" />
+  <path class="stomach-region" d="M110 68 Q88 50 72 72 Q58 95 62 130 Q78 158 105 168 Q128 178 150 172 Q158 165 165 142 Q172 118 155 100 Q138 82 110 68 Z" />
+  
   <!-- Body (corpus) -->
-  <path d="M120 100 Q100 115 90 150 Q85 185 110 210 Q135 230 170 230 Q190 225 205 195 Q210 170 190 150 Q170 130 145 115 Q125 105 120 100 Z" fill="#f2b03c" fill-opacity="0.2" stroke="#f2b03c" stroke-width="1.2" />
+  <path class="stomach-region" d="M118 98 Q95 115 85 152 Q78 190 105 218 Q132 240 170 238 Q192 232 208 200 Q215 172 195 150 Q172 128 148 112 Q125 100 118 98 Z" />
+  
   <!-- Antrum (pyloric) -->
-  <path d="M170 180 Q185 195 195 215 Q205 235 195 245 Q180 255 165 250 Q150 245 140 225 Q135 205 145 185 Q155 165 170 180 Z" fill="#f2b03c" fill-opacity="0.22" stroke="#f2b03c" stroke-width="1.3" />
+  <path class="stomach-region" d="M168 178 Q185 195 198 218 Q210 240 198 252 Q182 262 165 255 Q148 250 138 228 Q132 208 142 188 Q155 168 168 178 Z" />
+  
   <!-- Pylorus -->
-  <path d="M205 210 Q220 215 230 225 Q235 235 230 245 Q220 255 205 250 Q190 245 185 235 Q180 225 185 215 Q190 205 205 210 Z" fill="#f2b03c" fill-opacity="0.25" stroke="#f2b03c" stroke-width="1.2" />
-  <!-- Greater curvature -->
-  <path d="M75 80 Q60 100 55 135 Q50 170 65 205 Q80 240 110 255 Q140 270 175 265 Q200 260 220 240 Q235 220 230 195" stroke="#f2b03c" stroke-width="1.5" stroke-opacity="0.6" fill="none" stroke-linecap="round" />
-  <!-- Lesser curvature -->
-  <path d="M125 75 Q145 85 160 100 Q175 115 185 140 Q190 165 185 185" stroke="#f2b03c" stroke-width="1.5" stroke-opacity="0.6" fill="none" stroke-linecap="round" />
+  <path class="stomach-sphincter" d="M205 208 Q222 215 232 225 Q238 238 230 250 Q218 262 205 255 Q190 248 185 238 Q180 225 185 215 Q192 205 205 208 Z" />
+  
+  <!-- Greater curvature - prominent -->
+  <path class="stomach-curve" d="M72 78 Q55 100 50 138 Q45 175 62 212 Q78 248 110 265 Q142 282 178 275 Q205 268 225 248 Q242 228 235 202" />
+  
+  <!-- Lesser curvature - prominent -->
+  <path class="stomach-curve" d="M125 72 Q148 85 162 102 Q178 118 190 145 Q195 172 190 192" />
+  
   <!-- Cardiac notch / incisura angularis -->
-  <path d="M160 145 Q145 155 135 175" stroke="#f2b03c" stroke-width="2" stroke-opacity="0.7" fill="none" />
-  <!-- Rugae (internal folds) - suggested by contour lines -->
-  <path d="M90 95 Q110 100 135 105" stroke="#f2b03c" stroke-width="0.6" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M85 115 Q110 120 145 125" stroke="#f2b03c" stroke-width="0.6" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M80 135 Q110 140 150 145" stroke="#f2b03c" stroke-width="0.6" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M85 155 Q115 160 155 165" stroke="#f2b03c" stroke-width="0.6" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M100 175 Q130 180 170 185" stroke="#f2b03c" stroke-width="0.6" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M120 195 Q145 200 180 205" stroke="#f2b03c" stroke-width="0.6" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M155 215 Q175 220 200 225" stroke="#f2b03c" stroke-width="0.6" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
+  <path class="stomach-curve" d="M162 148 Q145 160 132 182" stroke-width="3" />
+  
+  <!-- Rugae (internal folds) - subtle detail -->
+  <path class="stomach-detail" d="M88 92 Q110 98 138 105" stroke-width="0.8" stroke-opacity="0.3" />
+  <path class="stomach-detail" d="M82 112 Q108 118 145 125" stroke-width="0.8" stroke-opacity="0.3" />
+  <path class="stomach-detail" d="M78 135 Q108 142 150 148" stroke-width="0.8" stroke-opacity="0.3" />
+  <path class="stomach-detail" d="M82 158 Q112 165 155 172" stroke-width="0.8" stroke-opacity="0.3" />
+  <path class="stomach-detail" d="M98 180 Q128 188 172 192" stroke-width="0.8" stroke-opacity="0.3" />
+  <path class="stomach-detail" d="M120 200 Q148 208 182 212" stroke-width="0.8" stroke-opacity="0.3" />
+  <path class="stomach-detail" d="M155 220 Q178 228 202 232" stroke-width="0.8" stroke-opacity="0.3" />
+  
   <!-- Cardia (esophageal junction) -->
-  <ellipse cx="120" cy="72" rx="18" ry="12" fill="#f2b03c" fill-opacity="0.15" stroke="#f2b03c" stroke-width="0.9" stroke-dasharray="3,3" />
+  <ellipse class="stomach-region" cx="120" cy="70" rx="20" ry="14" stroke-dasharray="4,3" />
+  
   <!-- Esophagus connection -->
-  <path d="M115 55 Q112 35 120 20 Q128 15 132 25 Q136 35 130 50 Q125 65 120 72 Q115 65 115 55 Z" fill="#f2b03c" fill-opacity="0.18" stroke="#f2b03c" stroke-width="1" />
+  <path class="stomach-esophagus" d="M115 50 Q112 28 120 12 Q128 5 134 15 Q140 28 132 48 Q128 65 120 72 Q115 62 115 50 Z" />
+  
   <!-- Pyloric sphincter -->
-  <ellipse cx="210" cy="225" rx="15" ry="8" fill="#f2b03c" fill-opacity"0.2" stroke="#f2b03c" stroke-width="1" stroke-dasharray="2,2" />
+  <ellipse class="stomach-sphincter" cx="212" cy="228" rx="18" ry="10" stroke-dasharray="3,3" />
+  
   <!-- Duodenum start -->
-  <path d="M220 225 Q235 225 250 220 Q265 215 275 210 Q285 205 290 195" stroke="#f2b03c" stroke-width="2" stroke-opacity="0.6" fill="none" />
-  <!-- Gastric arteries -->
-  <!-- Left gastric artery -->
-  <path d="M130 85 Q110 100 95 125 Q85 150 80 175" stroke="#c0392b" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
-  <path d="M95 125 Q75 140 65 160" stroke="#c0392b" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
-  <!-- Right gastric artery -->
-  <path d="M165 95 Q185 105 200 120 Q215 135 225 155" stroke="#c0392b" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
-  <!-- Right gastroepiploic artery -->
-  <path d="M225 155 Q235 175 240 200 Q245 225 235 245" stroke="#c0392b" stroke-width="1.6" stroke-opacity="0.6" fill="none" />
-  <!-- Left gastroepiploic artery -->
-  <path d="M75 155 Q65 175 60 200 Q55 225 75 245" stroke="#c0392b" stroke-width="1.6" stroke-opacity="0.6" fill="none" />
-  <!-- Short gastric arteries -->
-  <path d="M80 90 Q65 105 60 130" stroke="#c0392b" stroke-width="1" stroke-opacity="0.45" fill="none" />
-  <path d="M70 110 Q55 125 50 150" stroke="#c0392b" stroke-width="1" stroke-opacity="0.45" fill="none" />
-  <!-- Veins (portal drainage) -->
-  <path d="M130 120 Q145 135 155 160" stroke="#5d8aa6" stroke-width="1.5" stroke-opacity="0.5" fill="none" />
-  <path d="M155 160 Q165 180 170 205" stroke="#5d8aa6" stroke-width="1.2" stroke-opacity="0.4" fill="none" />
+  <path class="stomach-curve" d="M222 228 Q238 228 255 222 Q272 218 282 212 Q292 208 298 198" stroke-width="2.5" stroke-opacity="0.7" />
+  
+  <!-- Gastric arteries (red) -->
+  <path class="stomach-artery" d="M132 82 Q110 98 92 125 Q82 152 78 180" stroke-width="2.2" />
+  <path class="stomach-artery" d="M92 125 Q72 142 62 165" stroke-width="1.5" stroke-dasharray="6,3" />
+  
+  <path class="stomach-artery" d="M168 92 Q190 105 208 122 Q225 138 235 160" stroke-width="2.2" />
+  
+  <path class="stomach-artery" d="M235 160 Q248 182 252 208 Q258 235 245 258" stroke-width="2" />
+  
+  <path class="stomach-artery" d="M72 158 Q60 182 55 210 Q50 238 72 260" stroke-width="2" />
+  
+  <path class="stomach-artery" d="M78 88 Q62 105 58 132" stroke-width="1.2" stroke-dasharray="5,3" />
+  <path class="stomach-artery" d="M68 108 Q52 125 48 152" stroke-width="1.2" stroke-dasharray="5,3" />
+  
+  <!-- Veins (portal drainage - blue) -->
+  <path class="stomach-vein" d="M132 118 Q148 135 158 162" stroke-width="1.8" />
+  <path class="stomach-vein" d="M158 162 Q168 182 172 210" stroke-width="1.5" stroke-dasharray="5,3" />
 </svg>

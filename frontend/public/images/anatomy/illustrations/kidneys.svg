@@ -1,100 +1,141 @@
 <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Kidneys - Anterior view showing left and right kidneys with internal structure -->
-  <!-- Left Kidney -->
-  <path d="M80 120 Q65 110 60 140 Q55 170 70 195 Q85 220 110 230 Q135 240 145 225 Q155 210 150 185 Q145 160 130 145 Q115 130 100 125 Q90 120 80 120 Z" fill="#c0572e" fill-opacity="0.18" stroke="#c0572e" stroke-width="1.3" />
+  <defs>
+    <style>
+      .kidney-main { fill: var(--organ-color, #c0572e); fill-opacity: 0.35; stroke: var(--organ-color, #c0572e); stroke-width: 2.8; }
+      .kidney-cortex { fill: var(--organ-color, #c0572e); fill-opacity: 0.25; stroke: var(--organ-color, #c0572e); stroke-width: 1.5; stroke-dasharray: 5,4; }
+      .kidney-medulla { stroke: var(--organ-color, #c0572e); stroke-width: 1.5; stroke-opacity: 0.5; fill: none; stroke-dasharray: 3,3; }
+      .kidney-pelvis { fill: var(--organ-color, #c0572e); fill-opacity: 0.4; stroke: var(--organ-color, #c0572e); stroke-width: 2; }
+      .kidney-calyx { stroke: var(--organ-color, #c0572e); stroke-width: 1.2; stroke-opacity: 0.5; fill: none; }
+      .kidney-ureter { stroke: var(--organ-color, #c0572e); stroke-width: 3.5; stroke-opacity: 0.7; fill: none; stroke-linecap: round; }
+      .kidney-ureter-inner { stroke: var(--organ-color, #c0572e); stroke-width: 2; stroke-opacity: 0.4; fill: none; stroke-linecap: round; stroke-dasharray: 5,3; }
+      .kidney-artery { stroke: #c0392b; stroke-width: 2.5; stroke-opacity: 0.8; fill: none; }
+      .kidney-vein { stroke: #5d8aa6; stroke-width: 3; stroke-opacity: 0.8; fill: none; }
+      .kidney-adrenal { fill: #8f2f2f; fill-opacity: 0.35; stroke: #8f2f2f; stroke-width: 1.5; stroke-dasharray: 4,3; }
+      .kidney-capsule { stroke: var(--organ-color, #c0572e); stroke-width: 0.8; stroke-opacity: 0.25; fill: none; stroke-dasharray: 6,6; }
+      .kidney-vessel-midline { stroke-width: 3; stroke-opacity: 0.6; fill: none; }
+    </style>
+  </defs>
+  
+  <!-- Left Kidney - prominent bean shape -->
+  <path class="kidney-main" d="M75 115 Q58 102 52 135 Q45 170 62 200 Q80 228 108 240 Q135 250 148 232 Q160 218 155 190 Q150 162 132 142 Q115 125 98 120 Q85 115 75 115 Z" />
+  
   <!-- Left kidney - renal cortex -->
-  <path d="M85 130 Q75 125 72 150 Q69 175 82 195 Q95 215 115 220 Q130 225 138 210 Q145 195 142 175 Q138 155 128 145 Q115 135 100 132 Q90 130 85 130 Z" fill="#c0572e" fill-opacity="0.12" stroke="#c0572e" stroke-width="0.8" stroke-dasharray="4,3" />
+  <path class="kidney-cortex" d="M82 128 Q70 122 66 150 Q62 178 76 200 Q90 222 112 228 Q130 232 140 215 Q148 198 144 175 Q140 152 128 138 Q112 128 98 126 Q86 124 82 128 Z" />
+  
   <!-- Left kidney - renal medulla (pyramids) -->
-  <path d="M95 145 Q105 150 115 155" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M90 160 Q105 165 120 170" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M88 175 Q105 180 122 185" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M90 190 Q108 195 125 200" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M95 205 Q110 210 125 212" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
+  <path class="kidney-medulla" d="M92 142 Q102 148 112 152" />
+  <path class="kidney-medulla" d="M86 158 Q102 165 118 170" />
+  <path class="kidney-medulla" d="M84 175 Q102 182 120 188" />
+  <path class="kidney-medulla" d="M86 192 Q105 198 122 202" />
+  <path class="kidney-medulla" d="M92 208 Q108 212 122 216" />
+  
   <!-- Left kidney - renal columns -->
-  <path d="M100 140 Q102 170 105 200" stroke="#c0572e" stroke-width="0.6" stroke-opacity="0.2" fill="none" stroke-dasharray="3,3" />
-  <path d="M112 145 Q114 175 116 205" stroke="#c0572e" stroke-width="0.6" stroke-opacity="0.2" fill="none" stroke-dasharray="3,3" />
+  <path class="kidney-calyx" d="M98 135 Q100 170 105 205" stroke-width="0.8" stroke-dasharray="4,4" />
+  <path class="kidney-calyx" d="M110 142 Q112 178 115 210" stroke-width="0.8" stroke-dasharray="4,4" />
+  
   <!-- Left kidney - renal pelvis -->
-  <path d="M120 170 Q125 180 122 195 Q120 210 115 220 Q110 215 108 195 Q108 180 112 170 Q118 165 120 170 Z" fill="#c0572e" fill-opacity="0.25" stroke="#c0572e" stroke-width="1.2" />
+  <path class="kidney-pelvis" d="M118 172 Q125 182 122 198 Q120 215 114 225 Q108 220 106 198 Q106 182 110 172 Q116 166 118 172 Z" />
+  
   <!-- Left kidney - major calyces -->
-  <path d="M108 155 Q112 160 115 170" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
-  <path d="M105 165 Q112 172 118 180" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
-  <path d="M103 175 Q112 185 118 195" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
-  <path d="M102 185 Q112 195 118 205" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
+  <path class="kidney-calyx" d="M106 155 Q110 160 113 172" />
+  <path class="kidney-calyx" d="M103 167 Q110 175 116 182" />
+  <path class="kidney-calyx" d="M101 178 Q110 188 116 198" />
+  <path class="kidney-calyx" d="M100 188 Q110 198 116 210" />
+  
   <!-- Left kidney - minor calyces -->
-  <g stroke="#c0572e" stroke-width="0.6" stroke-opacity="0.3" fill="none">
-    <path d="M105 152 Q108 155 110 158" />
-    <path d="M103 162 Q108 168 112 172" />
-    <path d="M102 178 Q108 185 112 190" />
-    <path d="M103 188 Q108 195 112 200" />
+  <g class="kidney-calyx" stroke-width="0.8" stroke-opacity="0.4">
+    <path d="M103 152 Q106 155 108 158" />
+    <path d="M101 162 Q106 168 110 172" />
+    <path d="M100 178 Q106 185 110 190" />
+    <path d="M101 188 Q106 195 110 200" />
   </g>
+  
   <!-- Left kidney - ureter -->
-  <path d="M115 220 Q118 235 115 255 Q112 275 115 295 Q118 315 115 330" stroke="#c0572e" stroke-width="3" stroke-opacity="0.6" fill="none" stroke-linecap="round" />
-  <path d="M115 220 Q118 235 115 255 Q112 275 115 295 Q118 315 115 330" stroke="#c0572e" stroke-width="2" stroke-opacity="0.3" fill="none" stroke-linecap="round" stroke-dasharray="4,3" />
-  <!-- Left kidney - renal artery -->
-  <path d="M130 165 Q145 165 155 170 Q170 175 180 185 Q190 195 195 210" stroke="#c0392b" stroke-width="2" stroke-opacity="0.7" fill="none" />
-  <path d="M180 185 Q195 190 205 200" stroke="#c0392b" stroke-width="1.4" stroke-opacity="0.5" fill="none" />
-  <path d="M195 210 Q210 220 220 235" stroke="#c0392b" stroke-width="1.2" stroke-opacity="0.45" fill="none" />
-  <!-- Left kidney - renal vein -->
-  <path d="M125 175 Q140 175 155 180 Q170 185 185 195 Q195 205 200 220" stroke="#5d8aa6" stroke-width="2.5" stroke-opacity="0.7" fill="none" />
-  <path d="M185 195 Q205 205 215 220" stroke="#5d8aa6" stroke-width="1.8" stroke-opacity="0.5" fill="none" />
-  <path d="M200 220 Q215 230 225 245" stroke="#5d8aa6" stroke-width="1.5" stroke-opacity="0.45" fill="none" />
+  <path class="kidney-ureter" d="M114 225 Q118 242 114 265 Q110 288 114 310 Q118 332 114 350" />
+  <path class="kidney-ureter-inner" d="M114 225 Q118 242 114 265 Q110 288 114 310 Q118 332 114 350" />
+  
+  <!-- Left kidney - renal artery (red) -->
+  <path class="kidney-artery" d="M130 165 Q145 165 158 172 Q172 178 182 188 Q192 198 198 215" />
+  <path class="kidney-artery" d="M182 188 Q198 195 208 205" stroke-width="1.8" stroke-dasharray="6,3" />
+  <path class="kidney-artery" d="M198 215 Q215 225 225 240" stroke-width="1.5" stroke-dasharray="6,3" />
+  
+  <!-- Left kidney - renal vein (blue) -->
+  <path class="kidney-vein" d="M125 178 Q142 178 158 185 Q172 190 188 200 Q198 210 205 225" />
+  <path class="kidney-vein" d="M188 200 Q208 210 220 225" stroke-width="2" stroke-dasharray="6,3" />
+  <path class="kidney-vein" d="M205 225 Q220 235 230 250" stroke-width="1.8" stroke-dasharray="6,3" />
+  
   <!-- Left kidney - adrenal (suprarenal) gland -->
-  <ellipse cx="145" cy="120" rx="18" ry="12" fill="#8f2f2f" fill-opacity="0.22" stroke="#8f2f2f" stroke-width="1" stroke-dasharray="3,3" />
-  <path d="M135 118 Q140 110 145 112 Q150 114 152 120 Q154 125 148 128 Q142 130 135 128 Q130 125 130 120 Q130 115 135 118 Z" fill="#8f2f2f" fill-opacity="0.15" stroke="#8f2f2f" stroke-width="0.8" />
+  <ellipse class="kidney-adrenal" cx="148" cy="115" rx="20" ry="14" />
+  <path class="kidney-adrenal" d="M138 113 Q142 105 148 107 Q154 109 158 115 Q162 122 155 128 Q148 132 140 128 Q134 124 134 118 Q134 112 138 113 Z" fill-opacity="0.2" />
+  
   <!-- Left kidney - renal capsule -->
-  <path d="M78 118 Q63 108 58 138 Q53 168 68 193 Q83 218 108 228 Q133 238 143 223 Q153 208 148 183 Q143 158 128 143 Q113 128 98 123 Q88 118 78 118 Z" stroke="#c0572e" stroke-width="0.5" stroke-opacity="0.15" fill="none" stroke-dasharray="5,5" />
+  <path class="kidney-capsule" d="M73 112 Q56 100 50 133 Q43 168 60 196 Q78 225 106 238 Q135 250 148 230 Q162 212 155 185 Q148 158 130 138 Q112 122 96 116 Q83 110 73 112 Z" />
   
-  <!-- Right Kidney (slightly lower due to liver) -->
-  <path d="M260 140 Q245 130 240 160 Q235 190 250 215 Q265 240 290 250 Q315 260 325 245 Q335 230 330 210 Q325 190 310 170 Q295 150 280 145 Q270 140 260 140 Z" fill="#c0572e" fill-opacity="0.18" stroke="#c0572e" stroke-width="1.3" />
+  <!-- Right Kidney (slightly lower due to liver) - prominent bean shape -->
+  <path class="kidney-main" d="M258 138 Q242 125 236 158 Q230 190 245 220 Q262 248 288 258 Q315 268 328 252 Q340 238 335 212 Q330 185 312 162 Q295 142 278 138 Q265 135 258 138 Z" />
+  
   <!-- Right kidney - renal cortex -->
-  <path d="M265 150 Q255 145 252 170 Q249 195 262 215 Q275 235 295 240 Q310 245 318 230 Q325 215 322 195 Q318 175 308 165 Q295 155 282 152 Q270 150 265 150 Z" fill="#c0572e" fill-opacity="0.12" stroke="#c0572e" stroke-width="0.8" stroke-dasharray="4,3" />
-  <!-- Right kidney - renal medulla (pyramids) -->
-  <path d="M275 165 Q285 170 295 175" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M270 180 Q285 185 300 190" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M268 195 Q285 200 302 205" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M270 210 Q288 215 305 220" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <path d="M275 225 Q290 230 305 232" stroke="#c0572e" stroke-width="1.2" stroke-opacity="0.25" fill="none" stroke-dasharray="2,2" />
-  <!-- Right kidney - renal columns -->
-  <path d="M280 160 Q282 190 285 220" stroke="#c0572e" stroke-width="0.6" stroke-opacity="0.2" fill="none" stroke-dasharray="3,3" />
-  <path d="M292 165 Q294 195 296 225" stroke="#c0572e" stroke-width="0.6" stroke-opacity="0.2" fill="none" stroke-dasharray="3,3" />
-  <!-- Right kidney - renal pelvis -->
-  <path d="M300 190 Q305 200 302 215 Q300 230 295 240 Q290 235 288 215 Q288 180 292 170 Q298 165 300 170 Z" fill="#c0572e" fill-opacity="0.25" stroke="#c0572e" stroke-width="1.2" />
-  <!-- Right kidney - major calyces -->
-  <path d="M288 175 Q292 180 295 190" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
-  <path d="M285 185 Q292 192 298 200" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
-  <path d="M283 195 Q292 205 298 215" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
-  <path d="M282 205 Q292 215 298 225" stroke="#c0572e" stroke-width="1" stroke-opacity="0.4" fill="none" />
-  <!-- Right kidney - minor calyces -->
-  <g stroke="#c0572e" stroke-width="0.6" stroke-opacity="0.3" fill="none">
-    <path d="M285 172 Q288 175 290 178" />
-    <path d="M283 182 Q288 188 292 192" />
-    <path d="M282 198 Q288 205 292 210" />
-    <path d="M283 208 Q288 215 292 220" />
-  </g>
-  <!-- Right kidney - ureter -->
-  <path d="M295 240 Q298 255 295 275 Q292 295 295 315 Q298 335 295 350" stroke="#c0572e" stroke-width="3" stroke-opacity="0.6" fill="none" stroke-linecap="round" />
-  <path d="M295 240 Q298 255 295 275 Q292 295 295 315 Q298 335 295 350" stroke="#c0572e" stroke-width="2" stroke-opacity="0.3" fill="none" stroke-linecap="round" stroke-dasharray="4,3" />
-  <!-- Right kidney - renal artery -->
-  <path d="M310 185 Q325 185 345 190 Q360 195 370 205 Q380 215 385 230" stroke="#c0392b" stroke-width="2" stroke-opacity="0.7" fill="none" />
-  <path d="M370 205 Q385 210 395 220" stroke="#c0392b" stroke-width="1.4" stroke-opacity="0.5" fill="none" />
-  <path d="M385 230 Q400 240 410 255" stroke="#c0392b" stroke-width="1.2" stroke-opacity="0.45" fill="none" />
-  <!-- Right kidney - renal vein -->
-  <path d="M305 195 Q320 195 345 200 Q360 205 375 215 Q385 225 390 240" stroke="#5d8aa6" stroke-width="2.5" stroke-opacity="0.7" fill="none" />
-  <path d="M375 215 Q395 225 405 240" stroke="#5d8aa6" stroke-width="1.8" stroke-opacity="0.5" fill="none" />
-  <path d="M390 240 Q405 250 415 265" stroke="#5d8aa6" stroke-width="1.5" stroke-opacity="0.45" fill="none" />
-  <!-- Right kidney - adrenal (suprarenal) gland -->
-  <ellipse cx="325" cy="140" rx="18" ry="12" fill="#8f2f2f" fill-opacity="0.22" stroke="#8f2f2f" stroke-width="1" stroke-dasharray="3,3" />
-  <path d="M315 138 Q320 130 325 132 Q330 134 332 140 Q334 145 328 148 Q322 150 315 148 Q310 145 310 140 Q310 135 315 138 Z" fill="#8f2f2f" fill-opacity="0.15" stroke="#8f2f2f" stroke-width="0.8" />
-  <!-- Right kidney - renal capsule -->
-  <path d="M258 138 Q243 128 238 158 Q233 188 248 213 Q263 238 288 248 Q313 258 323 243 Q333 228 328 203 Q323 178 308 163 Q293 148 282 145 Q270 140 258 138 Z" stroke="#c0572e" stroke-width="0.5" stroke-opacity="0.15" fill="none" stroke-dasharray="5,5" />
+  <path class="kidney-cortex" d="M263 148 Q250 142 247 170 Q244 198 258 220 Q272 242 292 248 Q308 252 318 235 Q326 218 322 195 Q318 172 306 160 Q292 150 278 148 Q265 146 263 148 Z" />
   
-  <!-- Aorta and IVC (midline vessels) -->
-  <path d="M195 80 Q197 120 200 160 Q202 200 200 240 Q198 280 200 320" stroke="#c0392b" stroke-width="3" stroke-opacity="0.5" fill="none" />
-  <path d="M205 80 Q203 120 200 160 Q198 200 200 240 Q202 280 200 320" stroke="#5d8aa6" stroke-width="4" stroke-opacity="0.5" fill="none" />
+  <!-- Right kidney - renal medulla (pyramids) -->
+  <path class="kidney-medulla" d="M272 162 Q282 168 292 172" />
+  <path class="kidney-medulla" d="M266 178 Q282 185 298 190" />
+  <path class="kidney-medulla" d="M264 195 Q282 202 300 208" />
+  <path class="kidney-medulla" d="M266 212 Q285 218 302 222" />
+  <path class="kidney-medulla" d="M272 228 Q288 232 302 236" />
+  
+  <!-- Right kidney - renal columns -->
+  <path class="kidney-calyx" d="M278 158 Q280 190 284 222" stroke-width="0.8" stroke-dasharray="4,4" />
+  <path class="kidney-calyx" d="M290 162 Q292 195 295 228" stroke-width="0.8" stroke-dasharray="4,4" />
+  
+  <!-- Right kidney - renal pelvis -->
+  <path class="kidney-pelvis" d="M298 188 Q305 198 302 215 Q300 232 294 242 Q288 238 286 218 Q286 182 290 172 Q296 166 298 172 Z" />
+  
+  <!-- Right kidney - major calyces -->
+  <path class="kidney-calyx" d="M286 172 Q290 178 293 188" />
+  <path class="kidney-calyx" d="M283 182 Q290 190 296 198" />
+  <path class="kidney-calyx" d="M281 192 Q290 202 296 212" />
+  <path class="kidney-calyx" d="M280 202 Q290 212 296 222" />
+  
+  <!-- Right kidney - minor calyces -->
+  <g class="kidney-calyx" stroke-width="0.8" stroke-opacity="0.4">
+    <path d="M283 170 Q286 173 288 176" />
+    <path d="M281 180 Q286 186 290 190" />
+    <path d="M280 196 Q286 203 290 208" />
+    <path d="M281 206 Q286 213 290 218" />
+  </g>
+  
+  <!-- Right kidney - ureter -->
+  <path class="kidney-ureter" d="M294 242 Q298 258 294 280 Q290 300 294 320 Q298 340 294 358" />
+  <path class="kidney-ureter-inner" d="M294 242 Q298 258 294 280 Q290 300 294 320 Q298 340 294 358" />
+  
+  <!-- Right kidney - renal artery (red) -->
+  <path class="kidney-artery" d="M308 182 Q325 182 348 188 Q365 195 378 205 Q390 218 395 235" />
+  <path class="kidney-artery" d="M378 205 Q395 212 405 222" stroke-width="1.8" stroke-dasharray="6,3" />
+  <path class="kidney-artery" d="M395 235 Q410 248 422 265" stroke-width="1.5" stroke-dasharray="6,3" />
+  
+  <!-- Right kidney - renal vein (blue) -->
+  <path class="kidney-vein" d="M305 192 Q322 192 348 198 Q365 205 380 215 Q392 228 398 242" />
+  <path class="kidney-vein" d="M380 215 Q400 228 412 242" stroke-width="2" stroke-dasharray="6,3" />
+  <path class="kidney-vein" d="M398 242 Q415 255 428 272" stroke-width="1.8" stroke-dasharray="6,3" />
+  
+  <!-- Right kidney - adrenal (suprarenal) gland -->
+  <ellipse class="kidney-adrenal" cx="328" cy="138" rx="20" ry="14" />
+  <path class="kidney-adrenal" d="M318 136 Q322 128 328 130 Q334 132 336 138 Q338 145 332 150 Q325 152 318 150 Q312 148 312 142 Q312 136 318 136 Z" fill-opacity="0.2" />
+  
+  <!-- Right kidney - renal capsule -->
+  <path class="kidney-capsule" d="M256 136 Q240 124 234 156 Q228 188 243 216 Q260 244 286 256 Q313 268 326 250 Q338 234 333 208 Q328 182 310 160 Q292 144 278 140 Q263 136 256 136 Z" />
+  
+  <!-- Aorta and IVC (midline vessels) - prominent -->
+  <path class="kidney-vessel-midline" d="M195 75 Q197 120 200 165 Q202 210 200 255 Q198 300 200 340" stroke="#c0392b" />
+  <path class="kidney-vessel-midline" d="M205 75 Q203 120 200 165 Q198 210 200 255 Q202 300 200 340" stroke="#5d8aa6" />
+  
   <!-- Common iliac arteries -->
-  <path d="M200 320 Q185 340 175 365 Q165 390 160 410" stroke="#c0392b" stroke-width="2" stroke-opacity="0.4" fill="none" />
-  <path d="M200 320 Q215 340 225 365 Q235 390 240 410" stroke="#c0392b" stroke-width="2" stroke-opacity="0.4" fill="none" />
+  <path class="kidney-artery" d="M200 340 Q183 362 172 388 Q162 415 158 438" stroke-width="2" stroke-opacity="0.5" />
+  <path class="kidney-artery" d="M200 340 Q217 362 228 388 Q238 415 242 438" stroke-width="2" stroke-opacity="0.5" />
+  
   <!-- Common iliac veins -->
-  <path d="M200 320 Q180 345 165 375 Q155 405 150 425" stroke="#5d8aa6" stroke-width="3" stroke-opacity="0.4" fill="none" />
-  <path d="M200 320 Q220 345 235 375 Q245 405 250 425" stroke="#5d8aa6" stroke-width="3" stroke-opacity="0.4" fill="none" />
+  <path class="kidney-vein" d="M200 340 Q180 368 165 400 Q155 432 150 455" stroke-width="3" stroke-opacity="0.5" />
+  <path class="kidney-vein" d="M200 340 Q220 368 235 400 Q245 432 250 455" stroke-width="3" stroke-opacity="0.5" />
 </svg>

@@ -1,39 +1,67 @@
 <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Heart - Anterior view showing chambers, vessels, coronary arteries -->
-  <!-- Main heart silhouette -->
-  <path d="M180 60 Q140 40 100 70 Q60 100 60 150 Q60 190 95 220 Q130 255 180 290 Q230 255 265 220 Q300 190 300 150 Q300 100 260 70 Q220 40 180 60 Z" fill="#d93a3f" fill-opacity="0.18" stroke="#d93a3f" stroke-width="1.5" />
+  <defs>
+    <style>
+      .heart-main { fill: var(--organ-color, #d93a3f); fill-opacity: 0.38; stroke: var(--organ-color, #d93a3f); stroke-width: 3; }
+      .heart-chamber { fill: var(--organ-color, #d93a3f); fill-opacity: 0.3; stroke: var(--organ-color, #d93a3f); stroke-width: 2; }
+      .heart-vessel { fill: var(--organ-color, #d93a3f); fill-opacity: 0.35; stroke: var(--organ-color, #d93a3f); stroke-width: 2.5; }
+      .heart-artery { stroke: var(--organ-color, #d93a3f); stroke-width: 2.5; stroke-opacity: 0.8; fill: none; }
+      .heart-vein { stroke: #5d8aa6; stroke-width: 2.5; stroke-opacity: 0.8; fill: none; }
+      .heart-detail { stroke: var(--organ-color, #d93a3f); stroke-width: 1.5; stroke-opacity: 0.5; fill: none; stroke-dasharray: 5,4; }
+    </style>
+  </defs>
+  
+  <!-- Main heart silhouette - bold and recognizable -->
+  <path class="heart-main" d="M180 55 Q135 30 90 65 Q50 100 50 150 Q50 200 90 235 Q130 275 180 315 Q230 275 270 235 Q310 200 310 150 Q310 100 270 65 Q225 30 180 55 Z" />
+  
   <!-- Right atrium -->
-  <path d="M180 75 Q230 75 255 120 Q270 160 260 195 Q245 225 220 235 Q195 240 180 230 Q165 220 155 190 Q150 160 160 130 Q170 100 180 75 Z" fill="#d93a3f" fill-opacity="0.12" stroke="#d93a3f" stroke-width="0.8" stroke-dasharray="4,3" />
+  <path class="heart-chamber" d="M180 70 Q230 70 260 115 Q275 155 265 190 Q250 220 225 230 Q200 235 180 225 Q160 215 150 185 Q145 155 155 125 Q165 95 180 70 Z" />
+  
   <!-- Right ventricle -->
-  <path d="M180 140 Q220 145 240 180 Q245 210 220 230 Q195 235 180 225 Q165 215 155 185 Q150 155 160 130 Q170 115 180 140 Z" fill="#d93a3f" fill-opacity="0.15" stroke="#d93a3f" stroke-width="1" />
-  <!-- Left ventricle (anterior wall) -->
-  <path d="M180 120 Q140 130 115 170 Q105 205 130 230 Q150 240 180 240 Q200 230 205 200 Q210 170 185 130 Q180 115 180 120 Z" fill="#d93a3f" fill-opacity="0.22" stroke="#d93a3f" stroke-width="1.2" />
-  <!-- Left atrium (auricle visible) -->
-  <path d="M140 100 Q110 95 95 125 Q85 155 110 180 Q130 190 155 180 Q170 180 175 150 Q180 120 155 105 Q145 90 140 100 Z" fill="#d93a3f" fill-opacity="0.14" stroke="#d93a3f" stroke-width="0.9" stroke-dasharray="3,3" />
-  <!-- Aorta -->
-  <path d="M170 80 Q165 50 185 30 Q195 20 205 25 Q215 30 210 55 Q205 80 195 95 Q185 90 170 80 Z" fill="#d93a3f" fill-opacity="0.2" stroke="#d93a3f" stroke-width="1.2" />
+  <path class="heart-chamber" d="M180 135 Q225 140 245 180 Q250 210 225 225 Q200 230 180 220 Q160 210 150 180 Q145 150 155 120 Q165 105 180 135 Z" />
+  
+  <!-- Left ventricle (anterior wall) - prominent -->
+  <path class="heart-chamber" d="M180 115 Q135 125 105 170 Q95 210 125 235 Q150 245 180 245 Q205 235 210 200 Q215 165 188 125 Q182 110 180 115 Z" />
+  
+  <!-- Left atrium (auricle) -->
+  <path class="heart-chamber" d="M135 95 Q100 90 85 125 Q75 155 105 185 Q125 195 155 195 Q170 195 175 165 Q180 135 155 100 Q142 85 135 95 Z" />
+  
+  <!-- Aorta - major vessel -->
+  <path class="heart-vessel" d="M168 75 Q162 40 188 20 Q200 8 212 12 Q225 18 220 48 Q215 78 202 95 Q188 88 168 75 Z" />
+  
   <!-- Pulmonary trunk -->
-  <path d="M195 85 Q210 60 225 50 Q240 45 250 55 Q255 65 245 85 Q235 95 215 100 Q200 95 195 85 Z" fill="#d93a3f" fill-opacity="0.18" stroke="#d93a3f" stroke-width="1.2" />
+  <path class="heart-vessel" d="M195 82 Q212 55 230 42 Q245 35 255 45 Q262 58 252 82 Q240 95 220 100 Q205 95 195 82 Z" />
+  
   <!-- Superior vena cava -->
-  <path d="M210 65 Q230 55 235 35 Q240 20 230 10 Q220 5 205 15 Q195 20 195 40 Q195 55 210 65 Z" fill="#d93a3f" fill-opacity="0.16" stroke="#d93a3f" stroke-width="1" />
+  <path class="heart-vein" d="M210 60 Q235 48 242 25 Q248 10 235 2 Q220 -3 202 8 Q190 15 190 38 Q190 52 210 60 Z" />
+  
   <!-- Inferior vena cava -->
-  <path d="M195 180 Q205 195 215 210 Q225 225 220 240 Q210 255 195 250 Q180 245 175 230 Q170 215 180 200 Q190 190 195 180 Z" fill="#d93a3f" fill-opacity="0.15" stroke="#d93a3f" stroke-width="1" />
+  <path class="heart-vein" d="M195 175 Q210 195 220 210 Q230 225 222 242 Q212 260 195 255 Q178 250 170 230 Q165 210 175 195 Q185 185 195 175 Z" />
+  
   <!-- Pulmonary veins (right) -->
-  <path d="M155 105 Q140 100 130 115 Q120 130 125 150" stroke="#d93a3f" stroke-width="1.5" stroke-opacity="0.6" fill="none" />
-  <path d="M145 125 Q130 135 125 160" stroke="#d93a3f" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <path class="heart-vein" d="M152 102 Q138 95 128 115 Q118 132 122 150" stroke-width="2" />
+  <path class="heart-vein" d="M142 122 Q128 135 122 160" stroke-width="1.5" />
+  
   <!-- Pulmonary veins (left) -->
-  <path d="M100 110 Q85 105 75 125 Q70 145 80 165" stroke="#d93a3f" stroke-width="1.5" stroke-opacity="0.6" fill="none" />
-  <path d="M90 130 Q75 145 75 170" stroke="#d93a3f" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <path class="heart-vein" d="M100 108 Q82 102 72 125 Q65 148 75 170" stroke-width="2" />
+  <path class="heart-vein" d="M88 128 Q70 145 68 172" stroke-width="1.5" />
+  
   <!-- Right coronary artery -->
-  <path d="M190 100 Q215 115 225 145 Q230 170 220 195" stroke="#d93a3f" stroke-width="1.8" stroke-opacity"0.7" fill="none" />
-  <path d="M225 145 Q240 155 245 180" stroke="#d93a3f" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
-  <!-- Left anterior descending artery -->
-  <path d="M180 110 Q170 135 175 165 Q180 190 190 210" stroke="#d93a3f" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
-  <path d="M175 165 Q160 180 155 200" stroke="#d93a3f" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
-  <path d="M180 190 Q195 205 205 225" stroke="#d93a3f" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <path class="heart-artery" d="M188 98 Q215 115 225 145 Q232 172 220 198" />
+  <path class="heart-artery" d="M225 145 Q242 158 250 185" stroke-width="1.8" stroke-dasharray="6,3" />
+  
+  <!-- Left anterior descending artery (LAD) -->
+  <path class="heart-artery" d="M180 108 Q168 135 175 165 Q182 192 195 215" />
+  <path class="heart-artery" d="M175 165 Q158 180 150 202" stroke-width="1.8" stroke-dasharray="6,3" />
+  <path class="heart-artery" d="M182 190 Q200 208 210 228" stroke-width="1.8" stroke-dasharray="6,3" />
+  
   <!-- Left circumflex artery -->
-  <path d="M170 115 Q145 125 130 150 Q120 170 130 195" stroke="#d93a3f" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
-  <path d="M130 150 Q115 165 110 185" stroke="#d93a3f" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+  <path class="heart-artery" d="M168 112 Q142 125 125 150 Q115 172 125 198" />
+  <path class="heart-artery" d="M125 150 Q108 165 100 188" stroke-width="1.8" stroke-dasharray="6,3" />
+  
   <!-- Apex -->
-  <ellipse cx="180" cy="270" rx="45" ry="20" fill="#d93a3f" fill-opacity="0.12" stroke="#d93a3f" stroke-width="0.8" stroke-dasharray="3,3" />
+  <ellipse class="heart-detail" cx="180" cy="295" rx="42" ry="18" />
+  
+  <!-- Coronary sinus -->
+  <path class="heart-detail" d="M180 240 Q205 245 225 245" stroke-dasharray="4,4" />
 </svg>
